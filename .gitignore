@@ -17,3 +17,4 @@ design/FEATURE_ROADMAP.md
 bench/assets/*.jpg
 bench/assets/*.jpeg
 bench/assets/*.png
+out/

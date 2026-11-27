@@ -10,6 +10,21 @@
 
 > Не проверялось в машине. Тестировалось только автотестами (27 тестов chyiz проходят) и на измерении ширины русских подписей.
 
+## Установка через MGU Store
+
+1. В MGU Store: **Settings → Add source**, ввести `shakhid/idrive7-ru`, канал **Releases**.
+2. Вкладка **Store** (или **Settings → Check now**), выбрать **Cluster+**, **Install**.
+3. Нужен `cluster-render` не ниже 0.4.0 (источник `robertnisipeanu/idrive-apps`).
+
+Без интернета: файлы `catalog.json`, `cluster_metrics.png` (релиз `catalog`) и `cluster_metrics@<версия>.tgz` (релиз `cluster_metrics@<версия>`)
+положить на USB в папку `mgu-repo/idrive7-ru/` и ставить из **MGU Store → USB**.
+
+## Выпуск версии
+
+Тег `cluster_metrics@<x.y.z>` (например `cluster_metrics@0.9.30`) запускает GitHub Actions «Publish MGU Store Release»:
+собирает пакет без `oap-sdk`, публикует его в релиз с тем же именем и обновляет общий релиз `catalog`.
+Версия в теге должна совпадать с версией в `app.json`. Локально: `node release/build_catalog.js` (результат в `out/`).
+
 ## Как устроен перевод
 
 * Перевод лежит в `ru/translations.py` (словарь EN → RU, единицы, версия).

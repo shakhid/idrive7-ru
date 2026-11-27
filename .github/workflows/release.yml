@@ -1,0 +1,108 @@
+name: Publish MGU Store Release
+
+on:
+  push:
+    tags:
+      - '*@*.*.*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Per-app release tag (e.g. cluster_metrics@0.9.30)'
+        required: true
+        default: 'cluster_metrics@0.9.30'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Parse per-app release tag
+        id: meta
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ inputs.tag }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          if ! printf '%s' "$TAG" | grep -Eq '^[a-z0-9][a-z0-9_-]*@[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "Error: tag '$TAG' must match <app_id>@<x.y.z> (e.g. cluster_metrics@0.9.30)" >&2
+            exit 1
+          fi
+          APP_ID="${TAG%@*}"
+          APP_VERSION="${TAG#*@}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "app_id=${APP_ID}" >> "$GITHUB_OUTPUT"
+          echo "app_version=${APP_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "base_url=https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Fetch existing rolling catalog (if present)
+        id: existing_catalog
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release download catalog -p catalog.json -O /tmp/existing-catalog.json 2>/dev/null; then
+            echo "path=/tmp/existing-catalog.json" >> "$GITHUB_OUTPUT"
+          else
+            echo "path=" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check that the Russian overlay is applied
+        run: python3 ru/apply_ru.py --check
+
+      - name: Build single-app MGU Store package & merge Schema 2 catalog
+        run: |
+          MERGE_ARGS=()
+          if [ -n "${{ steps.existing_catalog.outputs.path }}" ]; then
+            MERGE_ARGS+=(--merge-catalog "${{ steps.existing_catalog.outputs.path }}")
+          fi
+          node release/build_catalog.js \
+            --only "${{ steps.meta.outputs.app_id }}" \
+            --expected-version "${{ steps.meta.outputs.app_version }}" \
+            --base-url "${{ steps.meta.outputs.base_url }}" \
+            "${MERGE_ARGS[@]}"
+
+      - name: Upload per-app GitHub Release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          APP_ID="${{ steps.meta.outputs.app_id }}"
+          APP_VERSION="${{ steps.meta.outputs.app_version }}"
+          ASSETS=("out/${APP_ID}@${APP_VERSION}.tgz" "out/mgu-store.json")
+          if [ -f "out/${APP_ID}.png" ]; then
+            ASSETS+=("out/${APP_ID}.png")
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${ASSETS[@]}" --clobber
+          else
+            gh release create "$TAG" "${ASSETS[@]}" \
+              --title "$TAG" \
+              --generate-notes
+          fi
+
+      - name: Update rolling `catalog` release for MGU Store
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APP_ID="${{ steps.meta.outputs.app_id }}"
+          CATALOG_ASSETS=("out/catalog.json")
+          if [ -f "out/${APP_ID}.png" ]; then
+            CATALOG_ASSETS+=("out/${APP_ID}.png")
+          fi
+          if gh release view catalog >/dev/null 2>&1; then
+            gh release upload catalog "${CATALOG_ASSETS[@]}" --clobber
+          else
+            gh release create catalog "${CATALOG_ASSETS[@]}" \
+              --title "MGU Store Catalog" \
+              --notes "Automated MGU Store Schema 2 catalog index."
+          fi

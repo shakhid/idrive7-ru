@@ -1,0 +1,31 @@
+name: Validate & Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Russian overlay is applied
+        run: python3 ru/apply_ru.py --check
+
+      - name: Build and run the Cluster+ test suite
+        run: |
+          npm ci --no-audit --no-fund
+          python3 vendor/cauliflowermossgrape-idrive7-apps/kit/tools/build.py --stub-sdk --language ru cluster_metrics
+          node test/run_tests.js
+          rm -rf dist oap-sdk
+
+      - name: Build & verify MGU Store catalog (no bundled oap-sdk)
+        run: node release/build_catalog.js
