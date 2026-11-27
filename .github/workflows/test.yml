@@ -18,7 +18,9 @@ jobs:
           node-version: '20'
 
       - name: Russian overlay is applied
-        run: python3 ru/apply_ru.py --check
+        run: |
+          python3 ru/apply_ru.py --check
+          python3 ru/apply_cockpit.py --check
 
       - name: Build and run the Cluster+ test suite
         run: |
@@ -26,6 +28,11 @@ jobs:
           python3 vendor/cauliflowermossgrape-idrive7-apps/kit/tools/build.py --stub-sdk --language ru cluster_metrics
           node test/run_tests.js
           rm -rf dist oap-sdk
+
+      - name: Cockpit tests
+        run: |
+          cd snorkmitzumi-idrive-apps
+          for t in test_combo test_runtime test_ambient_config test_ambient_page test_ambient_modes test_ambient_others test_ambient_strobe test_ambient_lever test_ambient_rgb test_engine; do node kit/tools/$t.js; done
 
       - name: Build & verify MGU Store catalog (no bundled oap-sdk)
         run: node release/build_catalog.js

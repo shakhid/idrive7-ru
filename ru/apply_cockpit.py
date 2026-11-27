@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""Накладывает русский перевод на Cockpit (snorkmitzumi/idrive-apps, apps/cockpit_combo).
+
+    python3 ru/apply_cockpit.py            # наложить (повторный запуск безопасен)
+    python3 ru/apply_cockpit.py --check    # только проверить, что всё уже наложено
+
+Что делает (идемпотентно):
+  1. добавляет слова из ru/cockpit_translations.py в snorkmitzumi-idrive-apps/kit/runtime/locales/ru.json
+     (уже существующие записи не перезаписываются, кроме перечисленных в OVERRIDE);
+  2. проверяет, что в кириллическом атласе есть все буквы перевода;
+  3. kit/tools/localize.py: версия пакета для ru без суффикса «-ru.1» (строго x.y.z);
+  4. app.json: версия x.y.(z*10 + RU_REV), описание;
+  5. NOTICE: строка об авторстве перевода.
+"""
+import json
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+sys.path.insert(0, str(HERE))
+import cockpit_translations as T  # noqa: E402
+
+SRC = ROOT / 'snorkmitzumi-idrive-apps'
+KIT = SRC / 'kit'
+APP = SRC / 'apps' / 'cockpit_combo'
+CHECK = '--check' in sys.argv
+problems, changed = [], []
+
+# Записи, которые у upstream переведены иначе, а здесь нужны в другом виде.
+OVERRIDE = {'Stop', 'Left', 'Right', 'Max'}
+
+
+def read(p):
+    return Path(p).read_text(encoding='utf-8')
+
+
+def write(p, text):
+    if not CHECK:
+        Path(p).write_text(text, encoding='utf-8', newline='\n')
+
+
+def apply_words():
+    path = KIT / 'runtime' / 'locales' / 'ru.json'
+    data = json.loads(read(path))
+    new = T.words()
+    add = {k: v for k, v in new.items() if k not in data or (k in OVERRIDE and data[k] != v)}
+    if add:
+        data.update(add)
+        changed.append('ru.json: +%d' % len(add))
+        write(path, json.dumps(data, ensure_ascii=False, indent=2) + '\n')
+    return new
+
+
+def check_font(words):
+    atlas = json.loads(read(KIT / 'localization' / 'fonts' / 'cyrillic-ru.json'))
+    glyphs = set()
+    for size in atlas['sizes']:
+        glyphs.update(int(k) for k in size['glyphs'])
+    used = {ord(c) for v in words.values() for c in v}
+    used.update(ord(c) for c in T.DESCRIPTION)
+    missing = sorted(c for c in used if c > 127 and c not in glyphs)
+    if missing:
+        problems.append('в атласе шрифта нет символов: ' + ' '.join(repr(chr(c)) for c in missing))
+
+
+def patch(path, old, new, what):
+    text = read(path)
+    if new in text:
+        return
+    if old not in text or text.count(old) != 1:
+        problems.append('%s: не найден фрагмент «%s»' % (Path(path).name, what))
+        return
+    changed.append('%s: %s' % (Path(path).name, what))
+    write(path, text.replace(old, new))
+
+
+def patch_localize():
+    patch(KIT / 'tools' / 'localize.py',
+          "    return version if language == 'en' else version + '-' + language.lower().replace('-', '.') + '.' + str(revisions.get(language, 1))",
+          "    if language == 'ru':  # Магазин принимает только x.y.z; ревизия перевода уже внутри версии\n        return version\n"
+          "    return version if language == 'en' else version + '-' + language.lower().replace('-', '.') + '.' + str(revisions.get(language, 1))",
+          'версия пакета без суффикса для ru')
+
+
+def patch_app_json():
+    path = APP / 'app.json'
+    spec = json.loads(read(path))
+    ver = T.ru_version()
+    if spec.get('version') != ver or spec.get('description') != T.DESCRIPTION:
+        changed.append('app.json: версия %s, описание' % ver)
+        spec['version'] = ver
+        spec['description'] = T.DESCRIPTION
+        write(path, json.dumps(spec, ensure_ascii=False, indent=2) + '\n')
+    notice = APP / 'NOTICE'
+    text = read(notice)
+    if T.NOTICE_LINE not in text:
+        changed.append('NOTICE: строка о переводе')
+        head, _, rest = text.partition('\n')
+        write(notice, head + '\n' + T.NOTICE_LINE + '\n' + rest)
+
+
+def main():
+    words = apply_words()
+    check_font(words)
+    patch_localize()
+    patch_app_json()
+    for c in changed:
+        print(('нужно: ' if CHECK else 'сделано: ') + c)
+    for p in problems:
+        print('ОШИБКА: ' + p)
+    if problems or (CHECK and changed):
+        sys.exit(1)
+    print('ok')
+
+
+main()

@@ -120,6 +120,14 @@ function main() {
             })),
     };
 
+    // Extra apps vendored as a separate tree (own kit/build.py), listed in release/extra_components.json.
+    const extraFile = path.join(ROOT, 'release', 'extra_components.json');
+    if (fs.existsSync(extraFile)) {
+        for (const c of JSON.parse(fs.readFileSync(extraFile, 'utf8')).components) {
+            repoDoc.components.push(Object.assign({ kind: 'app', manifest: 'app.json', icon: 'icon.png' }, c));
+        }
+    }
+
     let existingComponents = [];
     if (opts.mergeCatalog) {
         if (!fs.existsSync(opts.mergeCatalog)) {
@@ -184,7 +192,7 @@ function main() {
             execFileSync('npm', ['ci', '--no-audit', '--no-fund'], { cwd: appRepoRoot, stdio: 'inherit' });
         }
         const pyScript = path.join(ROOT, rc.build.python);
-        const pyArgs = [pyScript, '--omit-sdk'].concat((rc.build.args || []).map((a) => fill(a, vars)));
+        const pyArgs = [pyScript, rc.build.sdkFlag || '--omit-sdk'].concat((rc.build.args || []).map((a) => fill(a, vars)));
         execFileSync('python3', pyArgs, { cwd: ROOT, stdio: 'inherit' });
 
         const builtTgz = path.join(ROOT, fill(rc.build.output, vars));

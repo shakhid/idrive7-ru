@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Per-app release tag (e.g. cluster_metrics@0.9.30)'
+        description: 'Per-app release tag (cluster_metrics@0.9.30 or cockpit_combo@3.1.20)'
         required: true
         default: 'cluster_metrics@0.9.30'
 
@@ -57,7 +57,9 @@ jobs:
           fi
 
       - name: Check that the Russian overlay is applied
-        run: python3 ru/apply_ru.py --check
+        run: |
+          python3 ru/apply_ru.py --check
+          python3 ru/apply_cockpit.py --check
 
       - name: Build single-app MGU Store package & merge Schema 2 catalog
         run: |

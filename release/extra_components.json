@@ -1,0 +1,18 @@
+{
+  "components": [
+    {
+      "id": "cockpit_combo",
+      "path": "snorkmitzumi-idrive-apps/apps/cockpit_combo",
+      "build": {
+        "python": "snorkmitzumi-idrive-apps/kit/tools/build.py",
+        "sdkFlag": "--no-sdk",
+        "args": [
+          "--language",
+          "ru",
+          "{id}"
+        ],
+        "output": "snorkmitzumi-idrive-apps/dist/{id}@{version}.tgz"
+      }
+    }
+  ]
+}
