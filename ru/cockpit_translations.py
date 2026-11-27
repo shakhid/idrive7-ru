@@ -274,6 +274,5 @@ def words():
     return out
 
 
-def ru_version(upstream=UPSTREAM_VERSION, rev=RU_REV):
-    x, y, z = [int(p) for p in upstream.split('.')]
-    return '%d.%d.%d' % (x, y, z * 10 + rev)
+def ru_version(upstream=UPSTREAM_VERSION, rev=None):
+    return upstream  # версия как у оригинала

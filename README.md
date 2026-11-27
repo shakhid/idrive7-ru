@@ -6,8 +6,8 @@
 
 | Приложение | Версия | Основа |
 |---|---|---|
-| **Cluster+** — приборка и HUD в стиле Stock+ | 0.9.31 | [chyiz/idrive7-cluster-plus](https://github.com/chyiz/idrive7-cluster-plus) 0.9.3 |
-| **Cockpit** — приборы, динамометр, сиденья, M View, поездки, подсветка | 3.1.21 | [snorkmitzumi/idrive-apps](https://github.com/snorkmitzumi/idrive-apps) 3.1.2 |
+| **Cluster+** — приборка и HUD в стиле Stock+ | 0.9.3 | [chyiz/idrive7-cluster-plus](https://github.com/chyiz/idrive7-cluster-plus) 0.9.3 |
+| **Cockpit** — приборы, динамометр, сиденья, M View, поездки, подсветка | 3.1.2 | [snorkmitzumi/idrive-apps](https://github.com/snorkmitzumi/idrive-apps) 3.1.2 |
 
 > Не проверялось в машине. Тестировалось только автотестами (27 тестов chyiz проходят) и на измерении ширины русских подписей.
 
@@ -29,7 +29,7 @@
 
 ## Выпуск версии
 
-Тег `cluster_metrics@<x.y.z>` (например `cluster_metrics@0.9.31`) запускает GitHub Actions «Publish MGU Store Release»:
+Тег `cluster_metrics@<x.y.z>` (например `cluster_metrics@0.9.3`) запускает GitHub Actions «Publish MGU Store Release»:
 собирает пакет без `oap-sdk`, публикует его в релиз с тем же именем и обновляет общий релиз `catalog`.
 Версия в теге должна совпадать с версией в `app.json`. Локально: `node release/build_catalog.js` (результат в `out/`).
 
@@ -48,14 +48,13 @@
 
 * Исходники — `snorkmitzumi-idrive-apps/` (копия `snorkmitzumi/idrive-apps` 3.1.2, лицензия PolyForm Noncommercial: только некоммерческое использование).
 * Перевод — `ru/cockpit_translations.py`, наложение — `python3 ru/apply_cockpit.py` (`--check` проверяет).
-  Добавляет слова в `kit/runtime/locales/ru.json`, убирает суффикс `-ru.1` у версии, ставит версию `x.y.(z*10 + RU_REV)` (3.1.2, `RU_REV = 1` → **3.1.21**).
+  Добавляет слова в `kit/runtime/locales/ru.json`, убирает суффикс `-ru.1` у версии, версия такая же, как у оригинала (**3.1.2**).
 * Сборка: `cd snorkmitzumi-idrive-apps && python3 kit/tools/build.py cockpit_combo --language ru --no-sdk`; тесты — `kit/tools/test_*.js`.
-* Релиз: тег `cockpit_combo@3.1.21`. Строки только для журнала и технические идентификаторы остаются английскими.
+* Релиз: тег `cockpit_combo@3.1.2`. Строки только для журнала и технические идентификаторы остаются английскими.
 
 ## Версия
 
-Строго `x.y.z`: `x.y.(z*10 + RU_REV)`. Cluster+ 0.9.3 с `RU_REV = 1` даёт **0.9.31**.
-Правка только перевода — поднять `RU_REV` (0.9.31). Новая версия Cluster+ — поменять `UPSTREAM_VERSION`, `RU_REV = 0`.
+Версия русской сборки совпадает с версией оригинала: Cluster+ **0.9.3**, Cockpit **3.1.2**. При новой версии оригинала меняется `UPSTREAM_VERSION`.
 
 ## Обновление до новой версии Cluster+
 

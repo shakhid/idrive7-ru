@@ -6,7 +6,7 @@
 на английском: ключи для неё сюда не добавляются, а строки DIAG_* выводятся буквально.
 """
 
-# Версия строго x.y.z: x.y.(z*10 + RU_REV).
+# Версия такая же, как у оригинала (x.y.z).
 # UPSTREAM_VERSION — версия Cluster+ от chyiz, на которую наложен перевод.
 # Новая версия Cluster+ 0.9.4 -> поменять UPSTREAM_VERSION и сбросить RU_REV в 0 (получится 0.9.40).
 # Правка только перевода при той же версии Cluster+ -> RU_REV += 1 (0.9.30 -> 0.9.31).
@@ -293,5 +293,4 @@ def words():
 
 
 def ru_version():
-    x, y, z = (int(p) for p in UPSTREAM_VERSION.split('.'))
-    return '%d.%d.%d' % (x, y, z * 10 + RU_REV)
+    return UPSTREAM_VERSION  # версия как у оригинала

@@ -14,7 +14,7 @@
      и метка «показать как есть» для строк диагностики;
   5. apps/cluster_metrics: диагностика (DIAG_*) выводится буквально, название трека и
      исполнитель не переводятся, единицы расстояния на HUD идут через перевод;
-  6. app.json: версия x.y.(z*10 + RU_REV), описание, ссылка на репозиторий, заметка об авторстве;
+  6. app.json: версия как у оригинала, описание, ссылка на репозиторий, заметка об авторстве;
   7. mgu-repo.json: сборка с --language ru; package.json: версия и команда сборки;
   8. правит ожидания автотестов (test/run_tests.js), на которые влияют п. 4-5.
 """
@@ -255,7 +255,7 @@ def main():
     if CHECK and changed:
         print('Не всё наложено, запустите: python3 ru/apply_ru.py')
         sys.exit(2)
-    print('Готово: Cluster+ %s (upstream %s, RU_REV %d)' % (T.ru_version(), T.UPSTREAM_VERSION, T.RU_REV))
+    print('Готово: Cluster+ %s (upstream %s)' % (T.ru_version(), T.UPSTREAM_VERSION))
 
 
 if __name__ == '__main__':
