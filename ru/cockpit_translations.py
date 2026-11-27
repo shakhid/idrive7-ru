@@ -7,7 +7,7 @@
 """
 
 UPSTREAM_VERSION = '3.1.2'
-RU_REV = 0
+RU_REV = 1
 REPO_LINK = 'github.com/shakhid/idrive7-ru'
 NOTICE_LINE = 'Русский перевод: shakhid, github.com/shakhid/idrive7-ru'
 DESCRIPTION = ('Вкладки одного приложения: Движение (двигатель, наддув, мощность, xDrive, батареи в стиле M Vitals), '

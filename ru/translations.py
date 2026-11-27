@@ -11,7 +11,7 @@
 # Новая версия Cluster+ 0.9.4 -> поменять UPSTREAM_VERSION и сбросить RU_REV в 0 (получится 0.9.40).
 # Правка только перевода при той же версии Cluster+ -> RU_REV += 1 (0.9.30 -> 0.9.31).
 UPSTREAM_VERSION = '0.9.3'
-RU_REV = 0
+RU_REV = 1
 
 DESCRIPTION = (
     'Приборка и HUD в стиле Stock+ для BMW iDrive 7: расход и мощность, текущая передача, '

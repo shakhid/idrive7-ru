@@ -9,7 +9,7 @@ on:
       tag:
         description: 'Per-app release tag (cluster_metrics@0.9.30 or cockpit_combo@3.1.20)'
         required: true
-        default: 'cluster_metrics@0.9.30'
+        default: 'cluster_metrics@0.9.31'
 
 permissions:
   contents: write

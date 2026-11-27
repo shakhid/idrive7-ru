@@ -124,7 +124,9 @@ function main() {
     const extraFile = path.join(ROOT, 'release', 'extra_components.json');
     if (fs.existsSync(extraFile)) {
         for (const c of JSON.parse(fs.readFileSync(extraFile, 'utf8')).components) {
-            repoDoc.components.push(Object.assign({ kind: 'app', manifest: 'app.json', icon: 'icon.png' }, c));
+            const present = repoDoc.components.find((rc) => rc.id === c.id);
+            if (present) Object.assign(present, c); // overrides the build of an app in apps/*
+            else repoDoc.components.push(Object.assign({ kind: 'app', manifest: 'app.json', icon: 'icon.png' }, c));
         }
     }
 

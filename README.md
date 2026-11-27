@@ -6,8 +6,8 @@
 
 | Приложение | Версия | Основа |
 |---|---|---|
-| **Cluster+** — приборка и HUD в стиле Stock+ | 0.9.30 | [chyiz/idrive7-cluster-plus](https://github.com/chyiz/idrive7-cluster-plus) 0.9.3 |
-| **Cockpit** — приборы, динамометр, сиденья, M View, поездки, подсветка | 3.1.20 | [snorkmitzumi/idrive-apps](https://github.com/snorkmitzumi/idrive-apps) 3.1.2 |
+| **Cluster+** — приборка и HUD в стиле Stock+ | 0.9.31 | [chyiz/idrive7-cluster-plus](https://github.com/chyiz/idrive7-cluster-plus) 0.9.3 |
+| **Cockpit** — приборы, динамометр, сиденья, M View, поездки, подсветка | 3.1.21 | [snorkmitzumi/idrive-apps](https://github.com/snorkmitzumi/idrive-apps) 3.1.2 |
 
 > Не проверялось в машине. Тестировалось только автотестами (27 тестов chyiz проходят) и на измерении ширины русских подписей.
 
@@ -20,9 +20,16 @@
 Без интернета: файлы `catalog.json`, `cluster_metrics.png` (релиз `catalog`) и `cluster_metrics@<версия>.tgz` (релиз `cluster_metrics@<версия>`)
 положить на USB в папку `mgu-repo/idrive7-ru/` и ставить из **MGU Store → USB**.
 
+## Язык
+
+Пакеты из Releases двуязычные: русский интерфейс включается, когда язык головного устройства — русский, при любом другом
+остаётся английский (HMI-сигнал `currentDisplayLanguage`, переключение на лету). Механизм взят у
+[DarkMuse1/idrive7-apps-ru](https://github.com/DarkMuse1/idrive7-apps-ru) (`ru/auto_language/`, MIT) и подключается сборкой `ru/build_auto.py`.
+Сборка из канала `main` (`mgu-repo.json`) остаётся только русской.
+
 ## Выпуск версии
 
-Тег `cluster_metrics@<x.y.z>` (например `cluster_metrics@0.9.30`) запускает GitHub Actions «Publish MGU Store Release»:
+Тег `cluster_metrics@<x.y.z>` (например `cluster_metrics@0.9.31`) запускает GitHub Actions «Publish MGU Store Release»:
 собирает пакет без `oap-sdk`, публикует его в релиз с тем же именем и обновляет общий релиз `catalog`.
 Версия в теге должна совпадать с версией в `app.json`. Локально: `node release/build_catalog.js` (результат в `out/`).
 
@@ -41,13 +48,13 @@
 
 * Исходники — `snorkmitzumi-idrive-apps/` (копия `snorkmitzumi/idrive-apps` 3.1.2, лицензия PolyForm Noncommercial: только некоммерческое использование).
 * Перевод — `ru/cockpit_translations.py`, наложение — `python3 ru/apply_cockpit.py` (`--check` проверяет).
-  Добавляет слова в `kit/runtime/locales/ru.json`, убирает суффикс `-ru.1` у версии, ставит версию `x.y.(z*10 + RU_REV)` (3.1.2 → **3.1.20**).
+  Добавляет слова в `kit/runtime/locales/ru.json`, убирает суффикс `-ru.1` у версии, ставит версию `x.y.(z*10 + RU_REV)` (3.1.2, `RU_REV = 1` → **3.1.21**).
 * Сборка: `cd snorkmitzumi-idrive-apps && python3 kit/tools/build.py cockpit_combo --language ru --no-sdk`; тесты — `kit/tools/test_*.js`.
-* Релиз: тег `cockpit_combo@3.1.20`. Строки только для журнала и технические идентификаторы остаются английскими.
+* Релиз: тег `cockpit_combo@3.1.21`. Строки только для журнала и технические идентификаторы остаются английскими.
 
 ## Версия
 
-Строго `x.y.z`: `x.y.(z*10 + RU_REV)`. Cluster+ 0.9.3 с `RU_REV = 0` даёт **0.9.30**.
+Строго `x.y.z`: `x.y.(z*10 + RU_REV)`. Cluster+ 0.9.3 с `RU_REV = 1` даёт **0.9.31**.
 Правка только перевода — поднять `RU_REV` (0.9.31). Новая версия Cluster+ — поменять `UPSTREAM_VERSION`, `RU_REV = 0`.
 
 ## Обновление до новой версии Cluster+
