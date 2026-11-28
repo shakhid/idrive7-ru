@@ -9,13 +9,14 @@
 |---|---|---|
 | **Cluster+** — приборка и HUD в стиле Stock+ | 0.9.3 | [chyiz/idrive7-cluster-plus](https://github.com/chyiz/idrive7-cluster-plus) 0.9.3 |
 | **Cockpit** — приборы, динамометр, сиденья, M View, поездки, подсветка | 3.1.5 | [snorkmitzumi/idrive-apps](https://github.com/snorkmitzumi/idrive-apps) 3.1.5 |
+| **Side View** — камера со стороны поворотника на приборке | 0.5.4 | [M850i-amn/idrive7-apps](https://github.com/M850i-amn/idrive7-apps) 0.5.4 |
 
 > Не проверялось в машине. Тестировалось только автотестами (27 тестов chyiz проходят) и на измерении ширины русских подписей.
 
 ## Установка через MGU Store
 
 1. В MGU Store: **Settings → Add source**, ввести `shakhid/idrive7-ru`, канал **Releases**.
-2. Вкладка **Store** (или **Settings → Check now**), выбрать **Cluster+** или **Cockpit**, **Install**.
+2. Вкладка **Store** (или **Settings → Check now**), выбрать **Cluster+**, **Cockpit** или **Side View**, **Install**.
 3. Нужен `cluster-render` не ниже 0.4.0 (источник `robertnisipeanu/idrive-apps`).
 
 Без интернета: файлы `catalog.json`, `cluster_metrics.png` (релиз `catalog`) и `cluster_metrics@<версия>.tgz` (релиз `cluster_metrics@<версия>`)
@@ -65,6 +66,17 @@ Cockpit — несколько программ в одной, по вкладк
   Добавляет слова в `kit/runtime/locales/ru.json`, убирает суффикс `-ru.1` у версии, версия такая же, как у оригинала (**3.1.5**).
 * Сборка: `cd snorkmitzumi-idrive-apps && python3 kit/tools/build.py cockpit_combo --language ru --no-sdk`; тесты — `kit/tools/test_*.js`.
 * Релиз: тег `cockpit_combo@3.1.5`. Строки только для журнала и технические идентификаторы остаются английскими.
+
+## Side View
+
+Камера со стороны включённого поворотника показывается в центре приборки (левый поворотник — левая камера, правый — правая, без поворотника — передняя). Автор оригинала — M850i-amn.
+
+* Исходники — `m850i-amn-idrive7-apps/` (копия нужных частей `M850i-amn/idrive7-apps` 0.5.4; приложение и набор kit — MIT).
+* **Утилита.** Оригинал ставит вместе с собой утилиту **Side View camera** (`amn-sideview-cam` 0.2.0): она принимает видео камер, декодирует его на GPU и рисует в центре приборки. Здесь она тоже выпускается и ставится вместе с приложением (`requires` в `app.json`), отдельно ничего добавлять не нужно. Лицензия утилиты — GPL-3.0-or-later (это `waze-on-cluster` Роберта Нисипяну с ночным видом от M850i-amn), её исходники лежат рядом: `m850i-amn-idrive7-apps/native/amn-sideview-cam/vendor`; бинарник тот же, что у автора (sha256 в `amn-sideview-cam.sha256`).
+* Нужны: машина с камерами 360° (Surround View), утилиты `cluster-render` (не ниже 0.5.3) и `mgu-deploy` (источник `robertnisipeanu/idrive-apps`).
+* Перевод — `ru/sideview_translations.py`, наложение — `python3 ru/apply_sideview.py` (`--check` проверяет). У Side View свой старый набор kit без русского: скрипт добавляет словарь, кириллический шрифт и выбор языка. Служебные строки («Проверка авто», журнал) остаются английскими.
+* Язык выбирается автоматически: русский при русском языке машины, иначе английский. Панель на приборке рисуется при включении поворотника; если язык сменился уже после этого, надпись обновится при следующем включении.
+* Сборка: `python3 ru/build_auto.py m850i-amn-idrive7-apps amn_sideview --no-sdk`. Релиз: теги `amn_sideview@0.5.4` и `amn-sideview-cam@0.2.0` (оба нужны каталогу). Утилита пакуется `release/pack_tool.py` так же, как `deploy/hu artifact` из `robertnisipeanu/mgu-store`.
 
 ## HUD signals (приложение настроек)
 

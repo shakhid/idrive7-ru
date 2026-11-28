@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Per-app release tag (cluster_metrics@0.9.30 or cockpit_combo@3.1.50)'
+        description: 'Per-app release tag (cluster_metrics@0.9.3, cockpit_combo@3.1.5, amn_sideview@0.5.4 or amn-sideview-cam@0.2.0)'
         required: true
         default: 'cluster_metrics@0.9.3'
 
@@ -60,6 +60,7 @@ jobs:
         run: |
           python3 ru/apply_ru.py --check
           python3 ru/apply_cockpit.py --check
+          python3 ru/apply_sideview.py --check
 
       - name: Build single-app MGU Store package & merge Schema 2 catalog
         run: |

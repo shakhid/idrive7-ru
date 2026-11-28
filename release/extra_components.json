@@ -27,6 +27,24 @@
         ],
         "output": "snorkmitzumi-idrive-apps/dist/{id}@{version}.tgz"
       }
+    },
+    {
+      "id": "amn_sideview",
+      "path": "m850i-amn-idrive7-apps/apps/amn_sideview",
+      "build": {
+        "python": "ru/build_auto.py",
+        "sdkFlag": "--no-sdk",
+        "args": [
+          "m850i-amn-idrive7-apps",
+          "{id}"
+        ],
+        "output": "m850i-amn-idrive7-apps/dist/{id}@{version}.tgz"
+      }
+    },
+    {
+      "id": "amn-sideview-cam",
+      "kind": "tool",
+      "path": "m850i-amn-idrive7-apps/native/amn-sideview-cam"
     }
   ],
   "removed": [

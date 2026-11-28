@@ -175,6 +175,39 @@ function main() {
     const storeApps = {};
 
     for (const rc of selectedComponents) {
+        if (rc.kind === 'tool') {
+            // A tool (native service) packed like robertnisipeanu/mgu-store's deploy/hu does (release/pack_tool.py):
+            // the app's "requires" names it, so the Store installs it together with the app.
+            const toolDir = path.join(ROOT, rc.path);
+            const comp = JSON.parse(fs.readFileSync(path.join(toolDir, 'component.json'), 'utf8'));
+            if (comp.id !== rc.id) throw new Error(`${rc.id}: component.json id is ${comp.id}`);
+            if (opts.expectedVersion && comp.version !== opts.expectedVersion) {
+                throw new Error(`${rc.id}: component.json version ${comp.version} !== expected tag version ${opts.expectedVersion}`);
+            }
+            execFileSync('python3', [path.join(ROOT, 'release', 'pack_tool.py'), toolDir, opts.outDir], { cwd: ROOT, stdio: 'inherit' });
+            const toolName = `${comp.id}@${comp.version}.tgz`;
+            const toolTgz = path.join(opts.outDir, toolName);
+            if (fs.statSync(toolTgz).size > 32 * 1024 * 1024) throw new Error(`${toolName} exceeds MGU Store 32 MiB limit`);
+            const toolEntry = {
+                id: comp.id,
+                kind: 'tool',
+                title: rc.title || comp.title || comp.id,
+                description: rc.description || comp.description || '',
+                author: opts.author,
+                version: comp.version,
+                artifact: {
+                    name: toolName,
+                    size: fs.statSync(toolTgz).size,
+                    sha256: sha256File(toolTgz),
+                    url: opts.baseUrl ? `${opts.baseUrl}/${toolName}` : toolName,
+                },
+                uninstallable: comp.uninstallable !== false,
+                mguHmi: comp.mguHmi || ['ID7'],
+            };
+            if (comp.requires && Object.keys(comp.requires).length > 0) toolEntry.requires = comp.requires;
+            builtComponents.push(toolEntry);
+            continue;
+        }
         if (rc.kind !== 'app') {
             throw new Error(`Unsupported component kind in build_catalog.js: ${rc.kind}`);
         }

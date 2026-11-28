@@ -21,6 +21,7 @@ jobs:
         run: |
           python3 ru/apply_ru.py --check
           python3 ru/apply_cockpit.py --check
+          python3 ru/apply_sideview.py --check
 
       - name: Build and run the Cluster+ test suite
         run: |

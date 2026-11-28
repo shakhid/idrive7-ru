@@ -48,6 +48,8 @@ def main():
     params = inspect.signature(build.build).parameters
     if 'omit_sdk' in params:  # набор chyiz
         build.build(args.app, 'en', omit_sdk=args.no_sdk)
+    elif 'preview_only' not in params:  # набор M850i-amn (Side View)
+        build.build(args.app, 'en', no_sdk=args.no_sdk)
     else:
         build.build(args.app, 'en', preview_only=args.preview_only, no_sdk=args.no_sdk)
     if args.preview_only:
