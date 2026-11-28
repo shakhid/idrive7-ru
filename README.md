@@ -78,13 +78,6 @@ Cockpit — несколько программ в одной, по вкладк
 * Язык выбирается автоматически: русский при русском языке машины, иначе английский. Панель на приборке рисуется при включении поворотника; если язык сменился уже после этого, надпись обновится при следующем включении.
 * Сборка: `python3 ru/build_auto.py m850i-amn-idrive7-apps amn_sideview --no-sdk`. Релиз: теги `amn_sideview@0.5.4` и `amn-sideview-cam@0.2.0` (оба нужны каталогу). Утилита пакуется `release/pack_tool.py` так же, как `deploy/hu artifact` из `robertnisipeanu/mgu-store`.
 
-## HUD signals (приложение настроек)
-
-Служба `mlurker-hud-signals` ([mlurker/bmw-idrive7-apps](https://github.com/mlurker/bmw-idrive7-apps), GPL-3.0) рисует поворотники, слепую зону и показания на HUD, но экрана у неё нет.
-Приложение `unreleased/hud_signals` (в магазин не выпускается, не работает на машине) — окно настроек: размер, расстояние между стрелками, сдвиг, яркость, цвет, слепая зона, показания и предпросмотр HUD.
-Оно пишет `/var/opt/mlurker-hud-signals/mlurker-hud-signals.local.conf` и `place` (положение применяется сразу; размер, цвет, яркость и включение — после перезапуска службы).
-Расчёт в `unreleased/hud_signals/plan.js`, тесты `node test/hud_signals_test.js`. Службу нужно ставить отдельно (источник `mlurker/bmw-idrive7-apps`).
-
 ## Версия
 
 Версия русской сборки совпадает с версией оригинала: Cluster+ **0.9.3**, Cockpit **3.1.5**. При новой версии оригинала меняется `UPSTREAM_VERSION`.
