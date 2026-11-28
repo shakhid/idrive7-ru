@@ -6,7 +6,7 @@
 Строки только для журнала (lights: …, seat: …) не переводятся.
 """
 
-UPSTREAM_VERSION = '3.1.5'            # версия оригинала snorkmitzumi, на которой основаны оба приложения
+UPSTREAM_VERSION = '3.1.7'            # версия оригинала snorkmitzumi, на которой основаны оба приложения
 REPO_LINK = 'github.com/shakhid/idrive7-ru'
 ORIG_NOTICE = 'Русский перевод: shakhid, github.com/shakhid/idrive7-ru'
 ORIG_DESCRIPTION = ('Вкладки одного приложения: Движение (двигатель, наддув, мощность, xDrive, батареи в стиле M Vitals), '
