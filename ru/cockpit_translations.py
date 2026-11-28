@@ -17,6 +17,8 @@ DESCRIPTION = ('Вкладки одного приложения: Движени
 
 # --- app.json: заголовки, настройки, подписи -------------------------------------------------
 SETTINGS = {
+    'Tabs': 'Вкладки', 'Dyno & drag': 'Динамометр и разгон', 'Ambient light': 'Подсветка',
+    'Screen': 'Экран', 'Units': 'Единицы',
     'Cockpit': 'Cockpit',
     'MAIN': 'ГЛАВНАЯ',
     "Tabs of one app: Driving (engine, boost, power, xDrive, batteries in M Vitals' look), Performance (Virtual Dyno beside Drag Timer), Seats, M View (tyres, oil, coolant and gearbox temperatures, misfires per cylinder, fuel trims and timing) and Ambient config's colours, animations and driving modes": DESCRIPTION,
@@ -69,7 +71,7 @@ SETTINGS = {
 # --- рантайм: названия и сообщения -----------------------------------------------------------
 RUNTIME = {
     # вкладки / общие
-    'Performance': 'Динамика', 'Modes': 'Режимы', 'M View': 'M View', 'Seats': 'Сиденья',
+    'Ambient': 'Подсветка', 'Performance': 'Динамика', 'Modes': 'Режимы', 'M View': 'M View', 'Seats': 'Сиденья',
     'Hide  >': 'Скрыть  >', '<  Hide': '<  Скрыть',
     'Reset misfires': 'Сброс пропусков', 'End trip': 'Завершить поездку',
     'Press again to reset peaks': 'Нажмите ещё раз для сброса пиков', 'Press again': 'Нажмите ещё раз',

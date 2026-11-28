@@ -28,7 +28,7 @@ CHECK = '--check' in sys.argv
 problems, changed = [], []
 
 # Записи, которые у upstream переведены иначе, а здесь нужны в другом виде.
-OVERRIDE = {'Stop', 'Left', 'Right', 'Max'}
+OVERRIDE = {'Stop', 'Left', 'Right', 'Max', 'Ambient', 'Units'}
 
 
 def read(p):

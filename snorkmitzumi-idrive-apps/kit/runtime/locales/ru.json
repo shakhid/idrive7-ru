@@ -65,7 +65,7 @@
   "Temperature": "Температура",
   "Celsius": "Цельсий",
   "Fahrenheit": "Фаренгейт",
-  "Units": "Блоки",
+  "Units": "Единицы",
   "metres": "метры",
   "feet": "футы",
   "miles": "мили",
@@ -232,7 +232,7 @@
   "Engine speed": "Обороты двигателя",
   "Gearbox oil": "Масло КПП",
   "Gearbox (EGS)": "КПП (EGS)",
-  "Ambient": "Окружающий воздух",
+  "Ambient": "Подсветка",
   "Intake air (IAT)": "Впускной воздух (IAT)",
   "Intake air above outside": "Впуск выше наружной",
   "Ignition timing (before TDC)": "Опережение (до ВМТ)",
@@ -2265,5 +2265,9 @@
   "has stopped changing them. Turn its colour and its drive-mode colours off in IterioDev\\'s Ambient Light app (the seats ": "перестал их менять. Отключите её цвет и цвета режимов в приложении Ambient Light от IterioDev (сиденья ",
   "Tabs of one app: Driving (engine, boost, power, xDrive, batteries in M Vitals\\' look), Performance (Virtual Dyno beside Drag Timer), Seats, M View (tyres, oil, coolant and gearbox temperatures, misfires per cylinder, fuel trims and timing) and Ambient config\\'s colours, animations and driving modes": "Вкладки одного приложения: Движение (двигатель, наддув, мощность, xDrive, батареи в стиле M Vitals), Динамика (виртуальный динамометр и таймер разгона), Сиденья, M View (шины, температуры масла, ОЖ и КПП, пропуски зажигания по цилиндрам, топливные коррекции и угол зажигания) и цвета, анимации и режимы движения из Ambient config. Русский перевод.",
   "Trips: each drive\\'s distance, time and fuel, and the month\\'s totals (off: nothing recorded)": "Поездки: пробег, время и расход каждой поездки и итоги за месяц (выкл. — ничего не записывается)",
-  "Ambient: open door shows the car\\'s own warning (G20 / G26)": "Подсветка: открытая дверь показывает штатное предупреждение авто (G20 / G26)"
+  "Ambient: open door shows the car\\'s own warning (G20 / G26)": "Подсветка: открытая дверь показывает штатное предупреждение авто (G20 / G26)",
+  "Tabs": "Вкладки",
+  "Dyno & drag": "Динамометр и разгон",
+  "Ambient light": "Подсветка",
+  "Screen": "Экран"
 }
