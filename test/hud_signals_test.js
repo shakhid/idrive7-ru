@@ -5,7 +5,7 @@ const os = require('os');
 const path = require('path');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hudsig-'));
 process.env.HUD_SIGNALS_DIR = tmp;
-const { plan, apply, confText } = require('../apps/hud_signals/plan');
+const { plan, apply, confText } = require('../unreleased/hud_signals/plan');
 const base = { left: true, right: true, arrowSize: 36, arrowGap: 488, arrowDx: 0, arrowDy: 0, opacity: 100, color: '2bd96b',
     blindspot: true, bsDx: 0, bsDy: 0, readouts: false, readoutDir: 'v', miles: true, roDx: 0, roDy: 0 };
 let n = 0;

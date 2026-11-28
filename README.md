@@ -8,7 +8,6 @@
 | Приложение | Версия | Основа |
 |---|---|---|
 | **Cluster+** — приборка и HUD в стиле Stock+ | 0.9.3 | [chyiz/idrive7-cluster-plus](https://github.com/chyiz/idrive7-cluster-plus) 0.9.3 |
-| **HUD signals settings** — настройки службы HUD signals (стрелки, слепая зона, показания на HUD) | 1.0.1 | свой, для [mlurker/bmw-idrive7-apps](https://github.com/mlurker/bmw-idrive7-apps) |
 | **Cockpit** — приборы, динамометр, сиденья, M View, поездки, подсветка | 3.1.5 | [snorkmitzumi/idrive-apps](https://github.com/snorkmitzumi/idrive-apps) 3.1.5 |
 
 > Не проверялось в машине. Тестировалось только автотестами (27 тестов chyiz проходят) и на измерении ширины русских подписей.
@@ -57,9 +56,9 @@
 ## HUD signals (приложение настроек)
 
 Служба `mlurker-hud-signals` ([mlurker/bmw-idrive7-apps](https://github.com/mlurker/bmw-idrive7-apps), GPL-3.0) рисует поворотники, слепую зону и показания на HUD, но экрана у неё нет.
-Приложение `apps/hud_signals` — окно настроек: размер, расстояние между стрелками, сдвиг, яркость, цвет, слепая зона, показания и предпросмотр HUD.
+Приложение `unreleased/hud_signals` (в магазин не выпускается, не работает на машине) — окно настроек: размер, расстояние между стрелками, сдвиг, яркость, цвет, слепая зона, показания и предпросмотр HUD.
 Оно пишет `/var/opt/mlurker-hud-signals/mlurker-hud-signals.local.conf` и `place` (положение применяется сразу; размер, цвет, яркость и включение — после перезапуска службы).
-Расчёт в `apps/hud_signals/plan.js`, тесты `node test/hud_signals_test.js`. Службу нужно ставить отдельно (источник `mlurker/bmw-idrive7-apps`).
+Расчёт в `unreleased/hud_signals/plan.js`, тесты `node test/hud_signals_test.js`. Службу нужно ставить отдельно (источник `mlurker/bmw-idrive7-apps`).
 
 ## Версия
 

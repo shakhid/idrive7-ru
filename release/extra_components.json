@@ -27,20 +27,6 @@
         ],
         "output": "snorkmitzumi-idrive-apps/dist/{id}@{version}.tgz"
       }
-    },
-    {
-      "id": "hud_signals",
-      "build": {
-        "python": "ru/build_auto.py",
-        "sdkFlag": "--no-sdk",
-        "args": [
-          "vendor/cauliflowermossgrape-idrive7-apps",
-          "{id}",
-          "--app-root",
-          "."
-        ],
-        "output": "dist/{id}@{version}.tgz"
-      }
     }
   ]
 }
