@@ -6,22 +6,26 @@
 Строки только для журнала (lights: …, seat: …) не переводятся.
 """
 
-UPSTREAM_VERSION = '3.1.5'
+UPSTREAM_VERSION = '3.1.5'      # версия оригинала, на котором основана сборка
+VERSION = '3.1.6'               # версия этой сборки (Cockpit +: стоимость топлива и карточка поездки)
+TITLE = 'Cockpit +'
 RU_REV = 1
 REPO_LINK = 'github.com/shakhid/idrive7-ru'
 NOTICE_LINE = 'Русский перевод: shakhid, github.com/shakhid/idrive7-ru'
-DESCRIPTION = ('Вкладки одного приложения: Движение (двигатель, наддув, мощность, xDrive, батареи в стиле M Vitals), '
+DESCRIPTION = ('Вкладки одного приложения: Движение (двигатель, наддув, мощность, поездка с расходом и стоимостью топлива, батареи в стиле M Vitals), '
                'Динамика (виртуальный динамометр и таймер разгона), Сиденья, M View (шины, температуры масла, '
                'ОЖ и КПП, пропуски зажигания по цилиндрам, топливные коррекции и угол зажигания) '
                'и цвета, анимации и режимы движения из Ambient config. Собрано из программ M Vitals, Virtual Dyno, '
                'Drag Timer и Ambient config (cauliflowermossgrape), сиденья, M View и поездки — свой код автора '
-               '(snorkmitzumi). Русский перевод.')
+               '(snorkmitzumi). В Поездках и на вкладке Движение добавлены цена топлива и стоимость (расчёт расхода по счётчику '
+               'впрыска — из Live Data). Русский перевод.')
 
 # --- app.json: заголовки, настройки, подписи -------------------------------------------------
 SETTINGS = {
     'Tabs': 'Вкладки', 'Dyno & drag': 'Динамометр и разгон', 'Ambient light': 'Подсветка',
     'Screen': 'Экран', 'Units': 'Единицы',
-    'Cockpit': 'Cockpit',
+    'Cockpit': 'Cockpit', 'Cockpit +': 'Cockpit +', 'Fuel cost': 'Стоимость топлива',
+    'Fuel price per litre (0: no cost shown)': 'Цена литра топлива (0: стоимость не показывается)', 'per l': 'за л',
     'MAIN': 'ГЛАВНАЯ',
     "Tabs of one app: Driving (engine, boost, power, xDrive, batteries in M Vitals' look), Performance (Virtual Dyno beside Drag Timer), Seats, M View (tyres, oil, coolant and gearbox temperatures, misfires per cylinder, fuel trims and timing) and Ambient config's colours, animations and driving modes": DESCRIPTION,
     'Performance: Virtual Dyno and the drag timer': 'Динамика: виртуальный динамометр и таймер разгона',
@@ -260,7 +264,12 @@ RUNTIME = {
     "has stopped changing them. Turn its colour and its drive-mode colours off in IterioDev's Ambient Light app (the seats ": 'перестал их менять. Отключите её цвет и цвета режимов в приложении Ambient Light от IterioDev (сиденья ',
     'keep working), or uninstall Comfort in the Store (Installed, Head-unit tools, Comfort).': 'продолжат работать) или удалите Comfort в Магазине (Установленные, Инструменты головного устройства, Comfort).',
     'No unit answered with seat positions (22 D702)': 'Ни один блок не ответил положениями сидений (22 D702)',
+    'Engine speed': 'Обороты', 'GEAR · SHIFT AT': 'ПЕРЕДАЧА · ПЕРЕКЛ.',
+    # Trip (Cockpit +)
+    'Trip': 'Поездка', 'CONSUMPTION NOW': 'РАСХОД СЕЙЧАС', 'DISTANCE': 'ПУТЬ', 'TIME': 'ВРЕМЯ', 'FUEL USED': 'ТОПЛИВО',
+    'FUEL COST': 'СТОИМОСТЬ ТОПЛИВА', 'TODAY': 'СЕГОДНЯ', 'MONTH': 'МЕСЯЦ', 'Cost': 'Стоимость', 'Per 100 km': 'На 100 км',
     # единицы
+    'km': 'км', 'mi': 'миль', 'l': 'л', 'l/h': 'л/ч', 'l/100': 'л/100', 'l/100 km': 'л/100 км',
     'kW': 'кВт', 'hp': 'л.с.', 'Nm': 'Н·м', 'km/h': 'км/ч', 'mph': 'миль/ч', 'bar': 'бар', 'BAR': 'БАР', 'KPA': 'кПа',
     'kPa': 'кПа', 'kg': 'кг', 's': 'с', 'fps': 'к/с', '1000 m': '1000 м',
 }
@@ -279,4 +288,4 @@ def words():
 
 
 def ru_version(upstream=UPSTREAM_VERSION, rev=None):
-    return upstream  # версия как у оригинала
+    return VERSION

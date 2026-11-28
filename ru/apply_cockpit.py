@@ -28,7 +28,7 @@ CHECK = '--check' in sys.argv
 problems, changed = [], []
 
 # Записи, которые у upstream переведены иначе, а здесь нужны в другом виде.
-OVERRIDE = {'Stop', 'Left', 'Right', 'Max', 'Ambient', 'Units'}
+OVERRIDE = {'Stop', 'Left', 'Right', 'Max', 'Ambient', 'Units', 'Cost', 'Engine speed', 'GEAR · SHIFT AT'}
 
 
 def read(p):
@@ -83,13 +83,25 @@ def patch_localize():
           'версия пакета без суффикса для ru')
 
 
+def patch_i18n():
+    # единицы после числа: «3.1 l» -> «3.1 л», «42 km» -> «42 км» (ключи короче 4 символов в словарь-фразы не попадают)
+    old = ".replace(/\\bAVG(?=\\s+[+-]?\\d)/g, 'СРЕД.').replace(/\\bACC\\b/g, 'РАЗГОН') :"
+    new = (".replace(/\\bAVG(?=\\s+[+-]?\\d)/g, 'СРЕД.').replace(/\\bACC\\b/g, 'РАЗГОН')\n"
+           "                .replace(/(\\d) l\\b(?!\\/)/g, '$1 л').replace(/(\\d) km\\b(?!\\/)/g, '$1 км').replace(/(\\d) mi\\b(?!\\/)/g, '$1 миль')\n"
+           "                .replace(/(\\d) min\\b/g, '$1 мин').replace(/(\\d) h\\b/g, '$1 ч').replace(/\\btop(?=\\s+\\d)/g, 'макс.')\n"
+           "                .replace(/(\\d) kW\\b/g, '$1 кВт').replace(/(\\d) bar\\b/g, '$1 бар')\n"
+           "                .replace(/\\b(\\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\\b/g, (_, d, m) => d + ' ' + ({ Jan: 'янв', Feb: 'фев', Mar: 'мар', Apr: 'апр', May: 'мая', Jun: 'июн', Jul: 'июл', Aug: 'авг', Sep: 'сен', Oct: 'окт', Nov: 'ноя', Dec: 'дек' }[m])) :")
+    patch(KIT / 'runtime' / 'i18n.js', old, new, 'единицы, время, месяцы, кВт, бар (ru)')
+
+
 def patch_app_json():
     path = APP / 'app.json'
     spec = json.loads(read(path))
     ver = T.ru_version()
-    if spec.get('version') != ver or spec.get('description') != T.DESCRIPTION:
-        changed.append('app.json: версия %s, описание' % ver)
+    if spec.get('version') != ver or spec.get('description') != T.DESCRIPTION or spec.get('title') != T.TITLE:
+        changed.append('app.json: версия %s, название, описание' % ver)
         spec['version'] = ver
+        spec['title'] = T.TITLE
         spec['description'] = T.DESCRIPTION
         write(path, json.dumps(spec, ensure_ascii=False, indent=2) + '\n')
     notice = APP / 'NOTICE'
@@ -104,6 +116,7 @@ def main():
     words = apply_words()
     check_font(words)
     patch_localize()
+    patch_i18n()
     patch_app_json()
     for c in changed:
         print(('нужно: ' if CHECK else 'сделано: ') + c)

@@ -139,18 +139,18 @@ const checks = [
     ['1. skeleton: every panel drawn, demo badge', async () => {
         const b = await boot(tmp('skel'));
         const t = await b.draw();
-        ['Engine speed', 'Boost', 'Speed', 'xDrive', '48 V battery', '12 V battery'].forEach((x) => assert(t.includes(x), x + ' missing: ' + t.join(' | ')));
+        ['Engine speed', 'Boost', 'Speed', 'Trip', '48 V battery', '12 V battery'].forEach((x) => assert(t.includes(x), x + ' missing: ' + t.join(' | ')));
         assert(t.some((x) => /DEMO/i.test(x)), 'no DEMO badge: ' + t.join(' | '));
     }],
     ['1. app.json: its own loggingId, every setting of the design', async () => {
         assert.strictEqual(SPEC.loggingId, 'OAA3');
         // 2.8.0: a prefixed id, as the MGU Store asks (it was "combo"); the name in the app list short
-        assert.strictEqual(SPEC.id, 'cockpit_combo'); assert.strictEqual(SPEC.title, 'Cockpit');
+        assert.strictEqual(SPEC.id, 'cockpit_combo'); assert.strictEqual(SPEC.title, 'Cockpit +');
         const others = fs.readdirSync(path.join(ROOT, 'apps')).filter((d) => d !== 'cockpit_combo' && fs.existsSync(path.join(ROOT, 'apps', d, 'app.json')))
             .map((d) => JSON.parse(fs.readFileSync(path.join(ROOT, 'apps', d, 'app.json'), 'utf8')).loggingId);
         assert(others.indexOf('OAA3') < 0, 'OAA3 used by another app');
-        const want = ['tabPerformance', 'tabSeats', 'tabMView', 'tabTrips', 'tabAmbient', 'engine', 'redline', 'rpmScale', 'boostMax', 'boostSource', 'maxPower', 'powerSource', 'torqueMax', 'maxTorqueKgm', 'peaks', 'peakHold',
-            'xdrive', 'battery48', 'weight', 'body', 'loss', 'ecuTorque', 'distance', 'rollout',
+        const want = ['tabPerformance', 'tabSeats', 'tabMView', 'tabTrips', 'fuelPrice', 'currency', 'tabAmbient', 'engine', 'redline', 'rpmScale', 'boostMax', 'boostSource', 'maxPower', 'powerSource', 'torqueMax', 'maxTorqueKgm', 'peaks', 'peakHold',
+            'battery48', 'weight', 'body', 'loss', 'ecuTorque', 'distance', 'rollout',
             'carKind', 'follow', 'welcome', 'sportPulse', 'decorWith', 'nightDim', 'keep', 'flashAlerts', 'turnGlow', 'doorRed', 'doorCar', 'hazardRed', 'drive', 'easyEntry', 'speedUnit', 'pressUnit', 'powerUnit', 'torqueUnit', 'tempUnit', 'theme', 'layout', 'barHide', 'frameRate', 'renderer', 'advanced', 'speedRate', 'demo'];
         assert.deepStrictEqual(SPEC.settings.map((s) => s.key), want);
     }],
@@ -460,7 +460,7 @@ const checks = [
     }],
     ['5. real values: every column shows the car\'s numbers', async () => {
         const t = await page(car());
-        ['4123', '1.27', 'TARGET', '1.35', 'CHARGE', '66', '84', 'CHARGING', 'FRONT AXLE', '4WD Sport', 'POWER', 'TORQUE'].forEach((x) => assert(has(t, x), x + ' missing: ' + t.join(' | ')));
+        ['4123', '1.27', 'TARGET', '1.35', 'CHARGE', '66', '84', 'CHARGING', 'CONSUMPTION NOW', 'POWER', 'TORQUE'].forEach((x) => assert(has(t, x), x + ' missing: ' + t.join(' | ')));
         assert(!t.some((x) => /NaN|undefined|null/.test(x)), t.join(' | '));
     }],
     ['5. missing values: -- and the reason, never NaN', async () => {
@@ -473,7 +473,7 @@ const checks = [
     ['5. units: psi / °F / hp / lb-ft', async () => {
         const d = car(); d.boost = 1.0; d.b48.temp = 24; d.power = { kw: 100, calc: false }; d.split.nm = 100;
         const t = await page(d, { pressUnit: 'psi', tempUnit: 'f', powerUnit: 'hp', torqueUnit: 'lbft' });
-        ['14.5', '75', '134', '74'].forEach((x) => assert(has(t, x), x + ' missing: ' + t.join(' | ')));
+        ['14.5', '75', '134'].forEach((x) => assert(has(t, x), x + ' missing: ' + t.join(' | ')));
         ['psi', 'hp', 'lb-ft'].forEach((x) => assert(has(t, x), x + ' unit missing'));
         assert(t.some((x) => x.indexOf('°F') >= 0), '°F missing');
     }],
@@ -482,10 +482,57 @@ const checks = [
         assert(!t.includes('48 V battery'), '48 V panel drawn');
         assert(t.includes('12 V battery'));
     }],
-    ['5. RWD: xDrive hidden in Settings', async () => {
-        const t = await page(car(), { xdrive: 'off' });
-        assert(t.includes('RWD'), t.join(' | '));
-        assert(!has(t, 'FRONT AXLE'));
+    ['5. Trip card (Cockpit +): consumption now, distance, time, fuel and cost of the trip, today and the month', async () => {
+        const d = car(); d.speed = 100;
+        const trip = { start: 0, end: 51 * 60000, km: 42.3, fuel: 3.1, cost: 5.74 };
+        const t = await page(d, {}, { trip: { lph: 8, approx: false, cur: '\u20ac', trip, today: 8.2, month: 20.35 } });
+        ['Trip', 'CONSUMPTION NOW', '8.0', 'l/100 km', 'DISTANCE', 'TIME', 'FUEL USED', 'FUEL COST', '5.74', 'TODAY', 'MONTH', '20.35'].forEach((x) => assert(has(t, x), x + ' missing: ' + t.join(' | ')));
+        assert(has(t, '0:51') && has(t, '42.3 km') && has(t, '3.1 l'), t.join(' | '));
+        assert(!t.some((x) => /NaN|undefined|null/.test(x)), t.join(' | '));
+        // standing: l/h; the scaling from fewer than three trips: "~"; no flow, no trip: --
+        const t2 = await page(Object.assign(car(), { speed: 0 }), {}, { trip: { lph: 0.9, approx: true, trip: null } });
+        assert(has(t2, '~0.9') && has(t2, 'l/h'), t2.join(' | '));
+        const t3 = await page(car(), {}, { trip: { lph: null, trip: null } });
+        assert(!t3.some((x) => /NaN|undefined|null/.test(x)) && t3.includes('--'), t3.join(' | '));
+        // mph: miles per gallon
+        const t4 = await page(Object.assign(car(), { speed: 100 }), { speedUnit: 'mph' }, { trip: { lph: 8, trip } });
+        assert(has(t4, 'mpg') && has(t4, '26.3'), t4.join(' | '));
+    }],
+    ['5. flow.js: the counter, the scaling learned from a trip, a gap starts again', async () => {
+        const { Flow } = appModule('flow');
+        const f = new Flow();
+        f.feed(100, 0); f.feed(200, 1000); f.feed(300, 2000);
+        assert.strictEqual(f.total, 200); assert.strictEqual(f.lph(2000), null, 'no scaling yet: no figure');
+        assert.strictEqual(f.learnTrip(4, 1000, 60), false, 'under 5 l: not a ratio');
+        assert.strictEqual(f.learnTrip(6, 1000, 40), false, 'under 50 km: not a ratio');
+        assert.strictEqual(f.learnTrip(6, 2000, 80), true); assert(f.approx);
+        assert(Math.abs(f.k - 0.003) < 1e-9);
+        assert(Math.abs(f.lph(2000) - 0.3) < 1e-9, 'rate 100 counts/s x 0.003: ' + f.lph(2000));   // (100 counts a second)
+        assert.strictEqual(f.lph(9000), 0, 'the counter stopped: 0');
+        f.learnTrip(6, 2000, 80); f.learnTrip(6, 2000, 80); assert(!f.approx, 'three trips: sure');
+        f.feed(500, 20000); assert.strictEqual(f.gaps, 1, 'a long gap');
+        f.feed(100, 21000); assert.strictEqual(f.total, 200, 'a reset (-400 counts) is not added');
+        const g = new Flow(JSON.parse(JSON.stringify(f))); assert.strictEqual(g.k, f.k); assert.strictEqual(g.ratios.length, 3);
+    }],
+    ['5. trips: cost = litres x price, per trip, today, the month, since refuelling; no price: none', async () => {
+        const { Trips } = appModule('trips');
+        let clock = Date.UTC(2026, 10, 28, 12, 0, 0);
+        const S = settingsOf({ fuelPrice: 1.85, currency: 'EUR' });
+        const tb = new Trips({ dataDir: tmp('cost'), log: quiet, settings: S, now: () => clock });
+        let n = { total: 0, gaps: 0 }; tb.counter = () => n;
+        const seen = []; tb.onClosed = (s) => seen.push(s);
+        tb.fuel(40);
+        tb.tick({ speed: 80, condition: 8 });
+        for (let i = 0; i < 1800; i++) { clock += 1000; n.total += 10; tb.tick({ speed: 80, condition: 8 }); if (i === 900) tb.fuel(38); }
+        tb.fuel(36);
+        const cur = tb.shown(); assert(cur.live && cur.fuel === 4, 'fuel ' + cur.fuel);
+        assert.strictEqual(cur.cost, 7.4, '4 l x 1.85'); assert.strictEqual(cur.cnt, 18000);
+        for (let i = 0; i < 70; i++) { clock += 1000; tb.tick({ speed: 0, condition: 1 }); }
+        assert(!tb.current && seen.length === 1 && seen[0].cost === 7.4 && seen[0].price === 1.85, JSON.stringify(seen));
+        assert.strictEqual(tb.today().cost, 7.4); assert.strictEqual(tb.months()[0].cost, Math.round(tb.months()[0].fuel * 1.85 * 100) / 100);
+        S.S.fuelPrice = 0;
+        assert.strictEqual(tb.price(), 0); assert.strictEqual(tb.today().cost, 7.4, 'the trip keeps the price it had');
+        assert.strictEqual(tb.months()[0].cost, null, 'no price: no month cost');
     }],
 ];
 
@@ -750,11 +797,6 @@ checks.push(
         v.put('speed', 3);
         assert.strictEqual(v.slip(), null, 'below 5 km/h');
         w.Powertrain.ActualValueRPMWheel({ actualValueRPMWheelFLH: 65535, actualValueRPMwheelFRH: 1010, actualValueRPMWheelRLH: 1000, actualValueRPMWheelRRH: 1000 });
-        const d = car(); d.slip = 1.04;
-        const t = await page(d);
-        assert(t.includes('AXLE SLIP') && t.some((x) => /\+1\.0 %/.test(x)), 'slip not drawn: ' + t.join(' | '));
-        const t2 = await page(Object.assign(car(), { slip: null }));
-        assert(t2.includes('AXLE SLIP') && !t2.some((x) => /NaN|undefined/.test(x)));
     }],
     ['2.0 #1 tabs: Driving, Performance, Seats, M View, Trips, then Ambient config\'s three (no Favourites, no Strobe); each tab drawn', async () => {
         fakeAmb.calls = [];
@@ -1165,7 +1207,7 @@ checks.push(
         assert(asked.slice(was).filter((a) => a === '18:1:5c').length === 1, 'oil from the DME once (then refused): ' + asked.slice(was).join(' '));
         assert(/Not given by this car/.test(m.why('oil')));
     }],
-    ['2.4 #4 tyres beside xDrive: the car\'s TPMS in its own unit, "2.4/20" per tyre, a low one in the warning colour', async () => {
+    ['2.4 #4 tyres beside the Trip card: the car\'s TPMS in its own unit, "2.4/20" per tyre, a low one in the warning colour', async () => {
         const { v, w } = signalRig();
         // a car set to psi: 35 psi (raw 350), its temperatures in deg F + 40 (68 F = 20 C)
         w.Vehicle.statusNewCurrentUnitsStatusExt({ unitOfMeasurementAirPressure: 'PSI', unitOfMeasurementTemperature: 'F' });
@@ -1178,7 +1220,7 @@ checks.push(
         const d = car(); d.tyres = ty;
         const tx = await page(d);
         ['2.4/20', '2.7/20', '--/20'].forEach((x) => assert(tx.includes(x), x + ' missing: ' + tx.join(' | ')));
-        assert(tx.includes('xDrive') && !tx.some((x) => /NaN|undefined/.test(x)));
+        assert(tx.includes('Trip') && !tx.some((x) => /NaN|undefined/.test(x)));
         // the M View tab's tyre card: pressure, target, temperature per tyre
         const { MView } = appModule('mview');
         const mv = new MView({ reader: { key: () => '' }, values: { live: { tyres: ty, tyresT: Date.now() } }, cfg: SPEC.config.mview, settings: settingsOf(), log: quiet });
@@ -1576,7 +1618,7 @@ checks.push(
             const cv = new Canvas(1600, 520); cv.extra = 49;
             draw.render(cv, themes.theme('m_tricolour'), car(), { settings: settingsOf(), peak: () => null, why: () => '', redline: 7000, scaleMax: 8000, has48: true, tabs: [], sel: 0 });
             const by = (n) => (bottoms.find((b) => b[0] === n) || [])[1];
-            ['Boost', 'xDrive', '12 V battery'].forEach((n) => assert(Math.abs(by(n) - (512 + 49)) <= 1, n + ' to the screen\'s bottom: ' + JSON.stringify(bottoms)));
+            ['Boost', 'Trip', '12 V battery'].forEach((n) => assert(Math.abs(by(n) - (512 + 49)) <= 1, n + ' to the screen\'s bottom: ' + JSON.stringify(bottoms)));
             assert(by('Engine speed') > 270 && by('Engine speed') < 512, 'the upper panel grew by its share: ' + by('Engine speed'));
             assert(!bottoms.some((b) => b[1] > 512 + 50), 'none got the room twice: ' + JSON.stringify(bottoms));
         } finally { G.panel = panel; }

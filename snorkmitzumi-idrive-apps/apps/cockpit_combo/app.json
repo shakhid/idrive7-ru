@@ -1,8 +1,8 @@
 {
   "id": "cockpit_combo",
-  "title": "Cockpit",
-  "description": "Вкладки одного приложения: Движение (двигатель, наддув, мощность, xDrive, батареи в стиле M Vitals), Динамика (виртуальный динамометр и таймер разгона), Сиденья, M View (шины, температуры масла, ОЖ и КПП, пропуски зажигания по цилиндрам, топливные коррекции и угол зажигания) и цвета, анимации и режимы движения из Ambient config. Собрано из программ M Vitals, Virtual Dyno, Drag Timer и Ambient config (cauliflowermossgrape), сиденья, M View и поездки — свой код автора (snorkmitzumi). Русский перевод.",
-  "version": "3.1.5",
+  "title": "Cockpit +",
+  "description": "Вкладки одного приложения: Движение (двигатель, наддув, мощность, поездка с расходом и стоимостью топлива, батареи в стиле M Vitals), Динамика (виртуальный динамометр и таймер разгона), Сиденья, M View (шины, температуры масла, ОЖ и КПП, пропуски зажигания по цилиндрам, топливные коррекции и угол зажигания) и цвета, анимации и режимы движения из Ambient config. Собрано из программ M Vitals, Virtual Dyno, Drag Timer и Ambient config (cauliflowermossgrape), сиденья, M View и поездки — свой код автора (snorkmitzumi). В Поездках и на вкладке Движение добавлены цена топлива и стоимость (расчёт расхода по счётчику впрыска — из Live Data). Русский перевод.",
+  "version": "3.1.6",
   "vendor": "custom",
   "loggingId": "OAA3",
   "iconGlyph": "gauge",
@@ -116,8 +116,9 @@
       ]
     },
     "de.bmw.infotainment.vehicle.CDS2": {
-      "_optional": "Performance tab: the car's acceleration (dyno power, peak g)",
-      "statusLongitudinalAccelerationMassCenter": "rs"
+      "_optional": "Performance tab: the car's acceleration (dyno power, peak g); Driving tab: the injection counter (fuel flow now, Cockpit +)",
+      "statusLongitudinalAccelerationMassCenter": "rs",
+      "statusInjectionVolume": "rs"
     },
     "de.bmw.infotainment.misc.ComfortFunctionIuK": {
       "ambientLightInteriorColour": "w",
@@ -199,6 +200,115 @@
       "label": "Trips: each drive's distance, time and fuel, and the month's totals (off: nothing recorded)",
       "type": "bool",
       "default": true
+    },
+    {
+      "key": "fuelPrice",
+      "group": "Fuel cost",
+      "label": "Fuel price per litre (0: no cost shown)",
+      "type": "number",
+      "unit": "per l",
+      "default": 1.85,
+      "steps": [
+        0,
+        1.3,
+        1.35,
+        1.4,
+        1.45,
+        1.5,
+        1.55,
+        1.6,
+        1.65,
+        1.7,
+        1.75,
+        1.8,
+        1.85,
+        1.9,
+        1.95,
+        2.0,
+        2.05,
+        2.1,
+        2.15,
+        2.2,
+        2.25,
+        2.3,
+        2.35,
+        2.4,
+        2.45,
+        2.5,
+        2.55,
+        2.6,
+        2.65,
+        2.7,
+        2.75,
+        2.8,
+        2.85,
+        2.9,
+        2.95,
+        3.0,
+        3.05,
+        3.1,
+        3.15,
+        3.2,
+        3.25,
+        3.3
+      ]
+    },
+    {
+      "key": "currency",
+      "group": "Fuel cost",
+      "label": "Currency",
+      "type": "choice",
+      "default": "EUR",
+      "options": [
+        [
+          "EUR",
+          "EUR"
+        ],
+        [
+          "USD",
+          "USD"
+        ],
+        [
+          "GBP",
+          "GBP"
+        ],
+        [
+          "CHF",
+          "CHF"
+        ],
+        [
+          "PLN",
+          "PLN"
+        ],
+        [
+          "CZK",
+          "CZK"
+        ],
+        [
+          "SEK",
+          "SEK"
+        ],
+        [
+          "NOK",
+          "NOK"
+        ],
+        [
+          "DKK",
+          "DKK"
+        ],
+        [
+          "RUB",
+          "RUB"
+        ],
+        [
+          "UAH",
+          "UAH"
+        ],
+        [
+          "TRY",
+          "TRY"
+        ]
+      ]
     },
     {
       "key": "tabAmbient",
@@ -464,27 +574,6 @@
         15,
         30,
         60
-      ]
-    },
-    {
-      "key": "xdrive",
-      "group": "Gauges",
-      "label": "xDrive card",
-      "type": "choice",
-      "default": "auto",
-      "options": [
-        [
-          "auto",
-          "Auto"
-        ],
-        [
-          "on",
-          "Show"
-        ],
-        [
-          "off",
-          "Hide (RWD)"
-        ]
       ]
     },
     {

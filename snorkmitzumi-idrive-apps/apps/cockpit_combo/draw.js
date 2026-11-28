@@ -2,7 +2,7 @@
 /**
  * draw.js - the Combo screen: four columns of the same size, in M Vitals' look (kit/runtime/gauges.js).
  *
- *   1  Engine speed over Boost      2  Speed / Power / Torque      3  xDrive      4  48 V battery over 12 V battery
+ *   1  Engine speed over Boost      2  Speed / Power / Torque      3  Trip (Cockpit +; was xDrive)      4  48 V battery over 12 V battery
  *
  *   columns() -> [{ x, y, w, h }] x 4
  *   render(cv, t, d, opts)   d: the frame's values (main.js data()); opts: { settings, peak(k), why(k), redline,
@@ -74,7 +74,7 @@ function render(cv, t, d, opts) {
     const [c1, c2, c3, c4] = columns(cv.extra || 0);
     engineColumn(cv, t, d, u, pk, s, opts, c1);
     speedColumn(cv, t, d, u, pk, s, c2);
-    xdriveColumn(cv, t, d, u, pk, s, c3);
+    tripColumn(cv, t, d, u, pk, s, c3, opts.trip);
     batteryColumn(cv, t, d, u, s, opts, c4);
 }
 
@@ -125,29 +125,40 @@ function speedColumn(cv, t, d, u, pk, s, c) {
     G.bar(cv, t, c.x, py + gap, c.w, 92, { label: 'Torque', value: u.TQ(d.torque), unit: u.tqU, decimals: s.get('torqueUnit') === 'kgm' ? 1 : 0, max: tq, niceMax: false, ramp: 'hot', peak: u.TQ(pk('torque')), peakText: true });   // ends at the setting
 }
 
-/* ---------- 3: xDrive ---------- */
-function xdriveColumn(cv, t, d, u, pk, s, c) {
-    panelIn(cv, t, c, 'xDrive');
-    const e = (c.ex || 0) / 2;
+/* ---------- 3: Trip (was xDrive; Cockpit +) ---------- */
+/**
+ * The trip card: the fuel consumption now, this trip's distance, time and fuel, its cost, and today's and this month's.
+ * o = opts.trip: { lph (l/h now or null), approx, trip: the trip's summary (trips.shown()) or null, price, cur, today, month }.
+ * The tyres stay top right, as beside the xDrive card they replace.
+ */
+function tripColumn(cv, t, d, u, pk, s, c, o) {
+    panelIn(cv, t, c, 'Trip');
+    const e = (c.ex || 0) / 2, l = c.x + 22, w = c.w - 44, r = o || {}, tr = r.trip, mi = s.get('speedUnit') === 'mph', cur = r.cur || '\u20ac';
     tyreGrid(cv, t, d.tyres, u, c);
-    if (s.get('xdrive') === 'off') {
-        cv.text('RWD', c.x + 22, c.y + 116, 52, t.text, { font: 'bold' });
-        cv.text('xDrive card hidden in Settings', c.x + 22, c.y + 150, 18, t.dim);
-        return;
-    }
-    const hot = d.awdQual === 'FUNKTION_NICHT_VERFUEGBAR_FEHLER', sp = d.split || {};
-    cv.text(AWD[d.awd] || '--', c.x + 22, c.y + 104, 44, hot ? t.crit : AWD[d.awd] ? t.text : t.dim, { font: 'bold' });
-    if (hot) cv.text('DERATED / OFF', c.x + 22, c.y + 134, 20, t.crit, { font: 'bold', spacing: 1.5 });
-    else if (sp.from) cv.text(sp.from, c.x + 22, c.y + 134, 18, t.dim);
-    // (the transfer case reads +-1-2 Nm with its clutch open, a G26's log: shown as 0; a peak only above that)
-    const idle = (nm) => (G.isNum(nm) && Math.abs(nm) <= 5 ? 0 : nm), fp = pk('lmvFront');
-    kv(cv, t, c.x + 22, c.y + 168 + e / 2, c.w - 44, 'FRONT AXLE', withUnit(u.TQ(idle(sp.nm)), 0, u.tqU));
-    kv(cv, t, c.x + 22, c.y + 194 + e / 2, c.w - 44, 'FRONT PEAK', withUnit(u.TQ(G.isNum(fp) && fp > 5 ? fp : null), 0, u.tqU));
-    // wheel slip: the front axle's wheels against the rear's (+ = the front turns faster), above 5 km/h
-    kv(cv, t, c.x + 22, c.y + 220 + e / 2, c.w - 44, 'AXLE SLIP', G.isNum(d.slip) ? (d.slip > 0 ? '+' : '') + G.fmt(d.slip, 1) + ' %' : '--');
-    const rear = sp.rear;
-    G.bar(cv, t, c.x + 22, c.y + 240 + e, c.w - 44, 92, { label: 'Rear', value: rear, unit: '%', ramp: 'hot' });
-    G.bar(cv, t, c.x + 22, c.y + 350 + 2 * e, c.w - 44, 92, { label: 'Front', value: G.isNum(rear) ? 100 - rear : null, unit: '%', ramp: 'hot' });
+    // the consumption now: l/100 km above 5 km/h, else l/h (standing); "~" until the scaling is from a few trips
+    cv.text('CONSUMPTION NOW', l, c.y + 76, 18, t.dim, { font: 'bold', spacing: 1.2 });
+    const speed = G.isNum(d.speed) ? d.speed : null;
+    let big = '--', unit = '';
+    if (G.isNum(r.lph) && speed !== null && speed > 5) {
+        const l100 = r.lph / speed * 100;
+        big = mi ? G.fmt(235.215 / l100, 1) : G.fmt(l100, 1); unit = mi ? 'mpg' : 'l/100 km';
+    } else if (G.isNum(r.lph)) { big = G.fmt(r.lph, 1); unit = 'l/h'; }
+    const approx = big !== '--' && r.approx ? '~' : '';
+    const bw = cv.text(approx + big, l, c.y + 134 + e / 2, 56, big === '--' ? t.dim : t.text, { font: 'num' });
+    if (unit) cv.text(unit, l + 8 + bw, c.y + 134 + e / 2, 22, t.dim, { font: 'bold' });
+    const D = (km) => (mi ? km * 0.621371 : km), dU = mi ? 'mi' : 'km';
+    const mins = tr ? Math.max(0, (tr.end - tr.start) / 60000) : null, hm = mins === null ? '--' : Math.floor(Math.round(mins) / 60) + ':' + String(Math.round(mins) % 60).padStart(2, '0');
+    kv(cv, t, l, c.y + 176 + e, w, 'DISTANCE', tr ? G.fmt(D(tr.km), 1) + ' ' + dU : '--');
+    kv(cv, t, l, c.y + 204 + e, w, 'TIME', hm);
+    kv(cv, t, l, c.y + 232 + e, w, 'FUEL USED', tr && G.isNum(tr.fuel) ? G.fmt(tr.fuel, 1) + ' l' : '--');
+    // the cost of this trip, big; today's and this month's under it
+    const money = (x) => (G.isNum(x) ? G.fmt(x, 2) + ' ' + cur : '--');
+    cv.text('FUEL COST', l, c.y + 276 + 1.5 * e, 18, t.dim, { font: 'bold', spacing: 1.2 });
+    const cost = tr && G.isNum(tr.cost) ? tr.cost : null;
+    const cw = cv.text(cost === null ? '--' : G.fmt(cost, 2), l, c.y + 330 + 1.5 * e, 56, cost === null ? t.dim : t.text, { font: 'num' });
+    if (cost !== null) cv.text(cur, l + 8 + cw, c.y + 330 + 1.5 * e, 24, t.dim, { font: 'bold' });
+    kv(cv, t, l, c.y + 356 + 2 * e, w, 'TODAY', money(r.today));
+    kv(cv, t, l, c.y + 382 + 2 * e, w, 'MONTH', money(r.month));
 }
 
 /**
