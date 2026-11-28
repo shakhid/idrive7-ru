@@ -2,7 +2,7 @@
   "id": "cockpit_combo",
   "title": "Cockpit",
   "description": "Вкладки одного приложения: Движение (двигатель, наддув, мощность, xDrive, батареи в стиле M Vitals), Динамика (виртуальный динамометр и таймер разгона), Сиденья, M View (шины, температуры масла, ОЖ и КПП, пропуски зажигания по цилиндрам, топливные коррекции и угол зажигания) и цвета, анимации и режимы движения из Ambient config. Русский перевод.",
-  "version": "3.1.2",
+  "version": "3.1.5",
   "vendor": "custom",
   "loggingId": "OAA3",
   "iconGlyph": "gauge",
@@ -38,7 +38,14 @@
     },
     "de.bmw.infotainment.KombiIF": {
       "_optional": "Trips: the fuel in the tank and the odometer",
-      "statusRangeTankStatus": "rs"
+      "statusRangeTankStatus": "rs",
+      "statusTimeDate": "rs",
+      "timeDateUTC": "rs"
+    },
+    "com.harman.infotainment.systeminfrastructure.autotime.autotime.AutoTime": {
+      "_optional": "Trips: times in the car's local time (else UTC, the head unit's clock)",
+      "_instances": "Inst1",
+      "current": "rs"
     },
     "de.bmw.infotainment.lsc.LSCDataSink": {
       "_optional": "Trips: the fuel in the tank, a second source",
@@ -54,8 +61,9 @@
       "statusEngineTemperature": "rs"
     },
     "de.bmw.infotainment.vehicle.Vehicle": {
-      "_optional": "day or night: dimmer at night",
-      "statusDayNightChangeOver": "rs"
+      "_optional": "day or night: dimmer at night; the car's units for the tyres",
+      "statusDayNightChangeOver": "rs",
+      "statusNewCurrentUnitsStatusExt": "rs"
     },
     "de.bmw.infotainment.vehicle.Vehicle2": {
       "statusCarSpeed2": "rs",

@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Per-app release tag (cluster_metrics@0.9.30 or cockpit_combo@3.1.20)'
+        description: 'Per-app release tag (cluster_metrics@0.9.30 or cockpit_combo@3.1.50)'
         required: true
         default: 'cluster_metrics@0.9.3'
 

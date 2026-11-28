@@ -6,7 +6,7 @@
 Строки только для журнала (lights: …, seat: …) не переводятся.
 """
 
-UPSTREAM_VERSION = '3.1.2'
+UPSTREAM_VERSION = '3.1.5'
 RU_REV = 1
 REPO_LINK = 'github.com/shakhid/idrive7-ru'
 NOTICE_LINE = 'Русский перевод: shakhid, github.com/shakhid/idrive7-ru'
