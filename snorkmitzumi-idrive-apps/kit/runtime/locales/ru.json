@@ -2288,5 +2288,7 @@
   "Cockpit +": "Cockpit +",
   "Fuel cost": "Стоимость топлива",
   "Fuel price per litre (0: no cost shown)": "Цена литра топлива (0: стоимость не показывается)",
-  "per l": "за л"
+  "per l": "за л",
+  "Fuel price per litre, EUR USD GBP CHF (0: no cost shown)": "Цена литра: EUR USD GBP CHF (0: без стоимости)",
+  "Fuel price per litre, RUB UAH PLN CZK SEK NOK DKK TRY (0: no cost shown)": "Цена литра: RUB UAH PLN CZK SEK NOK DKK TRY (0: без стоимости)"
 }

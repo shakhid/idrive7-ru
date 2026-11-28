@@ -28,7 +28,7 @@ PLUS_DESCRIPTION = ('Вкладки одного приложения: Движ�
 # cockpit_combo — оригинал snorkmitzumi с русским переводом; cockpit_plus — его доработка (стоимость топлива, карточка «Поездка»).
 APPS = {
     'cockpit_combo': {'version': UPSTREAM_VERSION, 'title': 'Cockpit', 'notice': ORIG_NOTICE, 'description': ORIG_DESCRIPTION},
-    'cockpit_plus': {'version': '1.0.0', 'title': 'Cockpit +', 'notice': PLUS_NOTICE, 'description': PLUS_DESCRIPTION},
+    'cockpit_plus': {'version': '1.0.1', 'title': 'Cockpit +', 'notice': PLUS_NOTICE, 'description': PLUS_DESCRIPTION},
 }
 
 
@@ -41,7 +41,8 @@ SETTINGS = {
     'Tabs': 'Вкладки', 'Dyno & drag': 'Динамометр и разгон', 'Ambient light': 'Подсветка',
     'Screen': 'Экран', 'Units': 'Единицы',
     'Cockpit': 'Cockpit', 'Cockpit +': 'Cockpit +', 'Fuel cost': 'Стоимость топлива',
-    'Fuel price per litre (0: no cost shown)': 'Цена литра топлива (0: стоимость не показывается)', 'per l': 'за л',
+    'Fuel price per litre, EUR USD GBP CHF (0: no cost shown)': 'Цена литра: EUR USD GBP CHF (0: без стоимости)',
+    'Fuel price per litre, RUB UAH PLN CZK SEK NOK DKK TRY (0: no cost shown)': 'Цена литра: RUB UAH PLN CZK SEK NOK DKK TRY (0: без стоимости)', 'per l': 'за л',
     'MAIN': 'ГЛАВНАЯ',
     "Tabs of one app: Driving (engine, boost, power, xDrive, batteries in M Vitals' look), Performance (Virtual Dyno beside Drag Timer), Seats, M View (tyres, oil, coolant and gearbox temperatures, misfires per cylinder, fuel trims and timing) and Ambient config's colours, animations and driving modes": ORIG_DESCRIPTION,
     'Performance: Virtual Dyno and the drag timer': 'Динамика: виртуальный динамометр и таймер разгона',

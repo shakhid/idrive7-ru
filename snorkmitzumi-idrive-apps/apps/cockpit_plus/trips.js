@@ -38,6 +38,7 @@ const { writeWhole } = require('./store');
 const END_MS = 60000, RESUME_MS = 3 * 60000, IDLE_MS = 10 * 60000, SAVE_MS = 5 * 60000;
 const MAX_GAP_S = 5;                 // a gap in the speed longer than this adds nothing (the head unit was busy, asleep)
 const MOVING_KMH = 3, REFUEL_L = 3, MIN_FUEL_KM = 20, KEEP = 1000;
+const BIG = new Set(['PLN', 'CZK', 'SEK', 'NOK', 'DKK', 'RUB', 'UAH', 'TRY']);   // currencies whose litre costs tens of units: their own price setting
 const CURRENCY = { EUR: '\u20ac', USD: '$' };      // (the font has no more signs: the others show their code)
 /** A trip's cost: the one kept with it, else its fuel at the price now (trips made before the price was set), else null. */
 const costOf = (x, price) => (isNum(x.cost) ? x.cost : isNum(x.fuel) && price ? Math.round(x.fuel * price * 100) / 100 : null);
@@ -210,7 +211,7 @@ class Trips {
     /** The currency sign for costs (setting "currency": EUR, USD, GBP, CHF, PLN...). */
     currency() { const c = this.settings.get('currency'); return CURRENCY[c] || c || '\u20ac'; }
     /** The fuel price a litre now (setting "fuelPrice", currency units), 0 when none is set. */
-    price() { const p = this.settings.get('fuelPrice'); return isNum(p) && p > 0 ? p : 0; }
+    price() { const p = this.settings.get(BIG.has(this.settings.get('currency')) ? 'fuelPriceBig' : 'fuelPrice'); return isNum(p) && p > 0 ? p : 0; }
 
     /** A trip's summary: km (the odometer's where it agrees with the speed's, else the speed's), fuel used, consumption. */
     closed(c) {

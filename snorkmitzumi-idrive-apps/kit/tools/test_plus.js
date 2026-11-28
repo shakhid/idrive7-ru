@@ -149,7 +149,7 @@ const checks = [
         const others = fs.readdirSync(path.join(ROOT, 'apps')).filter((d) => d !== 'cockpit_plus' && fs.existsSync(path.join(ROOT, 'apps', d, 'app.json')))
             .map((d) => JSON.parse(fs.readFileSync(path.join(ROOT, 'apps', d, 'app.json'), 'utf8')).loggingId);
         assert(others.indexOf('OAX1') < 0, 'OAX1 used by another app');
-        const want = ['tabPerformance', 'tabSeats', 'tabMView', 'tabTrips', 'fuelPrice', 'currency', 'tabAmbient', 'engine', 'redline', 'rpmScale', 'boostMax', 'boostSource', 'maxPower', 'powerSource', 'torqueMax', 'maxTorqueKgm', 'peaks', 'peakHold',
+        const want = ['tabPerformance', 'tabSeats', 'tabMView', 'tabTrips', 'fuelPrice', 'fuelPriceBig', 'currency', 'tabAmbient', 'engine', 'redline', 'rpmScale', 'boostMax', 'boostSource', 'maxPower', 'powerSource', 'torqueMax', 'maxTorqueKgm', 'peaks', 'peakHold',
             'battery48', 'weight', 'body', 'loss', 'ecuTorque', 'distance', 'rollout',
             'carKind', 'follow', 'welcome', 'sportPulse', 'decorWith', 'nightDim', 'keep', 'flashAlerts', 'turnGlow', 'doorRed', 'doorCar', 'hazardRed', 'drive', 'easyEntry', 'speedUnit', 'pressUnit', 'powerUnit', 'torqueUnit', 'tempUnit', 'theme', 'layout', 'barHide', 'frameRate', 'renderer', 'advanced', 'speedRate', 'demo'];
         assert.deepStrictEqual(SPEC.settings.map((s) => s.key), want);
@@ -513,6 +513,13 @@ const checks = [
         f.feed(500, 20000); assert.strictEqual(f.gaps, 1, 'a long gap');
         f.feed(100, 21000); assert.strictEqual(f.total, 200, 'a reset (-400 counts) is not added');
         const g = new Flow(JSON.parse(JSON.stringify(f))); assert.strictEqual(g.k, f.k); assert.strictEqual(g.ratios.length, 3);
+    }],
+    ['5a. trips: RUB and other big-unit currencies use their own price setting', async () => {
+        const { Trips } = appModule('trips');
+        const mk = (o) => new Trips({ dataDir: tmp('big'), log: quiet, settings: settingsOf(o), now: () => 0 });
+        assert.strictEqual(mk({ fuelPrice: 1.85, fuelPriceBig: 60, currency: 'RUB' }).price(), 60);
+        assert.strictEqual(mk({ fuelPrice: 1.85, fuelPriceBig: 60, currency: 'EUR' }).price(), 1.85);
+        assert.strictEqual(mk({ fuelPrice: 1.85, fuelPriceBig: 0, currency: 'CZK' }).price(), 0);
     }],
     ['5. trips: cost = litres x price, per trip, today, the month, since refuelling; no price: none', async () => {
         const { Trips } = appModule('trips');
