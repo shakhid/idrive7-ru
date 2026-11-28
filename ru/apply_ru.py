@@ -175,6 +175,15 @@ def patch_app():
           "drawTextClean(cv, aFit.text, fgCx, 382, aFit.size, '#dde3ec', { font: 'label', align: 'center' });",
           "drawTextClean(cv, aFit.text, fgCx, 382, aFit.size, '#dde3ec', { font: 'label', align: 'center', literal: true });",
           'исполнитель без перевода')
+    # upstream рисует все надписи наложения с literal:true -> перевод никогда не применялся
+    patch(ov,
+          "function drawTextOutline(cv, str, x, y, size, color, opts) {\n    const o = Object.assign({ literal: true }, opts || {});",
+          "function drawTextOutline(cv, str, x, y, size, color, opts) {\n    const o = Object.assign({ literal: false }, opts || {});",
+          'надписи наложения (контур) через перевод')
+    patch(ov,
+          "function drawTextClean(cv, str, x, y, size, color, opts) {\n    const o = Object.assign({ literal: true }, opts || {});",
+          "function drawTextClean(cv, str, x, y, size, color, opts) {\n    const o = Object.assign({ literal: false }, opts || {});",
+          'надписи наложения (тень) через перевод')
     patch(APP / 'hud_nav_renderer.js',
           "const UOPTS = { font: 'bold', literal: true };",
           "const UOPTS = { font: 'bold' }; // единицы расстояния (км, м) идут через перевод",

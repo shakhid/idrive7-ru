@@ -262,7 +262,7 @@ function packRect(buf, iw, r) {
 }
 
 function drawTextOutline(cv, str, x, y, size, color, opts) {
-    const o = Object.assign({ literal: true }, opts || {});
+    const o = Object.assign({ literal: false }, opts || {});
     const r = size >= 26 ? 2 : 1;
     cv.text(str, x - r, y, size, COL.outline, o);
     cv.text(str, x + r, y, size, COL.outline, o);
@@ -280,7 +280,7 @@ function drawTextOutline(cv, str, x, y, size, color, opts) {
  * 8-way outline so fine BMW glyphs and complex CJK Kanji/Hanzi stay crisp and un-choked.
  */
 function drawTextClean(cv, str, x, y, size, color, opts) {
-    const o = Object.assign({ literal: true }, opts || {});
+    const o = Object.assign({ literal: false }, opts || {});
     cv.text(str, x + 1, y + 2, size, [2, 5, 10, 185], o);
     cv.text(str, x, y + 1, size, [2, 5, 10, 135], o);
     return cv.text(str, x, y, size, color, o);
