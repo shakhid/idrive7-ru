@@ -7,18 +7,18 @@
 """
 
 UPSTREAM_VERSION = '3.1.5'      # версия оригинала, на котором основана сборка
-VERSION = '3.1.6'               # версия этой сборки (Cockpit +: стоимость топлива и карточка поездки)
+VERSION = '3.1.7'               # версия этой сборки (Cockpit +: стоимость топлива и карточка поездки)
 TITLE = 'Cockpit +'
 RU_REV = 1
 REPO_LINK = 'github.com/shakhid/idrive7-ru'
-NOTICE_LINE = 'Русский перевод: shakhid, github.com/shakhid/idrive7-ru'
+NOTICE_LINE = 'Cockpit +: русский перевод и доработка shakhid (github.com/shakhid/idrive7-ru) на основе Cockpit snorkmitzumi'
 DESCRIPTION = ('Вкладки одного приложения: Движение (двигатель, наддув, мощность, поездка с расходом и стоимостью топлива, батареи в стиле M Vitals), '
                'Динамика (виртуальный динамометр и таймер разгона), Сиденья, M View (шины, температуры масла, '
                'ОЖ и КПП, пропуски зажигания по цилиндрам, топливные коррекции и угол зажигания) '
                'и цвета, анимации и режимы движения из Ambient config. Собрано из программ M Vitals, Virtual Dyno, '
                'Drag Timer и Ambient config (cauliflowermossgrape), сиденья, M View и поездки — свой код автора '
                '(snorkmitzumi). В Поездках и на вкладке Движение добавлены цена топлива и стоимость (расчёт расхода по счётчику '
-               'впрыска — из Live Data). Русский перевод.')
+               'впрыска — из Live Data cauliflowermossgrape). Cockpit + доработан shakhid на основе Cockpit snorkmitzumi, русский перевод.')
 
 # --- app.json: заголовки, настройки, подписи -------------------------------------------------
 SETTINGS = {
@@ -95,7 +95,7 @@ RUNTIME = {
     'best times cleared': 'лучшие времена сброшены', 'best ': 'лучшее ',
     '   ·   baseline ': '   ·   базовая ', ' % loss)  ·  wheels ': ' % потерь)  ·  на колёсах ', ' (rollout)': ' (выкат)',
     # M View
-    'Fuel trims & timing': 'Топливные коррекции и угол зажигания', 'Long trim': 'Долгая коррекция', 'Short trim': 'Краткая коррекция',
+    'Fuel trims & timing': 'Топливные коррекции и угол зажигания', 'Long trim': 'Долгая', 'Short trim': 'Краткая',
     'Timing': 'Угол зажигания', 'Max ': 'Макс ', 'No reply': 'Нет ответа', 'Not given by this car': 'Автомобиль не отдаёт',
     'No tyre values from the car yet': 'Давление в шинах пока не получено', 'Reading…': 'Чтение…',
     'Asking the engine unit…': 'Опрос блока двигателя…', 'Diagnostic link down': 'Нет диагностического канала',

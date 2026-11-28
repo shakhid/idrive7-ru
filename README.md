@@ -8,7 +8,7 @@ Cluster+ и Cockpit проверены в машине. Side View пока не 
 | Приложение | Версия | Основа |
 |---|---|---|
 | **Cluster+** — приборка и HUD в стиле Stock+ | 0.9.3 | [chyiz/idrive7-cluster-plus](https://github.com/chyiz/idrive7-cluster-plus) 0.9.3 |
-| **Cockpit +** — приборы, динамометр, сиденья, M View, поездки со стоимостью топлива, подсветка | 3.1.6 | [snorkmitzumi/idrive-apps](https://github.com/snorkmitzumi/idrive-apps) 3.1.5 |
+| **Cockpit +** — приборы, динамометр, сиденья, M View, поездки со стоимостью топлива, подсветка | 3.1.7 | [snorkmitzumi/idrive-apps](https://github.com/snorkmitzumi/idrive-apps) 3.1.5 |
 | **Side View** — камера со стороны поворотника на приборке | 0.5.4 | [M850i-amn/idrive7-apps](https://github.com/M850i-amn/idrive7-apps) 0.5.4 |
 
 > Cluster+ и Cockpit проверены в машине. Side View проверялся только автотестами и измерением ширины русских подписей, в машине не проверялся.
@@ -73,9 +73,9 @@ Cockpit + — доработанный Cockpit: несколько програ�
 * Что добавлено относительно оригинала (3.1.5): карточка «Поездка» вместо xDrive (настройка xDrive удалена), цена топлива и валюта в настройках, стоимость во вкладке «Поездки», русские единицы, даты и время. Мгновенный расход считается по счётчику впрыска (идея из Live Data cauliflowermossgrape, MIT); коэффициент литров на импульс программа сама выводит по уровню бака из завершённых поездок (от 5 л и 50 км): до первой такой поездки расход показывает «--», до трёх поездок — со знаком «~». Уровень бака целыми литрами, поэтому стоимость коротких поездок грубая; месяц и «с заправки» считаются по текущей цене. В машине эти изменения не проверены.
 * Исходники — `snorkmitzumi-idrive-apps/` (копия `snorkmitzumi/idrive-apps` 3.1.5, лицензия PolyForm Noncommercial: только некоммерческое использование).
 * Перевод — `ru/cockpit_translations.py`, наложение — `python3 ru/apply_cockpit.py` (`--check` проверяет).
-  Добавляет слова в `kit/runtime/locales/ru.json`, убирает суффикс `-ru.1` у версии, версия **3.1.6** (оригинал 3.1.5).
+  Добавляет слова в `kit/runtime/locales/ru.json`, убирает суффикс `-ru.1` у версии, версия **3.1.7** (оригинал 3.1.5).
 * Сборка: `cd snorkmitzumi-idrive-apps && python3 kit/tools/build.py cockpit_combo --language ru --no-sdk`; тесты — `kit/tools/test_*.js`.
-* Релиз: тег `cockpit_combo@3.1.6`. Строки только для журнала и технические идентификаторы остаются английскими.
+* Релиз: тег `cockpit_combo@3.1.7`. Строки только для журнала и технические идентификаторы остаются английскими.
 
 ## Side View
 
@@ -90,7 +90,7 @@ Cockpit + — доработанный Cockpit: несколько програ�
 
 ## Версия
 
-Версия Cluster+ совпадает с оригиналом (**0.9.3**), Cockpit + — **3.1.6** (оригинал 3.1.5). При новой версии оригинала меняется `UPSTREAM_VERSION`.
+Версия Cluster+ совпадает с оригиналом (**0.9.3**), Cockpit + — **3.1.7** (оригинал 3.1.5). При новой версии оригинала меняется `UPSTREAM_VERSION`.
 
 ## Обновление до новой версии Cluster+
 
@@ -98,6 +98,21 @@ Cockpit + — доработанный Cockpit: несколько програ�
 2. `python3 ru/apply_ru.py`  (если upstream изменил строки кода, скрипт скажет, какой фрагмент не найден)
 3. `npm ci && npm test && npm run build` — пакет появится в `dist/`.
 
+## Авторы и кто что сделал
+
+Это не оригинальные программы: здесь русские версии чужих приложений, часть из них доработана. Все права на оригиналы у их авторов.
+
+| Что | Автор оригинала | Что сделал shakhid |
+|---|---|---|
+| Cluster+ | [chyiz](https://github.com/chyiz/idrive7-cluster-plus) | русский перевод |
+| Cockpit | [snorkmitzumi](https://github.com/snorkmitzumi/idrive-apps) (вкладки собраны из кода cauliflowermossgrape) | **переделал**: назван Cockpit +, карточка «Поездка» вместо xDrive, цена топлива и стоимость в «Поездках», русский перевод |
+| Side View и утилита Side View camera | [M850i-amn](https://github.com/M850i-amn/idrive7-apps) | русский перевод |
+| Набор kit, Live Data (идея расчёта расхода по счётчику впрыска), Ambient config, M Vitals, Virtual Dyno, Drag Timer | [cauliflowermossgrape](https://github.com/cauliflowermossgrape/idrive7-apps) (MIT) | использованы как есть или как основа |
+| Автоматический выбор языка | [DarkMuse1](https://github.com/DarkMuse1/idrive7-apps-ru) (MIT) | подключён сборкой |
+| Утилиты `cluster-render`, `mgu-deploy` | [robertnisipeanu](https://github.com/robertnisipeanu/idrive-apps) | не входят, нужны для работы |
+
+Cockpit + доработан мной (shakhid) на основе Cockpit snorkmitzumi 3.1.5; код расхода топлива по счётчику впрыска написан заново по идее из Live Data cauliflowermossgrape. Cockpit + не является продуктом snorkmitzumi, вопросы по нему — сюда, в `shakhid/idrive7-ru`.
+
 ## Лицензия
 
-GPL-3.0 (как у Cluster+). Автор Cluster+ — chyiz; набор — cauliflowermossgrape (MIT); русский перевод — shakhid.
+GPL-3.0 (как у Cluster+). Автор Cluster+ — chyiz; набор — cauliflowermossgrape (MIT); Cockpit — snorkmitzumi (PolyForm Noncommercial); Side View — M850i-amn (MIT); русский перевод и доработка Cockpit + — shakhid. Подробнее — в разделе «Авторы» выше.
