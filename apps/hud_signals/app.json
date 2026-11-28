@@ -1,8 +1,8 @@
 {
   "id": "hud_signals",
-  "title": "HUD signals",
+  "title": "HUD signals settings",
   "description": "Settings for the HUD signals service (mlurker-hud-signals): size, distance, position and colour of the turn arrows on the head-up display, the blind spot warning and the gear and range readouts, with a preview. Needs the HUD signals service installed.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "vendor": "custom",
   "loggingId": "OHS1",
   "iconGlyph": "hud",

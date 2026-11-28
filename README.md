@@ -7,7 +7,7 @@
 | Приложение | Версия | Основа |
 |---|---|---|
 | **Cluster+** — приборка и HUD в стиле Stock+ | 0.9.3 | [chyiz/idrive7-cluster-plus](https://github.com/chyiz/idrive7-cluster-plus) 0.9.3 |
-| **HUD signals** — настройки службы HUD signals (стрелки, слепая зона, показания на HUD) | 1.0.0 | свой, для [mlurker/bmw-idrive7-apps](https://github.com/mlurker/bmw-idrive7-apps) |
+| **HUD signals settings** — настройки службы HUD signals (стрелки, слепая зона, показания на HUD) | 1.0.1 | свой, для [mlurker/bmw-idrive7-apps](https://github.com/mlurker/bmw-idrive7-apps) |
 | **Cockpit** — приборы, динамометр, сиденья, M View, поездки, подсветка | 3.1.2 | [snorkmitzumi/idrive-apps](https://github.com/snorkmitzumi/idrive-apps) 3.1.2 |
 
 > Не проверялось в машине. Тестировалось только автотестами (27 тестов chyiz проходят) и на измерении ширины русских подписей.

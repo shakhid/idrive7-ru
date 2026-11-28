@@ -4,6 +4,7 @@
 
 HUD_SIGNALS = {
     'HUD signals': 'HUD-сигналы',
+    'HUD signals settings': 'HUD signals: настройки',
     'Defaults': 'По умолчанию',
     'Turn signals': 'Поворотники', 'Blind spot': 'Слепая зона', 'Readouts': 'Показания',
     'Left turn signal': 'Левый поворотник', 'Right turn signal': 'Правый поворотник',
