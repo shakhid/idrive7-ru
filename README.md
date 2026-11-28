@@ -7,7 +7,7 @@ Cluster Metrics и Cockpit проверены в машине. Side View пок�
 
 | Приложение | Версия | Основа |
 |---|---|---|
-| **Cluster Metrics** (бывший Cluster+) — приборка и HUD в стиле Stock+ | 0.9.3 | [chyiz/idrive7-cluster-plus](https://github.com/chyiz/idrive7-cluster-plus) 0.9.3 |
+| **Cluster Metrics** — приборка и HUD в стиле Stock+ | 0.9.3 | [chyiz/idrive7-cluster-plus](https://github.com/chyiz/idrive7-cluster-plus) 0.9.3 |
 | **Cockpit** — приборы, динамометр, сиденья, M View, поездки, подсветка | 3.1.5 | [snorkmitzumi/idrive-apps](https://github.com/snorkmitzumi/idrive-apps) 3.1.5 |
 | **Side View** — камера со стороны поворотника на приборке | 0.5.4 | [M850i-amn/idrive7-apps](https://github.com/M850i-amn/idrive7-apps) 0.5.4 |
 
