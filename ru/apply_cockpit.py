@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Накладывает русский перевод на Cockpit (snorkmitzumi/idrive-apps, apps/cockpit_combo).
+"""Накладывает русский перевод на Cockpit (snorkmitzumi/idrive-apps: cockpit_combo — оригинал, cockpit_plus — доработка).
 
     python3 ru/apply_cockpit.py            # наложить (повторный запуск безопасен)
     python3 ru/apply_cockpit.py --check    # только проверить, что всё уже наложено
@@ -23,7 +23,7 @@ import cockpit_translations as T  # noqa: E402
 
 SRC = ROOT / 'snorkmitzumi-idrive-apps'
 KIT = SRC / 'kit'
-APP = SRC / 'apps' / 'cockpit_combo'
+APPS_DIR = SRC / 'apps'
 CHECK = '--check' in sys.argv
 problems, changed = [], []
 
@@ -58,7 +58,8 @@ def check_font(words):
     for size in atlas['sizes']:
         glyphs.update(int(k) for k in size['glyphs'])
     used = {ord(c) for v in words.values() for c in v}
-    used.update(ord(c) for c in T.DESCRIPTION)
+    for a in T.APPS.values():
+        used.update(ord(c) for c in a['description'] + a['title'])
     missing = sorted(c for c in used if c > 127 and c not in glyphs)
     if missing:
         problems.append('в атласе шрифта нет символов: ' + ' '.join(repr(chr(c)) for c in missing))
@@ -95,21 +96,23 @@ def patch_i18n():
 
 
 def patch_app_json():
-    path = APP / 'app.json'
-    spec = json.loads(read(path))
-    ver = T.ru_version()
-    if spec.get('version') != ver or spec.get('description') != T.DESCRIPTION or spec.get('title') != T.TITLE:
-        changed.append('app.json: версия %s, название, описание' % ver)
-        spec['version'] = ver
-        spec['title'] = T.TITLE
-        spec['description'] = T.DESCRIPTION
-        write(path, json.dumps(spec, ensure_ascii=False, indent=2) + '\n')
-    notice = APP / 'NOTICE'
-    text = read(notice)
-    if T.NOTICE_LINE not in text:
-        changed.append('NOTICE: строка о переводе')
-        head, _, rest = text.partition('\n')
-        write(notice, head + '\n' + T.NOTICE_LINE + '\n' + rest)
+    for app_id, a in T.APPS.items():
+        app = APPS_DIR / app_id
+        path = app / 'app.json'
+        spec = json.loads(read(path))
+        if spec.get('version') != a['version'] or spec.get('description') != a['description'] or spec.get('title') != a['title']:
+            changed.append('%s/app.json: версия %s, название, описание' % (app_id, a['version']))
+            spec['version'] = a['version']
+            spec['title'] = a['title']
+            spec['description'] = a['description']
+            write(path, json.dumps(spec, ensure_ascii=False, indent=2) + '\n')
+        notice = app / 'NOTICE'
+        text = read(notice)
+        if a['notice'] not in text:
+            changed.append('%s/NOTICE: строка о переводе' % app_id)
+            lines = text.split('\n')
+            lines = [l for l in lines if not l.startswith('Русский перевод:') and not l.startswith('Cockpit +: русский перевод')]
+            write(notice, lines[0] + '\n' + a['notice'] + '\n' + '\n'.join(lines[1:]))
 
 
 def main():

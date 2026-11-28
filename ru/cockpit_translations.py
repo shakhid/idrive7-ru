@@ -6,19 +6,35 @@
 Строки только для журнала (lights: …, seat: …) не переводятся.
 """
 
-UPSTREAM_VERSION = '3.1.5'      # версия оригинала, на котором основана сборка
-VERSION = '3.1.7'               # версия этой сборки (Cockpit +: стоимость топлива и карточка поездки)
-TITLE = 'Cockpit +'
-RU_REV = 1
+UPSTREAM_VERSION = '3.1.5'            # версия оригинала snorkmitzumi, на которой основаны оба приложения
 REPO_LINK = 'github.com/shakhid/idrive7-ru'
-NOTICE_LINE = 'Cockpit +: русский перевод и доработка shakhid (github.com/shakhid/idrive7-ru) на основе Cockpit snorkmitzumi'
-DESCRIPTION = ('Вкладки одного приложения: Движение (двигатель, наддув, мощность, поездка с расходом и стоимостью топлива, батареи в стиле M Vitals), '
+ORIG_NOTICE = 'Русский перевод: shakhid, github.com/shakhid/idrive7-ru'
+ORIG_DESCRIPTION = ('Вкладки одного приложения: Движение (двигатель, наддув, мощность, xDrive, батареи в стиле M Vitals), '
+               'Динамика (виртуальный динамометр и таймер разгона), Сиденья, M View (шины, температуры масла, '
+               'ОЖ и КПП, пропуски зажигания по цилиндрам, топливные коррекции и угол зажигания) '
+               'и цвета, анимации и режимы движения из Ambient config. Собрано из программ M Vitals, Virtual Dyno, '
+               'Drag Timer и Ambient config (cauliflowermossgrape), сиденья, M View и поездки — свой код автора '
+               '(snorkmitzumi). Русский перевод shakhid.')
+PLUS_NOTICE = 'Cockpit +: русский перевод и доработка shakhid (github.com/shakhid/idrive7-ru) на основе Cockpit snorkmitzumi'
+PLUS_DESCRIPTION = ('Вкладки одного приложения: Движение (двигатель, наддув, мощность, поездка с расходом и стоимостью топлива, батареи в стиле M Vitals), '
                'Динамика (виртуальный динамометр и таймер разгона), Сиденья, M View (шины, температуры масла, '
                'ОЖ и КПП, пропуски зажигания по цилиндрам, топливные коррекции и угол зажигания) '
                'и цвета, анимации и режимы движения из Ambient config. Собрано из программ M Vitals, Virtual Dyno, '
                'Drag Timer и Ambient config (cauliflowermossgrape), сиденья, M View и поездки — свой код автора '
                '(snorkmitzumi). В Поездках и на вкладке Движение добавлены цена топлива и стоимость (расчёт расхода по счётчику '
                'впрыска — из Live Data cauliflowermossgrape). Cockpit + доработан shakhid на основе Cockpit snorkmitzumi, русский перевод.')
+
+# приложения: id -> версия русской сборки (x.y.z), название, строка NOTICE, описание.
+# cockpit_combo — оригинал snorkmitzumi с русским переводом; cockpit_plus — его доработка (стоимость топлива, карточка «Поездка»).
+APPS = {
+    'cockpit_combo': {'version': '3.1.8', 'title': 'Cockpit', 'notice': ORIG_NOTICE, 'description': ORIG_DESCRIPTION},
+    'cockpit_plus': {'version': '1.0.0', 'title': 'Cockpit +', 'notice': PLUS_NOTICE, 'description': PLUS_DESCRIPTION},
+}
+
+
+def ru_version(app='cockpit_combo'):
+    return APPS[app]['version']
+
 
 # --- app.json: заголовки, настройки, подписи -------------------------------------------------
 SETTINGS = {
@@ -27,7 +43,7 @@ SETTINGS = {
     'Cockpit': 'Cockpit', 'Cockpit +': 'Cockpit +', 'Fuel cost': 'Стоимость топлива',
     'Fuel price per litre (0: no cost shown)': 'Цена литра топлива (0: стоимость не показывается)', 'per l': 'за л',
     'MAIN': 'ГЛАВНАЯ',
-    "Tabs of one app: Driving (engine, boost, power, xDrive, batteries in M Vitals' look), Performance (Virtual Dyno beside Drag Timer), Seats, M View (tyres, oil, coolant and gearbox temperatures, misfires per cylinder, fuel trims and timing) and Ambient config's colours, animations and driving modes": DESCRIPTION,
+    "Tabs of one app: Driving (engine, boost, power, xDrive, batteries in M Vitals' look), Performance (Virtual Dyno beside Drag Timer), Seats, M View (tyres, oil, coolant and gearbox temperatures, misfires per cylinder, fuel trims and timing) and Ambient config's colours, animations and driving modes": ORIG_DESCRIPTION,
     'Performance: Virtual Dyno and the drag timer': 'Динамика: виртуальный динамометр и таймер разгона',
     'Seats: off, Cockpit reads nothing from the seats and no door moves one (no easy entry)': 'Сиденья: выкл. — Cockpit ничего не читает с сидений, и двери их не двигают (без облегчённого входа)',
     'M View: temperatures, misfires, fuel trims': 'M View: температуры, пропуски зажигания, топливные коррекции',
@@ -287,5 +303,3 @@ def words():
     return out
 
 
-def ru_version(upstream=UPSTREAM_VERSION, rev=None):
-    return VERSION

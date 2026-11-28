@@ -23,8 +23,6 @@
  * Demo data is all or nothing: on with the setting "Always", or (Auto) while no car signal arrived for 5 s. Once the
  * car is there everything shown is the car's; what it doesn't give (yet) shows "--" with the reason.
  */
-const fs = require('fs');
-const path = require('path');
 const mgu = require('./kit/mgu');
 const G = require('./kit/gauges');
 const { withAlpha } = require('./kit/canvas');
@@ -42,8 +40,6 @@ const { drawBar } = require('./rail');
 const { probe } = require('./seatprobe');
 const { MView } = require('./mview');
 const { Trips } = require('./trips');
-const { Flow } = require('./flow');
-const { writeWhole } = require('./store');
 const { LocalTime } = require('./kit/localtime');
 const ambientPage = require('./ambient_page');
 
@@ -173,20 +169,6 @@ mgu.run({
         // the car's local time (the head unit's clock is UTC): from the HMI's AutoTime, kept across starts
         const localTime = new LocalTime({ dataDir: ctx.dataDir, log });
         const trips = new Trips({ dataDir: ctx.dataDir, log, settings, localTime });
-        // the fuel flow now (flow.js, Cockpit +): the car's injection counter, its scaling learned from the tank over long trips
-        const FLOW_FILE = path.join(ctx.dataDir, 'flow.json');
-        let flowSaved = null;
-        try { flowSaved = JSON.parse(fs.readFileSync(FLOW_FILE, 'utf8')); } catch (e) { flowSaved = null; }
-        const flow = new Flow(flowSaved);
-        trips.counter = () => ({ total: flow.total, gaps: flow.gaps });
-        trips.onClosed = (s) => {
-            if (s.refuelled || !flow.learnTrip(s.fuel, s.cnt, s.km)) return;
-            log.info('fuel flow: scaling ' + flow.k.toPrecision(4) + ' l per count from ' + flow.ratios.length + ' trip(s)');
-            try { writeWhole(FLOW_FILE, JSON.stringify(flow)); } catch (e) { log.warn('fuel flow: ' + e.message); }
-        };
-        ctx.signals.watch('de.bmw.infotainment.vehicle.CDS2', '1', { statusInjectionVolume: (v) => { if (v && typeof v === 'object') flow.feed(v.injectionVolumeFuelEngine, Date.now()); } }, log)
-            .then((r) => log.info('fuel flow: CDS2 ' + (r.error ? 'not set up: ' + r.error : 'offered by the car: ' + r.available)))
-            .catch((e) => log.warn('fuel flow: ' + (e && e.message || e)));
         // ...and as the car stops (ready to drive -> not, the trip book's test) the log goes to the owner's GitHub repository:
         // the kit's log upload (app.json "logUpload", 2.9.4), which itself sends after a start, when switched on and from its row
         let wasReady = null;
@@ -340,14 +322,6 @@ mgu.run({
             : tab === SEATS && (phase !== 1 || !onRail(x, y)) ? seats.touch(phase, x, y) : false));
         if (ctx.onTap) ctx.onTap((x, y) => (tab === AMBIENT && amb && !onRail(x, y) ? amb.tap(x, y) : null));      // (no tap follows a gesture onTouch took)
 
-        /** The Trip card's numbers (draw.js tripColumn): the flow now, the trip shown, today's and this month's cost. */
-        function tripCard(d) {
-            const cur = trips.currency();
-            if (d.demo) return { lph: 9.4 + 3 * Math.sin(Date.now() / 4000), approx: false, cur, today: 8.2, month: 20.35,
-                trip: { start: Date.now() - 51 * 60000, end: Date.now(), km: 42.3, fuel: 3.1, cost: 5.74 } };
-            const day = trips.today();
-            return { lph: flow.lph(Date.now()), approx: flow.approx, cur, trip: trips.shown(), today: day.cost, month: (trips.months()[0] || {}).cost };
-        }
         function drawDriving(cv, t) {
             const d = data();
             // peaks raised every frame too, so a held peak drops back while the car sends nothing new (M Vitals)
@@ -355,7 +329,6 @@ mgu.run({
             PEAKS.forEach((k) => pk.raise(k, now[k]));
             if (!d.demo) reads.shown();          // (a frame of the car's values after the demo: a round at once)
             draw.render(cv, t, d, { settings, peak: (k) => pk.peak(k), why: (k) => reads.why(k), redline: engine.redline(), scaleMax: engine.scaleMax(), has48: d.has48,
-                trip: tripCard(d),
             no12A: !d.demo && !reads.can('i12'),
                 note: Date.now() <= confirmUntil ? 'Press again to reset peaks' : null, tabs: tabs(), sel: sel() });
         }

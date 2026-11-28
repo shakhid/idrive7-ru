@@ -29,6 +29,19 @@
       }
     },
     {
+      "id": "cockpit_plus",
+      "path": "snorkmitzumi-idrive-apps/apps/cockpit_plus",
+      "build": {
+        "python": "ru/build_auto.py",
+        "sdkFlag": "--no-sdk",
+        "args": [
+          "snorkmitzumi-idrive-apps",
+          "{id}"
+        ],
+        "output": "snorkmitzumi-idrive-apps/dist/{id}@{version}.tgz"
+      }
+    },
+    {
       "id": "amn_sideview",
       "path": "m850i-amn-idrive7-apps/apps/amn_sideview",
       "build": {

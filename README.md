@@ -1,14 +1,15 @@
 # idrive7-ru
 
 Русские версии приложений для BMW iDrive 7 (MGU Store). Источник в Магазине: `shakhid/idrive7-ru`.
-Cluster+ и Cockpit проверены в машине. Side View пока не проверен в машине.
+Cluster+ и Cockpit проверены в машине. Cockpit + и Side View пока не проверены в машине.
 
 ## Приложения
 
 | Приложение | Версия | Основа |
 |---|---|---|
 | **Cluster+** — приборка и HUD в стиле Stock+ | 0.9.3 | [chyiz/idrive7-cluster-plus](https://github.com/chyiz/idrive7-cluster-plus) 0.9.3 |
-| **Cockpit +** — приборы, динамометр, сиденья, M View, поездки со стоимостью топлива, подсветка | 3.1.7 | [snorkmitzumi/idrive-apps](https://github.com/snorkmitzumi/idrive-apps) 3.1.5 |
+| **Cockpit** — приборы, динамометр, сиденья, M View, поездки, подсветка (оригинал, русский перевод) | 3.1.8 | [snorkmitzumi/idrive-apps](https://github.com/snorkmitzumi/idrive-apps) 3.1.5 |
+| **Cockpit +** — тот же Cockpit, переделанный мной: стоимость топлива, карточка «Поездка» | 1.0.0 | Cockpit snorkmitzumi 3.1.5, доработка shakhid |
 | **Side View** — камера со стороны поворотника на приборке | 0.5.4 | [M850i-amn/idrive7-apps](https://github.com/M850i-amn/idrive7-apps) 0.5.4 |
 
 > Cluster+ и Cockpit проверены в машине. Side View проверялся только автотестами и измерением ширины русских подписей, в машине не проверялся.
@@ -16,7 +17,7 @@ Cluster+ и Cockpit проверены в машине. Side View пока не 
 ## Установка через MGU Store
 
 1. В MGU Store: **Settings → Add source**, ввести `shakhid/idrive7-ru`, канал **Releases**.
-2. Вкладка **Store** (или **Settings → Check now**), выбрать **Cluster+**, **Cockpit +** или **Side View**, **Install**.
+2. Вкладка **Store** (или **Settings → Check now**), выбрать **Cluster+**, **Cockpit**, **Cockpit +** или **Side View**, **Install**.
 3. Нужен `cluster-render` не ниже 0.4.0 (источник `robertnisipeanu/idrive-apps`).
 
 Без интернета: файлы `catalog.json`, `cluster_metrics.png` (релиз `catalog`) и `cluster_metrics@<версия>.tgz` (релиз `cluster_metrics@<версия>`)
@@ -55,9 +56,30 @@ Cluster+ и Cockpit проверены в машине. Side View пока не 
 * Проверено в машине.
 * Как устроен перевод — в разделе выше; обновление до новой версии оригинала — в разделе «Обновление до новой версии Cluster+».
 
+## Cockpit
+
+Cockpit (оригинал snorkmitzumi, мой русский перевод): несколько программ в одной, по вкладкам (автор оригинала — snorkmitzumi; код взят из программ cauliflowermossgrape и собран на его наборе kit, MIT):
+
+| Вкладка | Откуда |
+|---|---|
+| Движение (Driving) | M Vitals: обороты, наддув, скорость, мощность, момент, xDrive, батареи 48 В и 12 В |
+| Динамика (Performance) | Virtual Dyno (динамометр) и Drag Timer (таймер разгона) |
+| Сиденья (Seats) | свой код snorkmitzumi: положение сидений, память 1–3, облегчённый вход |
+| M View | свой код: температуры масла, ОЖ, коробки и впуска, топливные коррекции, угол зажигания, пропуски по цилиндрам |
+| Поездки (Trips) | журнал поездок и итоги за месяц |
+| Подсветка, Анимации, Режимы (Ambient, Animations, Modes) | Ambient config: цвета, анимации, режимы движения (без «Favourites» и стробоскопа) |
+
+Подсветка работает с запуска машины, даже когда приложение закрыто. Если стоит и Ambient config, подсветкой управляет та программа, что запустилась первой.
+
+* Исходники — `snorkmitzumi-idrive-apps/` (копия `snorkmitzumi/idrive-apps` 3.1.5, лицензия PolyForm Noncommercial: только некоммерческое использование).
+* Перевод — `ru/cockpit_translations.py`, наложение — `python3 ru/apply_cockpit.py` (`--check` проверяет).
+  Добавляет слова в `kit/runtime/locales/ru.json`, убирает суффикс `-ru.1` у версии, версия 3.1.8 (содержимое оригинала 3.1.5).
+* Сборка: `cd snorkmitzumi-idrive-apps && python3 kit/tools/build.py cockpit_combo --language ru --no-sdk`; тесты — `kit/tools/test_*.js`.
+* Релиз: тег `cockpit_combo@3.1.8`. Строки только для журнала и технические идентификаторы остаются английскими.
+
 ## Cockpit +
 
-Cockpit + — доработанный Cockpit: несколько программ в одной, по вкладкам (автор оригинала — snorkmitzumi; код взят из программ cauliflowermossgrape и собран на его наборе kit, MIT):
+Cockpit + — отдельное приложение, **переделанное мной (shakhid)** из Cockpit snorkmitzumi (оригинал остаётся отдельным приложением «Cockpit», можно ставить любое). Вкладки те же: несколько программ в одной, по вкладкам (автор оригинала — snorkmitzumi; код взят из программ cauliflowermossgrape и собран на его наборе kit, MIT):
 
 | Вкладка | Откуда |
 |---|---|
@@ -71,11 +93,11 @@ Cockpit + — доработанный Cockpit: несколько програ�
 Подсветка работает с запуска машины, даже когда приложение закрыто. Если стоит и Ambient config, подсветкой управляет та программа, что запустилась первой.
 
 * Что добавлено относительно оригинала (3.1.5): карточка «Поездка» вместо xDrive (настройка xDrive удалена), цена топлива и валюта в настройках, стоимость во вкладке «Поездки», русские единицы, даты и время. Мгновенный расход считается по счётчику впрыска (идея из Live Data cauliflowermossgrape, MIT); коэффициент литров на импульс программа сама выводит по уровню бака из завершённых поездок (от 5 л и 50 км): до первой такой поездки расход показывает «--», до трёх поездок — со знаком «~». Уровень бака целыми литрами, поэтому стоимость коротких поездок грубая; месяц и «с заправки» считаются по текущей цене. В машине эти изменения не проверены.
-* Исходники — `snorkmitzumi-idrive-apps/` (копия `snorkmitzumi/idrive-apps` 3.1.5, лицензия PolyForm Noncommercial: только некоммерческое использование).
+* Исходники — `snorkmitzumi-idrive-apps/apps/cockpit_plus/` (из `apps/cockpit_combo` оригинала `snorkmitzumi/idrive-apps` 3.1.5, лицензия PolyForm Noncommercial: только некоммерческое использование).
 * Перевод — `ru/cockpit_translations.py`, наложение — `python3 ru/apply_cockpit.py` (`--check` проверяет).
-  Добавляет слова в `kit/runtime/locales/ru.json`, убирает суффикс `-ru.1` у версии, версия **3.1.7** (оригинал 3.1.5).
-* Сборка: `cd snorkmitzumi-idrive-apps && python3 kit/tools/build.py cockpit_combo --language ru --no-sdk`; тесты — `kit/tools/test_*.js`.
-* Релиз: тег `cockpit_combo@3.1.7`. Строки только для журнала и технические идентификаторы остаются английскими.
+  Добавляет слова в `kit/runtime/locales/ru.json`, убирает суффикс `-ru.1` у версии, версия 1.0.0.
+* Сборка: `cd snorkmitzumi-idrive-apps && python3 kit/tools/build.py cockpit_plus --language ru --no-sdk`; тесты — `kit/tools/test_*.js`.
+* Релиз: тег `cockpit_plus@1.0.0`. Строки только для журнала и технические идентификаторы остаются английскими.
 
 ## Side View
 
@@ -90,7 +112,7 @@ Cockpit + — доработанный Cockpit: несколько програ�
 
 ## Версия
 
-Версия Cluster+ совпадает с оригиналом (**0.9.3**), Cockpit + — **3.1.7** (оригинал 3.1.5). При новой версии оригинала меняется `UPSTREAM_VERSION`.
+Версия Cluster+ совпадает с оригиналом (**0.9.3**), Cockpit — **3.1.8** (содержимое оригинала 3.1.5), Cockpit + — **1.0.0**. При новой версии оригинала меняется `UPSTREAM_VERSION`.
 
 ## Обновление до новой версии Cluster+
 
@@ -105,7 +127,7 @@ Cockpit + — доработанный Cockpit: несколько програ�
 | Что | Автор оригинала | Что сделал shakhid |
 |---|---|---|
 | Cluster+ | [chyiz](https://github.com/chyiz/idrive7-cluster-plus) | русский перевод |
-| Cockpit | [snorkmitzumi](https://github.com/snorkmitzumi/idrive-apps) (вкладки собраны из кода cauliflowermossgrape) | **переделал**: назван Cockpit +, карточка «Поездка» вместо xDrive, цена топлива и стоимость в «Поездках», русский перевод |
+| Cockpit | [snorkmitzumi](https://github.com/snorkmitzumi/idrive-apps) (вкладки собраны из кода cauliflowermossgrape) | **переделал** в отдельное приложение Cockpit +: карточка «Поездка» вместо xDrive, цена топлива и стоимость в «Поездках», русский перевод |
 | Side View и утилита Side View camera | [M850i-amn](https://github.com/M850i-amn/idrive7-apps) | русский перевод |
 | Набор kit, Live Data (идея расчёта расхода по счётчику впрыска), Ambient config, M Vitals, Virtual Dyno, Drag Timer | [cauliflowermossgrape](https://github.com/cauliflowermossgrape/idrive7-apps) (MIT) | использованы как есть или как основа |
 | Автоматический выбор языка | [DarkMuse1](https://github.com/DarkMuse1/idrive7-apps-ru) (MIT) | подключён сборкой |
