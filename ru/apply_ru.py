@@ -197,6 +197,7 @@ def patch_app_json():
     spec = json.loads(text)
     before = json.dumps(spec, sort_keys=True)
     spec['version'] = T.ru_version()
+    spec['title'] = 'Cluster Metrics'
     spec['description'] = T.DESCRIPTION
     spec['repoTitle'] = T.REPO_TITLE
     spec['repoLink'] = T.REPO_LINK

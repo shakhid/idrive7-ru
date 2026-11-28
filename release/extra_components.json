@@ -12,7 +12,8 @@
           "."
         ],
         "output": "dist/{id}@{version}.tgz"
-      }
+      },
+      "title": "Cluster Metrics"
     },
     {
       "id": "cockpit_combo",
