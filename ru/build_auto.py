@@ -17,6 +17,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / 'auto_language'))
 import auto_language  # noqa: E402
+sys.path.insert(0, str(HERE))
+from app_words import APP_WORDS  # noqa: E402
 
 
 def main():
@@ -38,6 +40,7 @@ def main():
 
     def only_russian(kit, overlay=None):
         words = json.loads((Path(kit) / 'runtime' / 'locales' / 'ru.json').read_text(encoding='utf-8'))
+        words.update(APP_WORDS.get(args.app, {}))
         return {'en': {}, 'ru': words}
     auto_language.collect_languages = only_russian
 

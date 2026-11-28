@@ -29,6 +29,9 @@ jobs:
           node test/run_tests.js
           rm -rf dist oap-sdk
 
+      - name: HUD signals tests
+        run: node test/hud_signals_test.js
+
       - name: Cockpit tests
         run: |
           cd snorkmitzumi-idrive-apps
