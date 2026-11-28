@@ -8,7 +8,7 @@ Cluster+ и Cockpit проверены в машине. Cockpit + и Side View �
 | Приложение | Версия | Основа |
 |---|---|---|
 | **Cluster+** — приборка и HUD в стиле Stock+ | 0.9.3 | [chyiz/idrive7-cluster-plus](https://github.com/chyiz/idrive7-cluster-plus) 0.9.3 |
-| **Cockpit** — приборы, динамометр, сиденья, M View, поездки, подсветка (оригинал, русский перевод) | 3.1.8 | [snorkmitzumi/idrive-apps](https://github.com/snorkmitzumi/idrive-apps) 3.1.5 |
+| **Cockpit** — приборы, динамометр, сиденья, M View, поездки, подсветка (оригинал, русский перевод) | 3.1.5 | [snorkmitzumi/idrive-apps](https://github.com/snorkmitzumi/idrive-apps) 3.1.5 |
 | **Cockpit +** — тот же Cockpit, переделанный мной: стоимость топлива, карточка «Поездка» | 1.0.0 | Cockpit snorkmitzumi 3.1.5, доработка shakhid |
 | **Side View** — камера со стороны поворотника на приборке | 0.5.4 | [M850i-amn/idrive7-apps](https://github.com/M850i-amn/idrive7-apps) 0.5.4 |
 
@@ -73,9 +73,9 @@ Cockpit (оригинал snorkmitzumi, мой русский перевод): �
 
 * Исходники — `snorkmitzumi-idrive-apps/` (копия `snorkmitzumi/idrive-apps` 3.1.5, лицензия PolyForm Noncommercial: только некоммерческое использование).
 * Перевод — `ru/cockpit_translations.py`, наложение — `python3 ru/apply_cockpit.py` (`--check` проверяет).
-  Добавляет слова в `kit/runtime/locales/ru.json`, убирает суффикс `-ru.1` у версии, версия 3.1.8 (содержимое оригинала 3.1.5).
+  Добавляет слова в `kit/runtime/locales/ru.json`, убирает суффикс `-ru.1` у версии, версия как у оригинала (**3.1.5**), при новой версии оригинала меняется `UPSTREAM_VERSION`.
 * Сборка: `cd snorkmitzumi-idrive-apps && python3 kit/tools/build.py cockpit_combo --language ru --no-sdk`; тесты — `kit/tools/test_*.js`.
-* Релиз: тег `cockpit_combo@3.1.8`. Строки только для журнала и технические идентификаторы остаются английскими.
+* Релиз: тег `cockpit_combo@3.1.5`. Строки только для журнала и технические идентификаторы остаются английскими.
 
 ## Cockpit +
 
@@ -112,7 +112,7 @@ Cockpit + — отдельное приложение, **переделанно�
 
 ## Версия
 
-Версия Cluster+ совпадает с оригиналом (**0.9.3**), Cockpit — **3.1.8** (содержимое оригинала 3.1.5), Cockpit + — **1.0.0**. При новой версии оригинала меняется `UPSTREAM_VERSION`.
+Версия Cluster+ совпадает с оригиналом (**0.9.3**), Cockpit — **3.1.5** (как у оригинала), Cockpit + — **1.0.0**. При новой версии оригинала меняется `UPSTREAM_VERSION`.
 
 ## Обновление до новой версии Cluster+
 
