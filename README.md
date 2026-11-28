@@ -1,22 +1,22 @@
 # idrive7-ru
 
 Русские версии приложений для BMW iDrive 7 (MGU Store). Источник в Магазине: `shakhid/idrive7-ru`.
-Всё ещё не протестированы на машине!!!!
+Cluster Metrics и Cockpit проверены в машине. Side View пока не проверен в машине.
 
 ## Приложения
 
 | Приложение | Версия | Основа |
 |---|---|---|
-| **Cluster+** — приборка и HUD в стиле Stock+ | 0.9.3 | [chyiz/idrive7-cluster-plus](https://github.com/chyiz/idrive7-cluster-plus) 0.9.3 |
+| **Cluster Metrics** (бывший Cluster+) — приборка и HUD в стиле Stock+ | 0.9.3 | [chyiz/idrive7-cluster-plus](https://github.com/chyiz/idrive7-cluster-plus) 0.9.3 |
 | **Cockpit** — приборы, динамометр, сиденья, M View, поездки, подсветка | 3.1.5 | [snorkmitzumi/idrive-apps](https://github.com/snorkmitzumi/idrive-apps) 3.1.5 |
 | **Side View** — камера со стороны поворотника на приборке | 0.5.4 | [M850i-amn/idrive7-apps](https://github.com/M850i-amn/idrive7-apps) 0.5.4 |
 
-> Не проверялось в машине. Тестировалось только автотестами (27 тестов chyiz проходят) и на измерении ширины русских подписей.
+> Cluster Metrics и Cockpit проверены в машине. Side View проверялся только автотестами и измерением ширины русских подписей, в машине не проверялся.
 
 ## Установка через MGU Store
 
 1. В MGU Store: **Settings → Add source**, ввести `shakhid/idrive7-ru`, канал **Releases**.
-2. Вкладка **Store** (или **Settings → Check now**), выбрать **Cluster+**, **Cockpit** или **Side View**, **Install**.
+2. Вкладка **Store** (или **Settings → Check now**), выбрать **Cluster Metrics**, **Cockpit** или **Side View**, **Install**.
 3. Нужен `cluster-render` не ниже 0.4.0 (источник `robertnisipeanu/idrive-apps`).
 
 Без интернета: файлы `catalog.json`, `cluster_metrics.png` (релиз `catalog`) и `cluster_metrics@<версия>.tgz` (релиз `cluster_metrics@<версия>`)
@@ -80,9 +80,9 @@ Cockpit — несколько программ в одной, по вкладк
 
 ## Версия
 
-Версия русской сборки совпадает с версией оригинала: Cluster+ **0.9.3**, Cockpit **3.1.5**. При новой версии оригинала меняется `UPSTREAM_VERSION`.
+Версия русской сборки совпадает с версией оригинала: Cluster Metrics **0.9.3**, Cockpit **3.1.5**. При новой версии оригинала меняется `UPSTREAM_VERSION`.
 
-## Обновление до новой версии Cluster+
+## Обновление до новой версии Cluster Metrics
 
 1. Заменить `apps/cluster_metrics` и при необходимости `vendor/...` свежими файлами chyiz.
 2. `python3 ru/apply_ru.py`  (если upstream изменил строки кода, скрипт скажет, какой фрагмент не найден)
@@ -90,4 +90,4 @@ Cockpit — несколько программ в одной, по вкладк
 
 ## Лицензия
 
-GPL-3.0 (как у Cluster+). Автор Cluster+ — chyiz; набор — cauliflowermossgrape (MIT); русский перевод — shakhid.
+GPL-3.0 (как у Cluster Metrics). Автор Cluster Metrics (Cluster+) — chyiz; набор — cauliflowermossgrape (MIT); русский перевод — shakhid.
