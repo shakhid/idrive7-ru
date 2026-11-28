@@ -13,7 +13,7 @@
         ],
         "output": "dist/{id}@{version}.tgz"
       },
-      "title": "Cluster Metrics"
+      "title": "Cluster+"
     },
     {
       "id": "cockpit_combo",
