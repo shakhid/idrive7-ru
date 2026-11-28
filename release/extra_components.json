@@ -28,5 +28,8 @@
         "output": "snorkmitzumi-idrive-apps/dist/{id}@{version}.tgz"
       }
     }
+  ],
+  "removed": [
+    "hud_signals"
   ]
 }

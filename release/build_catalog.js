@@ -139,7 +139,12 @@ function main() {
         if (existing.schema !== 2 || !Array.isArray(existing.components)) {
             throw new Error(`--merge-catalog ${opts.mergeCatalog} must be a Schema 2 catalog with components[]`);
         }
-        existingComponents = existing.components;
+        // release/extra_components.json "removed": [...] -- apps pulled from the Store; drop them from the carried-over catalog.
+        let removedIds = [];
+        try {
+            removedIds = JSON.parse(fs.readFileSync(path.join(ROOT, 'release', 'extra_components.json'), 'utf8')).removed || [];
+        } catch (_) { removedIds = []; }
+        existingComponents = existing.components.filter((c) => !removedIds.includes(c.id));
     }
 
     let selectedComponents = repoDoc.components;
