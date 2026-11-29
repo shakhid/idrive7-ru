@@ -6,7 +6,7 @@
 
 У Side View свой (старый) набор kit без русского: словаря, кириллического шрифта и выбора языка.
 Скрипт (идемпотентно):
-  1. kit/runtime/locales/ru.json = общий словарь из vendor/cauliflowermossgrape (kit) + слова Side View;
+  1. kit/runtime/locales/ru.json = общий словарь из third_party/cauliflowermossgrape (kit) + слова Side View;
   2. кириллический атлас в kit/runtime/fonts/cyrillic.json и kit/localization/fonts/cyrillic-ru.json,
      проверка, что в нём есть все буквы перевода;
   3. kit/runtime/fonts.js: текст с кириллицей рисуется шрифтом «cyrillic»;
@@ -25,10 +25,10 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import sideview_translations as T  # noqa: E402
 
-SRC = ROOT / 'm850i-amn-idrive7-apps'
+SRC = ROOT / 'third_party' / 'm850i-amn-idrive7-apps'
 KIT = SRC / 'kit'
 APP = SRC / 'apps' / 'amn_sideview'
-BASE = ROOT / 'vendor' / 'cauliflowermossgrape-idrive7-apps' / 'kit'
+BASE = ROOT / 'third_party' / 'cauliflowermossgrape-idrive7-apps' / 'kit'
 CHECK = '--check' in sys.argv
 problems, changed = [], []
 

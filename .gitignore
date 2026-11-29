@@ -18,4 +18,4 @@ bench/assets/*.jpg
 bench/assets/*.jpeg
 bench/assets/*.png
 out/
-snorkmitzumi-idrive-apps/node_modules/
+third_party/snorkmitzumi-idrive-apps/node_modules/

@@ -14,7 +14,7 @@ const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '..');
 const APP_DIR = path.join(ROOT, 'apps', 'cluster_metrics');
-const VENDOR = path.join(ROOT, 'vendor', 'cauliflowermossgrape-idrive7-apps');
+const VENDOR = path.join(ROOT, 'third_party', 'cauliflowermossgrape-idrive7-apps');
 const KIT_RT = path.join(VENDOR, 'kit', 'runtime');
 const VENDOR_FILES = {
     './cluster_render_client': path.join(VENDOR, 'apps', 'redline', 'cluster_render_client.js'),

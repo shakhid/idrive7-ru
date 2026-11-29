@@ -6,7 +6,7 @@
 
 У iDrive Monitor свой набор kit без русского: словаря и кириллического шрифта.
 Скрипт (идемпотентно):
-  1. kit/runtime/locales/ru.json = общий словарь из vendor/cauliflowermossgrape (kit) + слова iDrive Monitor;
+  1. kit/runtime/locales/ru.json = общий словарь из third_party/cauliflowermossgrape (kit) + слова iDrive Monitor;
   2. кириллический атлас в kit/runtime/fonts/cyrillic.json и kit/localization/fonts/cyrillic-ru.json,
      проверка, что в нём есть все буквы перевода;
   3. kit/runtime/fonts.js: текст с кириллицей рисуется шрифтом «cyrillic»;
@@ -25,10 +25,10 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import japsysmon_translations as T  # noqa: E402
 
-SRC = ROOT / 'justanotherpu-mgu-apps'
+SRC = ROOT / 'third_party' / 'justanotherpu-mgu-apps'
 KIT = SRC / 'kit'
 APP = SRC / 'apps' / 'jap_sysmon'
-BASE = ROOT / 'vendor' / 'cauliflowermossgrape-idrive7-apps' / 'kit'
+BASE = ROOT / 'third_party' / 'cauliflowermossgrape-idrive7-apps' / 'kit'
 CHECK = '--check' in sys.argv
 problems, changed = [], []
 
