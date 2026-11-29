@@ -7,7 +7,7 @@ Cluster+ и Cockpit проверены в машине. Cockpit + и Side View �
 
 | Приложение | Версия | Основа |
 |---|---|---|
-| **Cluster+** — приборка и HUD в стиле Stock+ | 0.9.4 | [chyiz/idrive7-cluster-plus](https://github.com/chyiz/idrive7-cluster-plus) 0.9.4 |
+| **Cluster+** — приборка и HUD в стиле Stock+ | 0.9.3 | [chyiz/idrive7-cluster-plus](https://github.com/chyiz/idrive7-cluster-plus) 0.9.3 |
 | **Cockpit** — приборы, динамометр, сиденья, M View, поездки, подсветка (оригинал, русский перевод) | 3.1.7 | [snorkmitzumi/idrive-apps](https://github.com/snorkmitzumi/idrive-apps) 3.1.7 |
 | **Cockpit +** — тот же Cockpit, переделанный мной: стоимость топлива, карточка «Поездка» | 1.1.1 | Cockpit snorkmitzumi 3.1.7, доработка shakhid |
 | **Side View** — камера со стороны поворотника на приборке | 0.5.4 | [M850i-amn/idrive7-apps](https://github.com/M850i-amn/idrive7-apps) 0.5.4 |
@@ -32,7 +32,7 @@ Cluster+ и Cockpit проверены в машине. Cockpit + и Side View �
 
 ## Выпуск версии
 
-Тег `cluster_metrics@<x.y.z>` (например `cluster_metrics@0.9.4`) запускает GitHub Actions «Publish MGU Store Release»:
+Тег `cluster_metrics@<x.y.z>` (например `cluster_metrics@0.9.3`) запускает GitHub Actions «Publish MGU Store Release»:
 собирает пакет без `oap-sdk`, публикует его в релиз с тем же именем и обновляет общий релиз `catalog`.
 Версия в теге должна совпадать с версией в `app.json`. Локально: `node release/build_catalog.js` (результат в `out/`).
 
@@ -112,7 +112,7 @@ Cockpit + — отдельное приложение, **переделанно�
 
 ## Версия
 
-Версия Cluster+ совпадает с оригиналом (**0.9.4**), Cockpit — **3.1.7** (как у оригинала), Cockpit + — **1.1.1**. При новой версии оригинала меняется `UPSTREAM_VERSION`.
+Версия Cluster+ совпадает с оригиналом (**0.9.3**), Cockpit — **3.1.7** (как у оригинала), Cockpit + — **1.1.1**. При новой версии оригинала меняется `UPSTREAM_VERSION`.
 
 ## Обновление до новой версии Cluster+
 

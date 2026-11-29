@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Per-app release tag (cluster_metrics@0.9.4, cockpit_combo@3.1.7, cockpit_plus@1.1.1, amn_sideview@0.5.4 or amn-sideview-cam@0.2.0)'
+        description: 'Per-app release tag (cluster_metrics@0.9.3, cockpit_combo@3.1.7, cockpit_plus@1.1.1, amn_sideview@0.5.4 or amn-sideview-cam@0.2.0)'
         required: true
-        default: 'cluster_metrics@0.9.4'
+        default: 'cluster_metrics@0.9.3'
 
 permissions:
   contents: write
