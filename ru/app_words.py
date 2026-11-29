@@ -32,4 +32,7 @@ HUD_SIGNALS = {
     'service folder.': 'к папке службы.',
     'Change a setting to see it here.': 'Измените настройку, чтобы увидеть здесь.',
 }
-APP_WORDS = {'hud_signals': HUD_SIGNALS}
+# В Ambient config «Steering wheel» — с какой стороны руль (Слева / Справа); в общем словаре это подогрев руля.
+AMBIENT_CONFIG = {'Steering wheel': 'Расположение руля'}
+
+APP_WORDS = {'hud_signals': HUD_SIGNALS, 'ambient_config': AMBIENT_CONFIG}
