@@ -1,7 +1,7 @@
 # idrive7-ru
 
 Русские версии приложений для BMW iDrive 7 (MGU Store). Источник в Магазине: `shakhid/idrive7-ru`.
-Cluster+ и Cockpit проверены в машине. Cockpit + и Side View пока не проверены в машине.
+Cluster+ и Cockpit проверены в машине. Cockpit +, System Monitor и Side View пока не проверены в машине.
 
 ## Приложения
 
@@ -10,6 +10,7 @@ Cluster+ и Cockpit проверены в машине. Cockpit + и Side View �
 | **Cluster+** — приборка и HUD в стиле Stock+ | 0.9.3 | [chyiz/idrive7-cluster-plus](https://github.com/chyiz/idrive7-cluster-plus) 0.9.3 |
 | **Cockpit** — приборы, динамометр, сиденья, M View, поездки, подсветка (оригинал, русский перевод) | 3.1.7 | [snorkmitzumi/idrive-apps](https://github.com/snorkmitzumi/idrive-apps) 3.1.7 |
 | **Cockpit +** — тот же Cockpit, переделанный мной: стоимость топлива, карточка «Поездка» | 1.1.2 | Cockpit snorkmitzumi 3.1.7, доработка shakhid |
+| **System Monitor** — что занимает память и процессор головного устройства | 1.0.9 | [hexlay/idrive7-system-monitor](https://github.com/hexlay/idrive7-system-monitor) 1.0.9 |
 | **Side View** — камера со стороны поворотника на приборке | 0.5.4 | [M850i-amn/idrive7-apps](https://github.com/M850i-amn/idrive7-apps) 0.5.4 |
 
 > Cluster+ и Cockpit проверены в машине. Side View проверялся только автотестами и измерением ширины русских подписей, в машине не проверялся.
@@ -17,7 +18,7 @@ Cluster+ и Cockpit проверены в машине. Cockpit + и Side View �
 ## Установка через MGU Store
 
 1. В MGU Store: **Settings → Add source**, ввести `shakhid/idrive7-ru`, канал **Releases**.
-2. Вкладка **Store** (или **Settings → Check now**), выбрать **Cluster+**, **Cockpit**, **Cockpit +** или **Side View**, **Install**.
+2. Вкладка **Store** (или **Settings → Check now**), выбрать **Cluster+**, **Cockpit**, **Cockpit +**, **System Monitor** или **Side View**, **Install**.
 3. Нужен `cluster-render` не ниже 0.4.0 (источник `robertnisipeanu/idrive-apps`).
 
 Без интернета: файлы `catalog.json`, `cluster_metrics.png` (релиз `catalog`) и `cluster_metrics@<версия>.tgz` (релиз `cluster_metrics@<версия>`)
@@ -99,6 +100,18 @@ Cockpit + — отдельное приложение, **переделанно�
 * Сборка: `cd snorkmitzumi-idrive-apps && python3 kit/tools/build.py cockpit_plus --language ru --no-sdk`; тесты — `kit/tools/test_*.js`.
 * Релиз: тег `cockpit_plus@1.1.2`. Строки только для журнала и технические идентификаторы остаются английскими.
 
+## System Monitor
+
+Монитор активности головного устройства: что занимает память и процессор. Обзор, нагрузка по ядрам и температура, а также все приложения и программы с их памятью и её приростом за последние 3 минуты (так легко заметить утечку). Автор оригинала — hexlay.
+
+* Исходники — `hexlay-idrive7-system-monitor/` (копия нужных частей `hexlay/idrive7-system-monitor` 1.0.9, лицензия GPL-3.0-or-later; набор kit cauliflowermossgrape — MIT, `LICENSE.MIT`).
+* Читает только `/proc` и `/sys`: ничего не останавливает и не меняет, без интернета и без сигналов машины. Работает, только пока открыто на экране.
+* Нужны утилиты `idrive7-renderd` и `mgu-inputgate` (источник `cauliflowermossgrape/idrive7-apps`).
+* Перевод — `ru/sysmonitor_translations.py`, наложение — `python3 ru/apply_sysmonitor.py` (`--check` проверяет). Скрипт добавляет словарь и кириллический шрифт, формы по числу («1 процесс, 2 процесса, 5 процессов»), единицы МБ, ГБ, ГГц, ч, мин. Имена процессов и команды не переводятся.
+* Язык выбирается автоматически: русский при русском языке машины, иначе английский. Версия как у оригинала (**1.0.9**).
+* Сборка: `python3 ru/build_auto.py hexlay-idrive7-system-monitor sys_monitor --no-sdk`. Релиз: тег `sys_monitor@1.0.9`. Проверка отрисовки: `node hexlay-idrive7-system-monitor/kit/tools/test_sys_monitor_layout.js <папка>` (сохраняет все страницы в PNG).
+* В машине не проверялось.
+
 ## Side View
 
 Камера со стороны включённого поворотника показывается в центре приборки (левый поворотник — левая камера, правый — правая, без поворотника — передняя). Автор оригинала — M850i-amn.
@@ -128,6 +141,7 @@ Cockpit + — отдельное приложение, **переделанно�
 |---|---|---|
 | Cluster+ | [chyiz](https://github.com/chyiz/idrive7-cluster-plus) | русский перевод |
 | Cockpit | [snorkmitzumi](https://github.com/snorkmitzumi/idrive-apps) (вкладки собраны из кода cauliflowermossgrape) | **переделал** в отдельное приложение Cockpit +: карточка «Поездка» вместо xDrive, цена топлива и стоимость в «Поездках», русский перевод |
+| System Monitor | [hexlay](https://github.com/hexlay/idrive7-system-monitor) (GPL-3.0-or-later; набор kit — cauliflowermossgrape, MIT) | русский перевод |
 | Side View и утилита Side View camera | [M850i-amn](https://github.com/M850i-amn/idrive7-apps) | русский перевод |
 | Набор kit, Live Data (идея расчёта расхода по счётчику впрыска), Ambient config, M Vitals, Virtual Dyno, Drag Timer | [cauliflowermossgrape](https://github.com/cauliflowermossgrape/idrive7-apps) (MIT) | использованы как есть или как основа |
 | Автоматический выбор языка | [DarkMuse1](https://github.com/DarkMuse1/idrive7-apps-ru) (MIT) | подключён сборкой |
@@ -137,4 +151,4 @@ Cockpit + доработан мной (shakhid) на основе Cockpit snorkm
 
 ## Лицензия
 
-GPL-3.0 (как у Cluster+). Автор Cluster+ — chyiz; набор — cauliflowermossgrape (MIT); Cockpit — snorkmitzumi (PolyForm Noncommercial); Side View — M850i-amn (MIT); русский перевод и доработка Cockpit + — shakhid. Подробнее — в разделе «Авторы» выше.
+GPL-3.0 (как у Cluster+). Автор Cluster+ — chyiz; набор — cauliflowermossgrape (MIT); Cockpit — snorkmitzumi (PolyForm Noncommercial); System Monitor — hexlay (GPL-3.0-or-later); Side View — M850i-amn (MIT); русский перевод и доработка Cockpit + — shakhid. Подробнее — в разделе «Авторы» выше.

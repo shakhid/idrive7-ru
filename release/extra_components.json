@@ -42,6 +42,23 @@
       }
     },
     {
+      "id": "sys_monitor",
+      "path": "hexlay-idrive7-system-monitor/apps/sys_monitor",
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0"
+      },
+      "build": {
+        "python": "ru/build_auto.py",
+        "sdkFlag": "--no-sdk",
+        "args": [
+          "hexlay-idrive7-system-monitor",
+          "{id}"
+        ],
+        "output": "hexlay-idrive7-system-monitor/dist/{id}@{version}.tgz"
+      }
+    },
+    {
       "id": "amn_sideview",
       "path": "m850i-amn-idrive7-apps/apps/amn_sideview",
       "build": {
