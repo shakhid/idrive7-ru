@@ -92,6 +92,84 @@
       "id": "amn-sideview-cam",
       "kind": "tool",
       "path": "third_party/m850i-amn-idrive7-apps/native/amn-sideview-cam"
+    },
+    {
+      "id": "ambient_config",
+      "path": "third_party/cauliflowermossgrape-apps/apps/ambient_config",
+      "build": {
+        "python": "ru/build_auto.py",
+        "sdkFlag": "--no-sdk",
+        "args": [
+          "third_party/cauliflowermossgrape-apps",
+          "{id}"
+        ],
+        "output": "third_party/cauliflowermossgrape-apps/dist/{id}@{version}.tgz"
+      }
+    },
+    {
+      "id": "dtc_scanner",
+      "path": "third_party/cauliflowermossgrape-apps/apps/dtc_scanner",
+      "build": {
+        "python": "ru/build_auto.py",
+        "sdkFlag": "--no-sdk",
+        "args": [
+          "third_party/cauliflowermossgrape-apps",
+          "{id}"
+        ],
+        "output": "third_party/cauliflowermossgrape-apps/dist/{id}@{version}.tgz"
+      }
+    },
+    {
+      "id": "edrive",
+      "path": "third_party/cauliflowermossgrape-apps/apps/edrive",
+      "build": {
+        "python": "ru/build_auto.py",
+        "sdkFlag": "--no-sdk",
+        "args": [
+          "third_party/cauliflowermossgrape-apps",
+          "{id}"
+        ],
+        "output": "third_party/cauliflowermossgrape-apps/dist/{id}@{version}.tgz"
+      }
+    },
+    {
+      "id": "live_data",
+      "path": "third_party/cauliflowermossgrape-apps/apps/live_data",
+      "build": {
+        "python": "ru/build_auto.py",
+        "sdkFlag": "--no-sdk",
+        "args": [
+          "third_party/cauliflowermossgrape-apps",
+          "{id}"
+        ],
+        "output": "third_party/cauliflowermossgrape-apps/dist/{id}@{version}.tgz"
+      }
+    },
+    {
+      "id": "redline",
+      "path": "third_party/cauliflowermossgrape-apps/apps/redline",
+      "build": {
+        "python": "ru/build_auto.py",
+        "sdkFlag": "--no-sdk",
+        "args": [
+          "third_party/cauliflowermossgrape-apps",
+          "{id}"
+        ],
+        "output": "third_party/cauliflowermossgrape-apps/dist/{id}@{version}.tgz"
+      }
+    },
+    {
+      "id": "live_adjustments",
+      "path": "third_party/cauliflowermossgrape-apps/apps/live_adjustments",
+      "build": {
+        "python": "ru/build_auto.py",
+        "sdkFlag": "--no-sdk",
+        "args": [
+          "third_party/cauliflowermossgrape-apps",
+          "{id}"
+        ],
+        "output": "third_party/cauliflowermossgrape-apps/dist/{id}@{version}.tgz"
+      }
     }
   ],
   "removed": [
