@@ -10,8 +10,8 @@
 # UPSTREAM_VERSION — версия Cluster+ от chyiz, на которую наложен перевод.
 # Новая версия Cluster+ 0.9.4 -> поменять UPSTREAM_VERSION и сбросить RU_REV в 0 (получится 0.9.40).
 # Правка только перевода при той же версии Cluster+ -> RU_REV += 1 (0.9.30 -> 0.9.31).
-UPSTREAM_VERSION = '0.9.3'
-RU_REV = 1
+UPSTREAM_VERSION = '0.9.4'
+RU_REV = 0
 
 DESCRIPTION = (
     'Приборка и HUD в стиле Stock+ для BMW iDrive 7: расход и мощность, текущая передача, '
@@ -55,6 +55,10 @@ MENU = {
     'Right widget: Tire pressure & alerts': 'Правый виджет: давление в шинах и предупреждения',
 
     'HUD during navigation': 'HUD при навигации',
+    'HUD road & hazard alerts': 'HUD: дорожные предупреждения',
+    'Show road alerts & yield for BMW warnings': 'Показывать дорожные предупреждения, уступать предупреждениям BMW',
+    'Yield HUD to BMW for all road alerts': 'Уступать HUD BMW при любых дорожных предупреждениях',
+    'Off (collision warnings still yield)': 'Выкл. (предупреждения о столкновении по-прежнему уступают)',
     'Draw HUD nav + yield for intersection mini-map': 'Навигация на HUD, уступать мини-карте перекрёстка',
     'Always draw HUD nav + metrics (never yield)': 'Всегда навигация и показания на HUD (не уступать)',
     'Draw HUD nav + yield during lane / mini-map': 'Навигация на HUD, уступать полосам / мини-карте',
