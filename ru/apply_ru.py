@@ -5,7 +5,7 @@
     python3 ru/apply_ru.py --check    # только проверить, что всё уже наложено
 
 Что делает (всё идемпотентно):
-  1. добавляет слова из ru/translations.py в vendor/.../kit/runtime/locales/ru.json;
+  1. добавляет слова из ru/translations.py в third_party/.../kit/runtime/locales/ru.json;
   2. кладёт кириллический атлас в kit/runtime/fonts/cyrillic.json (иначе буквы не рисуются)
      и проверяет, что в нём (kit/localization/fonts/cyrillic-ru.json) есть
      все символы перевода, и что сам набор шрифтов на месте;
@@ -28,7 +28,7 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import translations as T  # noqa: E402
 
-VENDOR = ROOT / 'vendor' / 'cauliflowermossgrape-idrive7-apps'
+VENDOR = ROOT / 'third_party' / 'cauliflowermossgrape-idrive7-apps'
 KIT = VENDOR / 'kit'
 APP = ROOT / 'apps' / 'cluster_metrics'
 CHECK = '--check' in sys.argv
@@ -222,7 +222,7 @@ def patch_configs():
     pkg = json.loads(read(path))
     before = json.dumps(pkg, sort_keys=True)
     pkg['version'] = T.ru_version()
-    pkg['scripts']['build'] = 'python3 vendor/cauliflowermossgrape-idrive7-apps/kit/tools/build.py --app-root . --stub-sdk --language ru cluster_metrics'
+    pkg['scripts']['build'] = 'python3 third_party/cauliflowermossgrape-idrive7-apps/kit/tools/build.py --app-root . --stub-sdk --language ru cluster_metrics'
     pkg['scripts']['apply-ru'] = 'python3 ru/apply_ru.py'
     if json.dumps(pkg, sort_keys=True) != before:
         changed.append('package.json: версия и сборка')

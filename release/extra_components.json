@@ -6,7 +6,7 @@
         "python": "ru/build_auto.py",
         "sdkFlag": "--no-sdk",
         "args": [
-          "vendor/cauliflowermossgrape-idrive7-apps",
+          "third_party/cauliflowermossgrape-idrive7-apps",
           "{id}",
           "--app-root",
           "."
@@ -17,33 +17,33 @@
     },
     {
       "id": "cockpit_combo",
-      "path": "snorkmitzumi-idrive-apps/apps/cockpit_combo",
+      "path": "third_party/snorkmitzumi-idrive-apps/apps/cockpit_combo",
       "build": {
         "python": "ru/build_auto.py",
         "sdkFlag": "--no-sdk",
         "args": [
-          "snorkmitzumi-idrive-apps",
+          "third_party/snorkmitzumi-idrive-apps",
           "{id}"
         ],
-        "output": "snorkmitzumi-idrive-apps/dist/{id}@{version}.tgz"
+        "output": "third_party/snorkmitzumi-idrive-apps/dist/{id}@{version}.tgz"
       }
     },
     {
       "id": "cockpit_plus",
-      "path": "snorkmitzumi-idrive-apps/apps/cockpit_plus",
+      "path": "third_party/snorkmitzumi-idrive-apps/apps/cockpit_plus",
       "build": {
         "python": "ru/build_auto.py",
         "sdkFlag": "--no-sdk",
         "args": [
-          "snorkmitzumi-idrive-apps",
+          "third_party/snorkmitzumi-idrive-apps",
           "{id}"
         ],
-        "output": "snorkmitzumi-idrive-apps/dist/{id}@{version}.tgz"
+        "output": "third_party/snorkmitzumi-idrive-apps/dist/{id}@{version}.tgz"
       }
     },
     {
       "id": "sys_monitor",
-      "path": "hexlay-idrive7-system-monitor/apps/sys_monitor",
+      "path": "third_party/hexlay-idrive7-system-monitor/apps/sys_monitor",
       "requires": {
         "idrive7-renderd": "2.1.7",
         "mgu-inputgate": "1.0.0"
@@ -52,15 +52,15 @@
         "python": "ru/build_auto.py",
         "sdkFlag": "--no-sdk",
         "args": [
-          "hexlay-idrive7-system-monitor",
+          "third_party/hexlay-idrive7-system-monitor",
           "{id}"
         ],
-        "output": "hexlay-idrive7-system-monitor/dist/{id}@{version}.tgz"
+        "output": "third_party/hexlay-idrive7-system-monitor/dist/{id}@{version}.tgz"
       }
     },
     {
       "id": "jap_sysmon",
-      "path": "justanotherpu-mgu-apps/apps/jap_sysmon",
+      "path": "third_party/justanotherpu-mgu-apps/apps/jap_sysmon",
       "requires": {
         "mgu-render": "0.6.11",
         "mgu-inputgate": "1.0.0"
@@ -69,29 +69,29 @@
         "python": "ru/build_auto.py",
         "sdkFlag": "--no-sdk",
         "args": [
-          "justanotherpu-mgu-apps",
+          "third_party/justanotherpu-mgu-apps",
           "{id}"
         ],
-        "output": "justanotherpu-mgu-apps/dist/{id}@{version}.tgz"
+        "output": "third_party/justanotherpu-mgu-apps/dist/{id}@{version}.tgz"
       }
     },
     {
       "id": "amn_sideview",
-      "path": "m850i-amn-idrive7-apps/apps/amn_sideview",
+      "path": "third_party/m850i-amn-idrive7-apps/apps/amn_sideview",
       "build": {
         "python": "ru/build_auto.py",
         "sdkFlag": "--no-sdk",
         "args": [
-          "m850i-amn-idrive7-apps",
+          "third_party/m850i-amn-idrive7-apps",
           "{id}"
         ],
-        "output": "m850i-amn-idrive7-apps/dist/{id}@{version}.tgz"
+        "output": "third_party/m850i-amn-idrive7-apps/dist/{id}@{version}.tgz"
       }
     },
     {
       "id": "amn-sideview-cam",
       "kind": "tool",
-      "path": "m850i-amn-idrive7-apps/native/amn-sideview-cam"
+      "path": "third_party/m850i-amn-idrive7-apps/native/amn-sideview-cam"
     }
   ],
   "removed": [

@@ -38,6 +38,22 @@ Cluster+ и Cockpit проверены в машине. Cockpit +, System Monito
 собирает пакет без `oap-sdk`, публикует его в релиз с тем же именем и обновляет общий релиз `catalog`.
 Версия в теге должна совпадать с версией в `app.json`. Локально: `node release/build_catalog.js` (результат в `out/`).
 
+## Структура репозитория
+
+```
+apps/cluster_metrics/   исходники Cluster+ (русская версия chyiz)
+third_party/            копии оригиналов авторов (с их kit и лицензиями), из них собираются остальные приложения
+  cauliflowermossgrape-idrive7-apps/   общий kit для Cluster+
+  snorkmitzumi-idrive-apps/            Cockpit и Cockpit +
+  hexlay-idrive7-system-monitor/       System Monitor
+  justanotherpu-mgu-apps/              iDrive Monitor
+  m850i-amn-idrive7-apps/              Side View и amn-sideview-cam
+ru/                     скрипты перевода (apply_*.py) и сборка с автоматическим языком
+release/                сборка каталога MGU Store
+docs/                   скриншоты
+test/ unreleased/ shared/ scripts/ bench/   тесты и вспомогательное
+```
+
 ## Как устроен перевод
 
 * Перевод лежит в `ru/translations.py` (словарь EN → RU, единицы, версия).
@@ -46,7 +62,7 @@ Cluster+ и Cockpit проверены в машине. Cockpit +, System Monito
   правит версию, описание и ссылку в `app.json`, ставит сборку `--language ru` в `mgu-repo.json` и правит ожидания автотестов.
 * Перевод: приборка, HUD, предупреждения, меню и настройки; единицы км, км/ч, кВт, кВт·ч/100км, л/100км, об/мин, бар.
   Диагностика («Live Telemetry & Diagnostics») оставлена на английском. Названия треков, исполнители и названия дорог не переводятся.
-* Набор `vendor/cauliflowermossgrape-idrive7-apps` — форк chyiz (коммит 83977e4) без `docs/third_party` и лишних программ.
+* Набор `third_party/cauliflowermossgrape-idrive7-apps` — форк chyiz (коммит 83977e4) без `docs/third_party` и лишних программ.
   `node_modules/jpeg-js` закоммичен: он нужен при сборке на головном устройстве.
 
 ## Cluster+
@@ -81,10 +97,10 @@ Cockpit (оригинал snorkmitzumi, мой русский перевод): �
 
 Подсветка работает с запуска машины, даже когда приложение закрыто. Если стоит и Ambient config, подсветкой управляет та программа, что запустилась первой.
 
-* Исходники — `snorkmitzumi-idrive-apps/` (копия `snorkmitzumi/idrive-apps` 3.1.7, лицензия PolyForm Noncommercial: только некоммерческое использование).
+* Исходники — `third_party/snorkmitzumi-idrive-apps/` (копия `snorkmitzumi/idrive-apps` 3.1.7, лицензия PolyForm Noncommercial: только некоммерческое использование).
 * Перевод — `ru/cockpit_translations.py`, наложение — `python3 ru/apply_cockpit.py` (`--check` проверяет).
   Добавляет слова в `kit/runtime/locales/ru.json`, убирает суффикс `-ru.1` у версии, версия как у оригинала (**3.1.7**), при новой версии оригинала меняется `UPSTREAM_VERSION`.
-* Сборка: `cd snorkmitzumi-idrive-apps && python3 kit/tools/build.py cockpit_combo --language ru --no-sdk`; тесты — `kit/tools/test_*.js`.
+* Сборка: `cd third_party/snorkmitzumi-idrive-apps && python3 kit/tools/build.py cockpit_combo --language ru --no-sdk`; тесты — `kit/tools/test_*.js`.
 * Релиз: тег `cockpit_combo@3.1.7`. Строки только для журнала и технические идентификаторы остаются английскими.
 
 Скриншоты с русским переводом (оригинальные кадры snorkmitzumi, отрисованные заново по-русски на тех же демо-данных; не из машины). Английские оригиналы — в репозитории snorkmitzumi.
@@ -131,10 +147,10 @@ Cockpit + — отдельное приложение, **переделанно�
 Подсветка работает с запуска машины, даже когда приложение закрыто. Если стоит и Ambient config, подсветкой управляет та программа, что запустилась первой.
 
 * Что добавлено относительно оригинала (3.1.7): карточка «Поездка» вместо xDrive (настройка xDrive удалена), цена топлива задаётся окном «Цена топлива» (внизу настроек, как в Live Data: кнопки до сотых и контроллер), валюта в настройках, стоимость во вкладке «Поездки», русские единицы, даты и время. Мгновенный расход считается по счётчику впрыска, как в Live Data cauliflowermossgrape (MIT): коэффициент «литров на импульс» программа выводит сама, сверяя счётчик с расходом, который сам блок двигателя (DME) отдаёт по OBD 5E (как в Live Data, это происходит и при закрытой программе, пока двигатель работает и коэффициент ещё не выведен: один запрос в секунду, только чтение); пока коэффициент не выведен (около 10 согласованных замеров, это минуты езды), показывается расход самого блока двигателя. Если блок двигателя не отвечает на 5E, коэффициент выводится по уровню бака из завершённых поездок (от 5 л и 50 км): до первой такой поездки расход показывает «--», до трёх поездок — со знаком «~». Уровень бака целыми литрами, поэтому стоимость коротких поездок грубая; месяц и «с заправки» считаются по текущей цене. В машине эти изменения не проверены.
-* Исходники — `snorkmitzumi-idrive-apps/apps/cockpit_plus/` (из `apps/cockpit_combo` оригинала `snorkmitzumi/idrive-apps` 3.1.7, лицензия PolyForm Noncommercial: только некоммерческое использование).
+* Исходники — `third_party/snorkmitzumi-idrive-apps/apps/cockpit_plus/` (из `apps/cockpit_combo` оригинала `snorkmitzumi/idrive-apps` 3.1.7, лицензия PolyForm Noncommercial: только некоммерческое использование).
 * Перевод — `ru/cockpit_translations.py`, наложение — `python3 ru/apply_cockpit.py` (`--check` проверяет).
   Добавляет слова в `kit/runtime/locales/ru.json`, убирает суффикс `-ru.1` у версии, версия 1.1.0.
-* Сборка: `cd snorkmitzumi-idrive-apps && python3 kit/tools/build.py cockpit_plus --language ru --no-sdk`; тесты — `kit/tools/test_*.js`.
+* Сборка: `cd third_party/snorkmitzumi-idrive-apps && python3 kit/tools/build.py cockpit_plus --language ru --no-sdk`; тесты — `kit/tools/test_*.js`.
 * Релиз: тег `cockpit_plus@1.1.2`. Строки только для журнала и технические идентификаторы остаются английскими.
 
 ## System Monitor
@@ -151,12 +167,12 @@ Cockpit + — отдельное приложение, **переделанно�
 |:---:|:---:|
 | ![Процессы](docs/screenshots/sys_monitor_processes.jpg) | ![Сведения](docs/screenshots/sys_monitor_details.jpg) |
 
-* Исходники — `hexlay-idrive7-system-monitor/` (копия нужных частей `hexlay/idrive7-system-monitor` 1.0.9, лицензия GPL-3.0-or-later; набор kit cauliflowermossgrape — MIT, `LICENSE.MIT`).
+* Исходники — `third_party/hexlay-idrive7-system-monitor/` (копия нужных частей `hexlay/idrive7-system-monitor` 1.0.9, лицензия GPL-3.0-or-later; набор kit cauliflowermossgrape — MIT, `LICENSE.MIT`).
 * Читает только `/proc` и `/sys`: ничего не останавливает и не меняет, без интернета и без сигналов машины. Работает, только пока открыто на экране.
 * Нужны утилиты `idrive7-renderd` и `mgu-inputgate` (источник `cauliflowermossgrape/idrive7-apps`).
 * Перевод — `ru/sysmonitor_translations.py`, наложение — `python3 ru/apply_sysmonitor.py` (`--check` проверяет). Скрипт добавляет словарь и кириллический шрифт, формы по числу («1 процесс, 2 процесса, 5 процессов»), единицы МБ, ГБ, ГГц, ч, мин. Имена процессов и команды не переводятся.
 * Язык выбирается автоматически: русский при русском языке машины, иначе английский. Версия как у оригинала (**1.0.9**).
-* Сборка: `python3 ru/build_auto.py hexlay-idrive7-system-monitor sys_monitor --no-sdk`. Релиз: тег `sys_monitor@1.0.9`. Проверка отрисовки: `node hexlay-idrive7-system-monitor/kit/tools/test_sys_monitor_layout.js <папка>` (сохраняет все страницы в PNG).
+* Сборка: `python3 ru/build_auto.py third_party/hexlay-idrive7-system-monitor sys_monitor --no-sdk`. Релиз: тег `sys_monitor@1.0.9`. Проверка отрисовки: `node third_party/hexlay-idrive7-system-monitor/kit/tools/test_sys_monitor_layout.js <папка>` (сохраняет все страницы в PNG).
 * В машине не проверялось.
 
 ## iDrive Monitor
@@ -171,24 +187,24 @@ Cockpit + — отдельное приложение, **переделанно�
 
 ![Тема Night Amber](docs/screenshots/jap_sysmon_amber.jpg)
 
-* Исходники — `justanotherpu-mgu-apps/` (копия нужных частей `JustAnotherPU/mgu-apps` 1.0.6, лицензия MIT; набор kit cauliflowermossgrape — MIT, `kit/LICENSE`). Утилиты `wireproxy` и Node.js 22 из того репозитория не входят.
+* Исходники — `third_party/justanotherpu-mgu-apps/` (копия нужных частей `JustAnotherPU/mgu-apps` 1.0.6, лицензия MIT; набор kit cauliflowermossgrape — MIT, `kit/LICENSE`). Утилиты `wireproxy` и Node.js 22 из того репозитория не входят.
 * Читает три небольших системных файла каждые 10 секунд, ничего не меняет. Пороги заданы автором и подобраны на одной машине (X5 xDrive45e G05): на 530e они могут оказаться неудачными.
 * Нужны утилиты `mgu-render` и `mgu-inputgate` (из источников Магазина).
 * Перевод — `ru/japsysmon_translations.py`, наложение — `python3 ru/apply_japsysmon.py` (`--check` проверяет). Скрипт добавляет словарь и кириллический шрифт, единицы МБ и МГц, переводит тексты уведомления, собираемые в коде из кусков.
 * Язык выбирается автоматически: русский при русском языке машины, иначе английский. Версия как у оригинала (**1.0.6**).
-* Сборка: `python3 ru/build_auto.py justanotherpu-mgu-apps jap_sysmon --no-sdk`. Релиз: тег `jap_sysmon@1.0.6`. Тест оригинала: `node justanotherpu-mgu-apps/kit/tools/test_sysmon.js`.
+* Сборка: `python3 ru/build_auto.py third_party/justanotherpu-mgu-apps jap_sysmon --no-sdk`. Релиз: тег `jap_sysmon@1.0.6`. Тест оригинала: `node third_party/justanotherpu-mgu-apps/kit/tools/test_sysmon.js`.
 * В машине не проверялось.
 
 ## Side View
 
 Камера со стороны включённого поворотника показывается в центре приборки (левый поворотник — левая камера, правый — правая, без поворотника — передняя). Автор оригинала — M850i-amn.
 
-* Исходники — `m850i-amn-idrive7-apps/` (копия нужных частей `M850i-amn/idrive7-apps` 0.5.4; приложение и набор kit — MIT).
-* **Утилита.** Оригинал ставит вместе с собой утилиту **Side View camera** (`amn-sideview-cam` 0.2.0): она принимает видео камер, декодирует его на GPU и рисует в центре приборки. Здесь она тоже выпускается и ставится вместе с приложением (`requires` в `app.json`), отдельно ничего добавлять не нужно. Лицензия утилиты — GPL-3.0-or-later (это `waze-on-cluster` Роберта Нисипяну с ночным видом от M850i-amn), её исходники лежат рядом: `m850i-amn-idrive7-apps/native/amn-sideview-cam/vendor`; бинарник тот же, что у автора (sha256 в `amn-sideview-cam.sha256`).
+* Исходники — `third_party/m850i-amn-idrive7-apps/` (копия нужных частей `M850i-amn/idrive7-apps` 0.5.4; приложение и набор kit — MIT).
+* **Утилита.** Оригинал ставит вместе с собой утилиту **Side View camera** (`amn-sideview-cam` 0.2.0): она принимает видео камер, декодирует его на GPU и рисует в центре приборки. Здесь она тоже выпускается и ставится вместе с приложением (`requires` в `app.json`), отдельно ничего добавлять не нужно. Лицензия утилиты — GPL-3.0-or-later (это `waze-on-cluster` Роберта Нисипяну с ночным видом от M850i-amn), её исходники лежат рядом: `third_party/m850i-amn-idrive7-apps/native/amn-sideview-cam/vendor`; бинарник тот же, что у автора (sha256 в `amn-sideview-cam.sha256`).
 * Нужны: машина с камерами 360° (Surround View), утилиты `cluster-render` (не ниже 0.5.3) и `mgu-deploy` (источник `robertnisipeanu/idrive-apps`).
 * Перевод — `ru/sideview_translations.py`, наложение — `python3 ru/apply_sideview.py` (`--check` проверяет). У Side View свой старый набор kit без русского: скрипт добавляет словарь, кириллический шрифт и выбор языка. Служебные строки («Проверка авто», журнал) остаются английскими.
 * Язык выбирается автоматически: русский при русском языке машины, иначе английский. Панель на приборке рисуется при включении поворотника; если язык сменился уже после этого, надпись обновится при следующем включении.
-* Сборка: `python3 ru/build_auto.py m850i-amn-idrive7-apps amn_sideview --no-sdk`. Релиз: теги `amn_sideview@0.5.4` и `amn-sideview-cam@0.2.0` (оба нужны каталогу). Утилита пакуется `release/pack_tool.py` так же, как `deploy/hu artifact` из `robertnisipeanu/mgu-store`.
+* Сборка: `python3 ru/build_auto.py third_party/m850i-amn-idrive7-apps amn_sideview --no-sdk`. Релиз: теги `amn_sideview@0.5.4` и `amn-sideview-cam@0.2.0` (оба нужны каталогу). Утилита пакуется `release/pack_tool.py` так же, как `deploy/hu artifact` из `robertnisipeanu/mgu-store`.
 
 ## Версия
 
@@ -196,7 +212,7 @@ Cockpit + — отдельное приложение, **переделанно�
 
 ## Обновление до новой версии Cluster+
 
-1. Заменить `apps/cluster_metrics` и при необходимости `vendor/...` свежими файлами chyiz.
+1. Заменить `apps/cluster_metrics` и при необходимости `third_party/cauliflowermossgrape-idrive7-apps` свежими файлами chyiz.
 2. `python3 ru/apply_ru.py`  (если upstream изменил строки кода, скрипт скажет, какой фрагмент не найден)
 3. `npm ci && npm test && npm run build` — пакет появится в `dist/`.
 

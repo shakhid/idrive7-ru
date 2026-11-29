@@ -28,7 +28,7 @@ jobs:
       - name: Build and run the Cluster+ test suite
         run: |
           npm ci --no-audit --no-fund
-          python3 vendor/cauliflowermossgrape-idrive7-apps/kit/tools/build.py --stub-sdk --language ru cluster_metrics
+          python3 third_party/cauliflowermossgrape-idrive7-apps/kit/tools/build.py --stub-sdk --language ru cluster_metrics
           node test/run_tests.js
           rm -rf dist oap-sdk
 
@@ -37,17 +37,17 @@ jobs:
 
       - name: Cockpit tests
         run: |
-          cd snorkmitzumi-idrive-apps
+          cd third_party/snorkmitzumi-idrive-apps
           for t in test_combo test_plus test_runtime test_profile test_ambient_config test_ambient_page test_ambient_modes test_ambient_others test_ambient_strobe test_ambient_lever test_ambient_rgb test_engine; do node kit/tools/$t.js; done
 
       - name: System Monitor tests
         run: |
-          cd hexlay-idrive7-system-monitor
+          cd third_party/hexlay-idrive7-system-monitor
           node kit/tools/test_sys_monitor.js
           node kit/tools/test_sys_monitor_layout.js
 
       - name: iDrive Monitor tests
-        run: node justanotherpu-mgu-apps/kit/tools/test_sysmon.js
+        run: node third_party/justanotherpu-mgu-apps/kit/tools/test_sysmon.js
 
       - name: Build & verify MGU Store catalog (no bundled oap-sdk)
         run: node release/build_catalog.js

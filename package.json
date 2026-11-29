@@ -4,7 +4,7 @@
   "private": true,
   "license": "GPL-3.0-only",
   "scripts": {
-    "build": "python3 vendor/cauliflowermossgrape-idrive7-apps/kit/tools/build.py --app-root . --stub-sdk --language ru cluster_metrics",
+    "build": "python3 third_party/cauliflowermossgrape-idrive7-apps/kit/tools/build.py --app-root . --stub-sdk --language ru cluster_metrics",
     "test": "node test/run_tests.js",
     "apply-ru": "python3 ru/apply_ru.py"
   },

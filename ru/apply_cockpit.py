@@ -5,7 +5,7 @@
     python3 ru/apply_cockpit.py --check    # только проверить, что всё уже наложено
 
 Что делает (идемпотентно):
-  1. добавляет слова из ru/cockpit_translations.py в snorkmitzumi-idrive-apps/kit/runtime/locales/ru.json
+  1. добавляет слова из ru/cockpit_translations.py в third_party/snorkmitzumi-idrive-apps/kit/runtime/locales/ru.json
      (уже существующие записи не перезаписываются, кроме перечисленных в OVERRIDE);
   2. проверяет, что в кириллическом атласе есть все буквы перевода;
   3. kit/tools/localize.py: версия пакета для ru без суффикса «-ru.1» (строго x.y.z);
@@ -21,7 +21,7 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import cockpit_translations as T  # noqa: E402
 
-SRC = ROOT / 'snorkmitzumi-idrive-apps'
+SRC = ROOT / 'third_party' / 'snorkmitzumi-idrive-apps'
 KIT = SRC / 'kit'
 APPS_DIR = SRC / 'apps'
 CHECK = '--check' in sys.argv

@@ -3,7 +3,7 @@
 
     python3 ru/build_auto.py <корень набора> <app_id> [--no-sdk]
 
-Корень набора — каталог с kit/tools/build.py (vendor/cauliflowermossgrape-idrive7-apps или
+Корень набора — каталог с kit/tools/build.py (third_party/cauliflowermossgrape-idrive7-apps или
 snorkmitzumi-idrive-apps). Английский пакет собирается штатным build.py, затем ru/auto_language
 (по идее и коду DarkMuse1/idrive7-apps-ru, лицензия MIT) делает его двуязычным: словарь ru, шрифт,
 подписка на язык HMI, многоязычные ресурсы Store и меню. Версия пакета без суффиксов (x.y.z).
