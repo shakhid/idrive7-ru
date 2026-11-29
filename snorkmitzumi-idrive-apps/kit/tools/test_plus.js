@@ -149,7 +149,7 @@ const checks = [
         const others = fs.readdirSync(path.join(ROOT, 'apps')).filter((d) => d !== 'cockpit_plus' && fs.existsSync(path.join(ROOT, 'apps', d, 'app.json')))
             .map((d) => JSON.parse(fs.readFileSync(path.join(ROOT, 'apps', d, 'app.json'), 'utf8')).loggingId);
         assert(others.indexOf('OAX1') < 0, 'OAX1 used by another app');
-        const want = ['tabPerformance', 'tabSeats', 'tabMView', 'tabTrips', 'fuelPrice', 'fuelPriceBig', 'currency', 'tabAmbient', 'engine', 'redline', 'rpmScale', 'boostMax', 'boostSource', 'maxPower', 'powerSource', 'torqueMax', 'maxTorqueKgm', 'peaks', 'peakHold',
+        const want = ['tabPerformance', 'tabSeats', 'tabMView', 'tabTrips', 'fuelPrice', 'fuelPriceBig', 'fuelPriceExact', 'currency', 'tabAmbient', 'engine', 'redline', 'rpmScale', 'boostMax', 'boostSource', 'maxPower', 'powerSource', 'torqueMax', 'maxTorqueKgm', 'peaks', 'peakHold',
             'battery48', 'weight', 'body', 'loss', 'ecuTorque', 'distance', 'rollout',
             'carKind', 'follow', 'welcome', 'sportPulse', 'decorWith', 'nightDim', 'keep', 'flashAlerts', 'turnGlow', 'doorRed', 'doorCar', 'hazardRed', 'drive', 'easyEntry', 'speedUnit', 'pressUnit', 'powerUnit', 'torqueUnit', 'tempUnit', 'theme', 'layout', 'barHide', 'frameRate', 'renderer', 'advanced', 'speedRate', 'demo'];
         assert.deepStrictEqual(SPEC.settings.map((s) => s.key), want);
@@ -570,6 +570,29 @@ const checks = [
         assert.strictEqual(mk({ fuelPrice: 1.85, fuelPriceBig: 60, currency: 'RUB' }).price(), 60);
         assert.strictEqual(mk({ fuelPrice: 1.85, fuelPriceBig: 60, currency: 'EUR' }).price(), 1.85);
         assert.strictEqual(mk({ fuelPrice: 1.85, fuelPriceBig: 0, currency: 'CZK' }).price(), 0);
+    }],
+    ['5d. the fuel price sheet: exact to the hundredth, kept in the settings, the older lists as a fallback', async () => {
+        const { Trips } = appModule('trips');
+        const { priceSheet, knobStep } = appModule('price');
+        const S = settingsOf({ fuelPrice: 1.85, fuelPriceBig: 60, currency: 'RUB', fuelPriceExact: -1 });
+        const tb = new Trips({ dataDir: tmp('ps'), log: quiet, settings: S, now: () => 0 });
+        assert.strictEqual(tb.price(), 60, 'not chosen in the sheet: the older setting');
+        const setPrice = (v) => S.set('fuelPriceExact', Math.round(Math.min(999, Math.max(0, v)) * 100) / 100);
+        let kept = 0;
+        const sh = priceSheet({ price: () => tb.price(), currency: () => 'RUB', nudge: (by) => setPrice(tb.price() + by), keep: () => { kept++; } });
+        sh.move(1);                                       // 60: the knob steps 1
+        assert.strictEqual(tb.price(), 61);
+        setPrice(1.85); sh.move(1); sh.move(1);           // under 20: 0.10
+        assert.strictEqual(tb.price(), 2.05);
+        setPrice(2.05 + 0.01); assert.strictEqual(tb.price(), 2.06);
+        assert.strictEqual(knobStep(19.99), 0.1); assert.strictEqual(knobStep(62), 1); assert.strictEqual(knobStep(250), 10);
+        setPrice(0); assert.strictEqual(tb.price(), 0, '0: no cost shown (not the older setting)');
+        setPrice(-5); assert.strictEqual(tb.price(), 0);
+        assert.strictEqual(sh.press(), 'close'); assert.strictEqual(kept, 1);
+        const rec = { texts: [], clear() {}, roundRect() {}, strokeRoundRect() {}, text(t) { this.texts.push(t); } };
+        const targets = sh.draw(rec, { bg: '#000', text: '#fff', dim: '#888', accent: '#28f' });
+        assert.strictEqual(targets.length, 9, '8 step buttons and Keep');
+        assert(rec.texts.indexOf('0.00') >= 0);
     }],
     ['5. trips: cost = litres x price, per trip, today, the month, since refuelling; no price: none', async () => {
         const { Trips } = appModule('trips');

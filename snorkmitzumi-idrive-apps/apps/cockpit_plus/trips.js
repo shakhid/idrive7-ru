@@ -211,7 +211,13 @@ class Trips {
     /** The currency sign for costs (setting "currency": EUR, USD, GBP, CHF, PLN...). */
     currency() { const c = this.settings.get('currency'); return CURRENCY[c] || c || '\u20ac'; }
     /** The fuel price a litre now (setting "fuelPrice", currency units), 0 when none is set. */
-    price() { const p = this.settings.get(BIG.has(this.settings.get('currency')) ? 'fuelPriceBig' : 'fuelPrice'); return isNum(p) && p > 0 ? p : 0; }
+    price() {
+        // the price set in the Fuel price sheet (price.js; 0: none shown), else the older stepped settings
+        const x = this.settings.get('fuelPriceExact');
+        if (isNum(x) && x >= 0) return x;
+        const p = this.settings.get(BIG.has(this.settings.get('currency')) ? 'fuelPriceBig' : 'fuelPrice');
+        return isNum(p) && p > 0 ? p : 0;
+    }
 
     /** A trip's summary: km (the odometer's where it agrees with the speed's, else the speed's), fuel used, consumption. */
     closed(c) {

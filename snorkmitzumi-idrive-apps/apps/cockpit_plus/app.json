@@ -2,7 +2,7 @@
   "id": "cockpit_plus",
   "title": "Cockpit +",
   "description": "Вкладки одного приложения: Движение (двигатель, наддув, мощность, поездка с расходом и стоимостью топлива, батареи в стиле M Vitals), Динамика (виртуальный динамометр и таймер разгона), Сиденья, M View (шины, температуры масла, ОЖ и КПП, пропуски зажигания по цилиндрам, топливные коррекции и угол зажигания) и цвета, анимации и режимы движения из Ambient config. Собрано из программ M Vitals, Virtual Dyno, Drag Timer и Ambient config (cauliflowermossgrape), сиденья, M View и поездки — свой код автора (snorkmitzumi). В Поездках и на вкладке Движение добавлены цена топлива и стоимость (расчёт расхода по счётчику впрыска и расхода из блока двигателя — по принципу Live Data cauliflowermossgrape). Cockpit + доработан shakhid на основе Cockpit snorkmitzumi, русский перевод.",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "vendor": "custom",
   "loggingId": "OAX1",
   "iconGlyph": "gauge",
@@ -276,7 +276,8 @@
         3.2,
         3.25,
         3.3
-      ]
+      ],
+      "hidden": true
     },
     {
       "key": "fuelPriceBig",
@@ -538,6 +539,19 @@
         198,
         199,
         200
+      ],
+      "hidden": true
+    },
+    {
+      "key": "fuelPriceExact",
+      "group": "Fuel cost",
+      "label": "Fuel price per litre (set in the Fuel price sheet)",
+      "type": "number",
+      "unit": "per l",
+      "default": -1,
+      "hidden": true,
+      "steps": [
+        -1
       ]
     },
     {

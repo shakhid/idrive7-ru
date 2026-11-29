@@ -2290,5 +2290,12 @@
   "Fuel price per litre (0: no cost shown)": "Цена литра топлива (0: стоимость не показывается)",
   "per l": "за л",
   "Fuel price per litre, EUR USD GBP CHF (0: no cost shown)": "Цена литра: EUR USD GBP CHF (0: без стоимости)",
-  "Fuel price per litre, RUB UAH PLN CZK SEK NOK DKK TRY (0: no cost shown)": "Цена литра: RUB UAH PLN CZK SEK NOK DKK TRY (0: без стоимости)"
+  "Fuel price per litre, RUB UAH PLN CZK SEK NOK DKK TRY (0: no cost shown)": "Цена литра: RUB UAH PLN CZK SEK NOK DKK TRY (0: без стоимости)",
+  "FUEL PRICE": "ЦЕНА ТОПЛИВА",
+  "KEEP": "СОХРАНИТЬ",
+  "Not set": "Не задана",
+  "Knob: +/-0.10  -  press: keep  -  0: no cost shown": "Контроллер: ±0.10  ·  нажатие: сохранить  ·  0: стоимость не показывается",
+  "Knob: +/-1  -  press: keep  -  0: no cost shown": "Контроллер: ±1  ·  нажатие: сохранить  ·  0: стоимость не показывается",
+  "Knob: +/-10  -  press: keep  -  0: no cost shown": "Контроллер: ±10  ·  нажатие: сохранить  ·  0: стоимость не показывается",
+  "Fuel price per litre (set in the Fuel price sheet)": "Цена литра топлива (задаётся в окне «Цена топлива»)"
 }

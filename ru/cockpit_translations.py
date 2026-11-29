@@ -28,7 +28,7 @@ PLUS_DESCRIPTION = ('Вкладки одного приложения: Движ�
 # cockpit_combo — оригинал snorkmitzumi с русским переводом; cockpit_plus — его доработка (стоимость топлива, карточка «Поездка»).
 APPS = {
     'cockpit_combo': {'version': UPSTREAM_VERSION, 'title': 'Cockpit', 'notice': ORIG_NOTICE, 'description': ORIG_DESCRIPTION},
-    'cockpit_plus': {'version': '1.1.1', 'title': 'Cockpit +', 'notice': PLUS_NOTICE, 'description': PLUS_DESCRIPTION},
+    'cockpit_plus': {'version': '1.1.2', 'title': 'Cockpit +', 'notice': PLUS_NOTICE, 'description': PLUS_DESCRIPTION},
 }
 
 
@@ -285,6 +285,12 @@ RUNTIME = {
     # Trip (Cockpit +)
     'Trip': 'Поездка', 'CONSUMPTION NOW': 'РАСХОД СЕЙЧАС', 'DISTANCE': 'ПУТЬ', 'TIME': 'ВРЕМЯ', 'FUEL USED': 'ТОПЛИВО',
     'FUEL COST': 'СТОИМОСТЬ ТОПЛИВА', 'TODAY': 'СЕГОДНЯ', 'MONTH': 'МЕСЯЦ', 'Cost': 'Стоимость', 'Per 100 km': 'На 100 км',
+    # цена топлива (окно как в Live Data)
+    'Fuel price': 'Цена топлива', 'FUEL PRICE': 'ЦЕНА ТОПЛИВА', 'KEEP': 'СОХРАНИТЬ', 'a litre': 'за литр', 'Not set': 'Не задана',
+    'Knob: +/-0.10  -  press: keep  -  0: no cost shown': 'Контроллер: ±0.10  ·  нажатие: сохранить  ·  0: стоимость не показывается',
+    'Knob: +/-1  -  press: keep  -  0: no cost shown': 'Контроллер: ±1  ·  нажатие: сохранить  ·  0: стоимость не показывается',
+    'Knob: +/-10  -  press: keep  -  0: no cost shown': 'Контроллер: ±10  ·  нажатие: сохранить  ·  0: стоимость не показывается',
+    'Fuel price per litre (set in the Fuel price sheet)': 'Цена литра топлива (задаётся в окне «Цена топлива»)',
     # единицы
     'km': 'км', 'mi': 'миль', 'l': 'л', 'l/h': 'л/ч', 'l/100': 'л/100', 'l/100 km': 'л/100 км',
     'kW': 'кВт', 'hp': 'л.с.', 'Nm': 'Н·м', 'km/h': 'км/ч', 'mph': 'миль/ч', 'bar': 'бар', 'BAR': 'БАР', 'KPA': 'кПа',

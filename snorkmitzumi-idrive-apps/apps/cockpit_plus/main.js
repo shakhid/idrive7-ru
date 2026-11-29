@@ -26,6 +26,7 @@
 const fs = require('fs');
 const path = require('path');
 const mgu = require('./kit/mgu');
+const { priceSheet } = require('./price');
 const G = require('./kit/gauges');
 const { withAlpha } = require('./kit/canvas');
 const Engine = require('./kit/engine');
@@ -177,6 +178,16 @@ mgu.run({
         // the car's local time (the head unit's clock is UTC): from the HMI's AutoTime, kept across starts
         const localTime = new LocalTime({ dataDir: ctx.dataDir, log });
         const trips = new Trips({ dataDir: ctx.dataDir, log, settings, localTime });
+        // the fuel price: a row at the bottom of Settings opens a sheet (price.js) to set it to the hundredth, as in Live Data
+        const setPrice = (v) => settings.set('fuelPriceExact', Math.round(Math.min(999, Math.max(0, v)) * 100) / 100);
+        if (ctx.settingsRow) {
+            const sheet = priceSheet({
+                price: () => trips.price(), currency: () => trips.currency(),
+                nudge: (by) => setPrice(trips.price() + by),
+                keep: () => log.info('fuel price: ' + trips.price().toFixed(2) + ' ' + trips.currency()),
+            });
+            ctx.settingsRow({ label: 'Fuel price', value: () => (trips.price() ? trips.price().toFixed(2) + ' ' + trips.currency() + ' a litre' : 'Not set'), open: () => sheet });
+        }
         // the fuel flow now (flow.js, Cockpit +): the car's injection counter, its scaling learned from the tank over long trips
         const FLOW_FILE = path.join(ctx.dataDir, 'flow.json');
         let flowSaved = null;
