@@ -86,15 +86,13 @@ Cockpit (оригинал snorkmitzumi, мой русский перевод): �
 * Сборка: `cd snorkmitzumi-idrive-apps && python3 kit/tools/build.py cockpit_combo --language ru --no-sdk`; тесты — `kit/tools/test_*.js`.
 * Релиз: тег `cockpit_combo@3.1.7`. Строки только для журнала и технические идентификаторы остаются английскими.
 
-Скриншоты — оригинальные, из репозитория snorkmitzumi (интерфейс английский; в машине с русским языком подписи русские):
+Скриншоты с русским переводом (отрисованы на демо-данных, не из машины). Оригинальные английские скриншоты — в репозитории snorkmitzumi.
 
 | | |
 |---|---|
-| ![Движение](docs/screenshots/cockpit_driving.png) | ![Поездки](docs/screenshots/cockpit_trips.png) |
-| ![Динамика](docs/screenshots/cockpit_performance.png) | ![Сиденья](docs/screenshots/cockpit_seats.png) |
-| ![M View](docs/screenshots/cockpit_mview.png) | ![Подсветка](docs/screenshots/cockpit_ambient.png) |
-
-![Настройки](docs/screenshots/cockpit_settings.png)
+| ![Движение](docs/screenshots/cockpit_ru_driving.jpg) | ![Поездки](docs/screenshots/cockpit_ru_trips.jpg) |
+| ![Динамика](docs/screenshots/cockpit_ru_performance.jpg) | ![Сиденья](docs/screenshots/cockpit_ru_seats.jpg) |
+| ![M View](docs/screenshots/cockpit_ru_mview.jpg) | ![Подсветка](docs/screenshots/cockpit_ru_ambient.jpg) |
 
 ## Cockpit +
 
