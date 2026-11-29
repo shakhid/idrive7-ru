@@ -23,6 +23,7 @@ jobs:
           python3 ru/apply_cockpit.py --check
           python3 ru/apply_sideview.py --check
           python3 ru/apply_sysmonitor.py --check
+          python3 ru/apply_japsysmon.py --check
 
       - name: Build and run the Cluster+ test suite
         run: |
@@ -44,6 +45,9 @@ jobs:
           cd hexlay-idrive7-system-monitor
           node kit/tools/test_sys_monitor.js
           node kit/tools/test_sys_monitor_layout.js
+
+      - name: iDrive Monitor tests
+        run: node justanotherpu-mgu-apps/kit/tools/test_sysmon.js
 
       - name: Build & verify MGU Store catalog (no bundled oap-sdk)
         run: node release/build_catalog.js
