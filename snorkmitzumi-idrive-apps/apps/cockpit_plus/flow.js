@@ -12,9 +12,13 @@
  *   f.lph(now)            l/h now, null: not known (no scaling yet, no counter)
  *   f.total, f.gaps       counts added since the start and the number of gaps (a trip's counts are the difference)
  *   f.learnTrip(litres, counts, km) -> true when the scaling changed
- *   f.toJSON()            { k, ratios } to keep across starts
+ *   f.feedDme(lph, now)   the engine unit's own l/h (OBD 5E): the scaling is learned from it as Live Data does (the middle
+ *                         of the last 30 ratios, once 10 agree within 30 %), and it is shown until then; it beats the tank's
+ *   f.wantsDme(now)       true while the engine unit is to be asked (scaling not learned yet, or not checked for 10 min)
+ *   f.toJSON()            { k, ratios, dmeK } to keep across starts
  */
 const MAX_GAP = 5000, RATIOS = 10, SURE = 3, FUEL_MIN_L = 5, FUEL_MIN_KM = 50;
+const DME_RATIOS = 30, DME_NEED = 10, DME_AGREE = 1.3, DME_RECHECK = 10 * 60000, DME_FRESH = 3000;
 const isNum = (x) => typeof x === 'number' && isFinite(x);
 
 class Flow {
@@ -22,6 +26,9 @@ class Flow {
         const s = saved && typeof saved === 'object' ? saved : {};
         this.ratios = Array.isArray(s.ratios) ? s.ratios.filter((x) => isNum(x) && x > 0).slice(-RATIOS) : [];
         this.k = isNum(s.k) && s.k > 0 ? s.k : null;
+        this.dmeK = isNum(s.dmeK) && s.dmeK > 0 ? s.dmeK : null;     // litres per count learned from the engine unit
+        if (this.dmeK) this.k = this.dmeK;
+        this.dmeRatios = []; this.dme = null; this.dmeCheckT = 0;
         this.last = null; this.acc = 0; this.accT = 0; this.rate = null; this.rateT = 0;
         this.total = 0; this.gaps = 0;
     }
@@ -44,11 +51,16 @@ class Flow {
         if (now - this.last.t > 3000) return 0;
         return this.rate;
     }
-    lph(now) { const r = this.rateAt(now); return r === null || !this.k ? null : r * this.k; }
+    lph(now) {
+        const r = this.rateAt(now);
+        if (r !== null && this.k) return r * this.k;
+        return this.dme && now - this.dme.t <= DME_FRESH ? this.dme.lph : null;       // until the scaling is known: the unit's own figure
+    }
     /** the scaling is from fewer than SURE trips: its figure is "about" */
-    get approx() { return this.ratios.length < SURE; }
+    get approx() { return !this.dmeK && this.ratios.length < SURE && !!this.k; }
     /** A finished trip: litres by the tank, counts by the counter, km: kept as a ratio when long enough. */
     learnTrip(litres, counts, km) {
+        if (this.dmeK) return false;                          // the engine unit's scaling is better than the tank's
         if (!isNum(litres) || !isNum(counts) || !isNum(km) || litres < FUEL_MIN_L || km < FUEL_MIN_KM || counts <= 0) return false;
         this.ratios.push(litres / counts);
         if (this.ratios.length > RATIOS) this.ratios.shift();
@@ -56,7 +68,24 @@ class Flow {
         this.k = k;
         return !old || Math.abs(k - old) / old > 0.02;
     }
-    toJSON() { return { v: 1, k: this.k, ratios: this.ratios }; }
+    /** The engine unit's l/h (OBD 5E), read about when the counter's rate was: remembered, and the scaling learned from it. */
+    feedDme(lph, now) {
+        if (!isNum(lph) || lph < 0) return false;
+        this.dme = { lph, t: now };
+        const r = this.rateAt(now);
+        if (!(r > 0) || !(lph > 0.5) || now - (this.rateT || 0) > 1500) return false;
+        this.dmeRatios.push(lph / r / 3600);
+        if (this.dmeRatios.length > DME_RATIOS) this.dmeRatios.shift();
+        this.dmeCheckT = now;
+        if (this.dmeRatios.length < DME_NEED) return false;
+        const s = this.dmeRatios.slice().sort((a, b) => a - b);
+        if (s[Math.floor(s.length * 3 / 4)] / s[Math.floor(s.length / 4)] > DME_AGREE) return false;     // they don't agree: not a counter?
+        const k = s[Math.floor(s.length / 2)], old = this.dmeK;
+        this.dmeK = k; this.k = k;
+        return !old || Math.abs(k - old) / old > 0.02;
+    }
+    wantsDme(now) { return !this.dmeK || now - this.dmeCheckT > DME_RECHECK; }
+    toJSON() { return { v: 1, k: this.k, ratios: this.ratios, dmeK: this.dmeK }; }
 }
 
 module.exports = { Flow, FUEL_MIN_L, FUEL_MIN_KM, SURE };

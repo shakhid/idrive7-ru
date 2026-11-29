@@ -139,7 +139,11 @@ mgu.run({
         // only while the Driving tab shows (the other tabs need nothing from it: no load on the link meanwhile)
         const link = new ReadOnlyDiag(ctx.signals, log);
         link.init().catch((e) => log.warn('diagnostic link: ' + e));
-        const reads = new Reads({ link, reader: new DidReader(link), values, settings, cfg, ui, log, dataDir: ctx.dataDir,
+        // Cockpit +: the engine unit's own l/h (OBD 5E) teaches the injection counter's scaling (flow.js); set below, once flow exists
+        let fuelFlow = null, fuelSave = () => {};
+        const fuelHook = { wants: () => !!(fuelFlow && !usingDemo() && fuelFlow.wantsDme(Date.now())),
+            put: (lph) => { if (fuelFlow && fuelFlow.feedDme(lph, Date.now())) { log.info('fuel flow: scaling ' + fuelFlow.dmeK.toPrecision(4) + ' l per count, learned from the engine unit'); fuelSave(); } } };
+        const reads = new Reads({ link, reader: new DidReader(link), values, settings, cfg, ui, log, dataDir: ctx.dataDir, fuel: fuelHook,
             active: () => tab === DRIVING && !usingDemo(),
             // the ambient light's writes go first (the gateway takes one request at a time)
             yieldTo: () => !!(ambLights && ambLights._running && !ambLights.held) });
@@ -178,6 +182,8 @@ mgu.run({
         let flowSaved = null;
         try { flowSaved = JSON.parse(fs.readFileSync(FLOW_FILE, 'utf8')); } catch (e) { flowSaved = null; }
         const flow = new Flow(flowSaved);
+        fuelFlow = flow;
+        fuelSave = () => { try { writeWhole(FLOW_FILE, JSON.stringify(flow)); } catch (e) { log.warn('fuel flow: ' + e.message); } };
         trips.counter = () => ({ total: flow.total, gaps: flow.gaps });
         trips.onClosed = (s) => {
             if (s.refuelled || !flow.learnTrip(s.fuel, s.cnt, s.km)) return;

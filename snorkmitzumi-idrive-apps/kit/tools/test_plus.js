@@ -514,6 +514,32 @@ const checks = [
         f.feed(100, 21000); assert.strictEqual(f.total, 200, 'a reset (-400 counts) is not added');
         const g = new Flow(JSON.parse(JSON.stringify(f))); assert.strictEqual(g.k, f.k); assert.strictEqual(g.ratios.length, 3);
     }],
+    ['5b. flow.js: the scaling learned from the engine unit (OBD 5E), shown until then, kept across starts', async () => {
+        const { Flow } = appModule('flow');
+        const f = new Flow(null);
+        let t = 1000, raw = 0;
+        const step = (lph) => { raw = (raw + Math.round(lph / 0.0036 / 4)) % 65536; t += 250; f.feed(raw, t); };   // 0.0036 l/h per (count/s): k = 0.000001 l per count
+        for (let i = 0; i < 12; i++) step(10);
+        assert.strictEqual(f.lph(t), null, 'no scaling and no engine-unit figure yet');
+        f.feedDme(10, t);
+        assert(Math.abs(f.lph(t + 100) - 10) < 0.01, 'the unit\'s own figure is shown until the scaling is learned');
+        assert.strictEqual(f.approx, false);
+        let learned = false;
+        for (let i = 0; i < 40 && !learned; i++) { for (let j = 0; j < 4; j++) step(10); learned = f.feedDme(10, t); }
+        assert(learned && f.dmeK > 0, 'ten agreeing ratios give the scaling');
+        assert(Math.abs(f.dmeK - 1e-6) / 1e-6 < 0.05, 'litres per count ' + f.dmeK);
+        assert.strictEqual(f.wantsDme(t), false, 'asked again only after 10 minutes');
+        assert.strictEqual(f.wantsDme(t + 11 * 60000), true);
+        assert.strictEqual(f.learnTrip(30, 3e7, 400), false, 'the tank\'s scaling no longer changes it');
+        const g = new Flow(JSON.parse(JSON.stringify(f)));
+        assert.strictEqual(g.dmeK, f.dmeK);
+        assert.strictEqual(g.approx, false);
+        const bad = new Flow(null);   // the figures do not agree: not a counter
+        let b = 1000, rw = 0;
+        for (let i = 0; i < 60; i++) { rw = (rw + 2000) % 65536; b += 250; bad.feed(rw, b); bad.feedDme(i % 2 ? 5 : 40, b); }
+        assert.strictEqual(bad.dmeK, null);
+        assert(SPEC.config.dme.fuelRate.some((c) => c.obd === '5E' && c.factor === 0.05), 'OBD 5E candidate in app.json');
+    }],
     ['5a. trips: RUB and other big-unit currencies use their own price setting', async () => {
         const { Trips } = appModule('trips');
         const mk = (o) => new Trips({ dataDir: tmp('big'), log: quiet, settings: settingsOf(o), now: () => 0 });

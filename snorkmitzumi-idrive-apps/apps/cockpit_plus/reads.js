@@ -44,13 +44,14 @@ class Reads {
         Object.assign(this, { link: o.link, reader: o.reader, values: o.values, settings: o.settings, ui: o.ui, log: o.log });
         this.now = o.now || (() => Date.now());
         this.active = o.active || (() => true);           // false: nothing to read (the demo is on screen)
+        this.fuel = o.fuel || null;                       // Cockpit +: { wants(): ask the engine unit's l/h now, put(lph) }
         this.yieldTo = o.yieldTo || null;                 // true while the ambient light is writing: a read waits
         const cfg = o.cfg || {}, dme = cfg.dme || {}, bat = cfg.battery || {};
         // short waits per candidate (M Vitals and eDrive since PR #1); a candidate's own values in app.json win
         const quick = (list, ecu) => (list || []).map((c) => Object.assign({ timeoutMs: 1000, diagOpts: DIAG }, ecu != null && c.ecu == null ? { ecu } : {}, c));
         this.c = {
             front: quick(cfg.xdrive && cfg.xdrive.front), boost: quick(dme.boost, dme.ecu), baro: quick(dme.baro, dme.ecu),
-            boostTarget: quick(dme.boostTarget, dme.ecu), b48: quick(bat.b48), v12: quick(bat.v12), i12: quick(bat.i12),
+            boostTarget: quick(dme.boostTarget, dme.ecu), fuelRate: quick(dme.fuelRate, dme.ecu), b48: quick(bat.b48), v12: quick(bat.v12), i12: quick(bat.i12),
             soc40: quick(bat.soc40), soc12: quick(bat.soc12), soh12: quick(bat.soh12), t12: quick(bat.t12),
         };
         this.bat = { b48: null, b48T: 0, b12: { soc: null, v: null, a: null, soh: null, temp: null }, b12T: {}, has48: null };
@@ -83,6 +84,8 @@ class Reads {
                 read: async () => { const x = await this.ask('lmvFront', c.front); if (x === null) return false; v.put('lmvFront', x); if (Math.abs(x) > 20) v.markAwd(); return true; } },
             { key: 'boostDme', ecus: ecusOf(c.boost, c.baro), every: () => (c.boost.length && v.boostFromDme() ? FAST : null),
                 read: async () => { await this.freshBaro(); const x = await r.value('boost', c.boost); if (x === null) return false; v.put('boostDme', (x - this.baro) / 100); return true; } },
+            { key: 'fuelRate', ecus: ecusOf(c.fuelRate), every: () => (c.fuelRate.length && this.fuel && this.fuel.wants() ? 1000 : null), list: c.fuelRate,
+                read: async () => { const x = await this.ask('fuelRate', c.fuelRate); if (x === null) return false; this.fuel.put(x); return true; } },
             { key: 'b48', ecus: ecusOf(c.b48), every: () => (s.get('battery48') === 'off' || !c.b48.length ? null : this.bat.has48 === false && s.get('battery48') === 'auto' ? BACKOFF : BATTERY),
                 read: () => this.read48() },
             { key: 'v12', ecus: ecusOf(c.v12), every: () => BATTERY, list: c.v12, read: () => this.readV12(keep12) },
