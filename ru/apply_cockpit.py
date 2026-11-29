@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Накладывает русский перевод на Cockpit (snorkmitzumi/idrive-apps: cockpit_combo).
+"""Накладывает русский перевод на Cockpit (snorkmitzumi/idrive-apps: cockpit_combo — оригинал, cockpit_plus — доработка).
 
     python3 ru/apply_cockpit.py            # наложить (повторный запуск безопасен)
     python3 ru/apply_cockpit.py --check    # только проверить, что всё уже наложено

@@ -15,11 +15,20 @@ ORIG_DESCRIPTION = ('Вкладки одного приложения: Движ�
                'и цвета, анимации и режимы движения из Ambient config. Собрано из программ M Vitals, Virtual Dyno, '
                'Drag Timer и Ambient config (cauliflowermossgrape), сиденья, M View и поездки — свой код автора '
                '(snorkmitzumi). Русский перевод shakhid.')
+PLUS_NOTICE = 'Cockpit +: русский перевод и доработка shakhid (github.com/shakhid/idrive7-ru) на основе Cockpit snorkmitzumi'
+PLUS_DESCRIPTION = ('Вкладки одного приложения: Движение (двигатель, наддув, мощность, поездка с расходом и стоимостью топлива, батареи в стиле M Vitals), '
+               'Динамика (виртуальный динамометр и таймер разгона), Сиденья, M View (шины, температуры масла, '
+               'ОЖ и КПП, пропуски зажигания по цилиндрам, топливные коррекции и угол зажигания) '
+               'и цвета, анимации и режимы движения из Ambient config. Собрано из программ M Vitals, Virtual Dyno, '
+               'Drag Timer и Ambient config (cauliflowermossgrape), сиденья, M View и поездки — свой код автора '
+               '(snorkmitzumi). В Поездках и на вкладке Движение добавлены цена топлива и стоимость (расчёт расхода по счётчику '
+               'впрыска и расхода из блока двигателя — по принципу Live Data cauliflowermossgrape). Cockpit + доработан shakhid на основе Cockpit snorkmitzumi, русский перевод.')
 
 # приложения: id -> версия русской сборки (x.y.z), название, строка NOTICE, описание.
-# cockpit_combo — оригинал snorkmitzumi с русским переводом.
+# cockpit_combo — оригинал snorkmitzumi с русским переводом; cockpit_plus — его доработка (стоимость топлива, карточка «Поездка»).
 APPS = {
     'cockpit_combo': {'version': UPSTREAM_VERSION, 'title': 'Cockpit', 'notice': ORIG_NOTICE, 'description': ORIG_DESCRIPTION},
+    'cockpit_plus': {'version': '1.1.1', 'title': 'Cockpit +', 'notice': PLUS_NOTICE, 'description': PLUS_DESCRIPTION},
 }
 
 
@@ -31,7 +40,7 @@ def ru_version(app='cockpit_combo'):
 SETTINGS = {
     'Tabs': 'Вкладки', 'Dyno & drag': 'Динамометр и разгон', 'Ambient light': 'Подсветка',
     'Screen': 'Экран', 'Units': 'Единицы',
-    'Cockpit': 'Cockpit', 'Fuel cost': 'Стоимость топлива',
+    'Cockpit': 'Cockpit', 'Cockpit +': 'Cockpit +', 'Fuel cost': 'Стоимость топлива',
     'Fuel price per litre, EUR USD GBP CHF (0: no cost shown)': 'Цена литра: EUR USD GBP CHF (0: без стоимости)',
     'Fuel price per litre, RUB UAH PLN CZK SEK NOK DKK TRY (0: no cost shown)': 'Цена литра: RUB UAH PLN CZK SEK NOK DKK TRY (0: без стоимости)', 'per l': 'за л',
     'MAIN': 'ГЛАВНАЯ',
