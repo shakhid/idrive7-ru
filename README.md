@@ -57,6 +57,14 @@ Cluster+ и Cockpit проверены в машине. Cockpit +, System Monito
 * Проверено в машине.
 * Как устроен перевод — в разделе выше; обновление до новой версии оригинала — в разделе «Обновление до новой версии Cluster+».
 
+Скриншоты — оригинальные, из репозитория chyiz (интерфейс английский; в машине с русским языком подписи русские):
+
+| | |
+|---|---|
+| ![Движение](docs/screenshots/cluster_plus_driving.jpg) | ![Предупреждения](docs/screenshots/cluster_plus_alerts.jpg) |
+| ![Зарядка](docs/screenshots/cluster_plus_charging.jpg) | ![HUD: подсказки](docs/screenshots/cluster_plus_hud_guide.jpg) |
+| ![HUD: навигация](docs/screenshots/cluster_plus_hud_navigation.jpg) | |
+
 ## Cockpit
 
 Cockpit (оригинал snorkmitzumi, мой русский перевод): несколько программ в одной, по вкладкам (автор оригинала — snorkmitzumi; код взят из программ cauliflowermossgrape и собран на его наборе kit, MIT):
@@ -77,6 +85,16 @@ Cockpit (оригинал snorkmitzumi, мой русский перевод): �
   Добавляет слова в `kit/runtime/locales/ru.json`, убирает суффикс `-ru.1` у версии, версия как у оригинала (**3.1.7**), при новой версии оригинала меняется `UPSTREAM_VERSION`.
 * Сборка: `cd snorkmitzumi-idrive-apps && python3 kit/tools/build.py cockpit_combo --language ru --no-sdk`; тесты — `kit/tools/test_*.js`.
 * Релиз: тег `cockpit_combo@3.1.7`. Строки только для журнала и технические идентификаторы остаются английскими.
+
+Скриншоты — оригинальные, из репозитория snorkmitzumi (интерфейс английский; в машине с русским языком подписи русские):
+
+| | |
+|---|---|
+| ![Движение](docs/screenshots/cockpit_driving.png) | ![Поездки](docs/screenshots/cockpit_trips.png) |
+| ![Динамика](docs/screenshots/cockpit_performance.png) | ![Сиденья](docs/screenshots/cockpit_seats.png) |
+| ![M View](docs/screenshots/cockpit_mview.png) | ![Подсветка](docs/screenshots/cockpit_ambient.png) |
+
+![Настройки](docs/screenshots/cockpit_settings.png)
 
 ## Cockpit +
 
