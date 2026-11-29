@@ -56,6 +56,17 @@ jobs:
             echo "path=" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Drop retired apps from the existing catalog
+        if: steps.existing_catalog.outputs.path != ''
+        run: |
+          python3 - <<'PY'
+          import json
+          p = '/tmp/existing-catalog.json'
+          d = json.load(open(p, encoding='utf-8'))
+          d['components'] = [c for c in d.get('components', []) if c.get('id') not in ('cockpit_plus',)]
+          json.dump(d, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
+          PY
+
       - name: Check that the Russian overlay is applied
         run: |
           python3 ru/apply_ru.py --check
