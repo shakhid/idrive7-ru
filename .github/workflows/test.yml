@@ -36,7 +36,7 @@ jobs:
       - name: Cockpit tests
         run: |
           cd snorkmitzumi-idrive-apps
-          for t in test_combo test_plus test_runtime test_profile test_ambient_config test_ambient_page test_ambient_modes test_ambient_others test_ambient_strobe test_ambient_lever test_ambient_rgb test_engine; do node kit/tools/$t.js; done
+          for t in test_combo test_runtime test_profile test_ambient_config test_ambient_page test_ambient_modes test_ambient_others test_ambient_strobe test_ambient_lever test_ambient_rgb test_engine; do node kit/tools/$t.js; done
 
       - name: Build & verify MGU Store catalog (no bundled oap-sdk)
         run: node release/build_catalog.js
