@@ -1348,7 +1348,7 @@ checks.push(
             assert(/last sent 2026-11-28 00:30/.test(ul.status()), ul.status());
         }
         // a kit feature: app.json "logUpload" -> build.py adds the setting (off) and the Store's internet (mgu-uplink)
-        assert.strictEqual(SPEC.logUpload, true);
+        assert(SPEC.logUpload && Array.isArray(SPEC.logUpload.also), '3.1.6: an object with the other logs sent along');
         const py = require('child_process').spawnSync('python3', ['-c', 'import json,sys; sys.path.insert(0, sys.argv[1]); import build; '
             + 's = build.kit_features(json.load(open(sys.argv[2]))); u = [x for x in s["settings"] if x["key"] == "uploadLogs"]; '
             + 'print(json.dumps([s.get("internet"), len(u), u[0]["default"], u[0]["group"]]))', path.join(ROOT, 'kit', 'tools'), path.join(APP, 'app.json')], { encoding: 'utf8' });
