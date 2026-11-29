@@ -104,7 +104,8 @@
           "{id}"
         ],
         "output": "third_party/cauliflowermossgrape-apps/dist/{id}@{version}.tgz"
-      }
+      },
+      "title": "Настройка подсветки"
     },
     {
       "id": "dtc_scanner",
@@ -117,7 +118,8 @@
           "{id}"
         ],
         "output": "third_party/cauliflowermossgrape-apps/dist/{id}@{version}.tgz"
-      }
+      },
+      "title": "Диагностика ошибок"
     },
     {
       "id": "edrive",
@@ -130,7 +132,8 @@
           "{id}"
         ],
         "output": "third_party/cauliflowermossgrape-apps/dist/{id}@{version}.tgz"
-      }
+      },
+      "title": "eDrive"
     },
     {
       "id": "live_data",
@@ -143,7 +146,8 @@
           "{id}"
         ],
         "output": "third_party/cauliflowermossgrape-apps/dist/{id}@{version}.tgz"
-      }
+      },
+      "title": "Живые данные"
     },
     {
       "id": "redline",
@@ -156,7 +160,8 @@
           "{id}"
         ],
         "output": "third_party/cauliflowermossgrape-apps/dist/{id}@{version}.tgz"
-      }
+      },
+      "title": "Redline"
     },
     {
       "id": "live_adjustments",
@@ -169,7 +174,8 @@
           "{id}"
         ],
         "output": "third_party/cauliflowermossgrape-apps/dist/{id}@{version}.tgz"
-      }
+      },
+      "title": "Настройка двигателя"
     }
   ],
   "removed": [

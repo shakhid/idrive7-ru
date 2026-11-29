@@ -133,9 +133,11 @@ def main():
     for app, description in T.DESCRIPTIONS.items():
         path = SRC / 'apps' / app / 'app.json'
         spec = json.loads(read(path))
-        if spec.get('description') != description:
-            changed.append('%s/app.json: описание' % app)
+        texts = {'ru': {'title': T.TITLES[app], 'description': description}}
+        if spec.get('description') != description or spec.get('texts') != texts:
+            changed.append('%s/app.json: описание и русское название' % app)
             spec['description'] = description
+            spec['texts'] = texts
             write(path, json.dumps(spec, ensure_ascii=False, indent=2) + '\n')
     notice = SRC / 'NOTICE.md'
     text = read(notice) if notice.exists() else NOTICE_HEAD
