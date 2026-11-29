@@ -540,6 +540,30 @@ const checks = [
         assert.strictEqual(bad.dmeK, null);
         assert(SPEC.config.dme.fuelRate.some((c) => c.obd === '5E' && c.factor === 0.05), 'OBD 5E candidate in app.json');
     }],
+    ['5c. reads.js: the engine unit\'s l/h is asked in the background, with the engine running, until the scaling is learned', async () => {
+        const { Reads } = appModule('reads');
+        let clock = 100000, asked = 0, wants = true;
+        const put = [];
+        const values = { live: { rpm: 2000, rpmT: clock, speed: 60 } };
+        const reader = { key: (c) => c.obd || c.did, read: async () => { asked++; return 12; }, raws: {}, pick: {} };
+        const mk = (o) => new Reads(Object.assign({ link: { available: true }, reader, values, settings: settingsOf({}), cfg: SPEC.config,
+            ui: { isVisible: () => false, onVisible() {} }, log: quiet, now: () => clock, dataDir: tmp('bg'), active: () => false,
+            fuel: { wants: () => wants, put: (x) => put.push(x) } }, o));
+        const r = mk({});
+        await r.bgFuel();
+        assert.strictEqual(asked, 1, 'asked with the app hidden');
+        assert.deepStrictEqual(put, [12]);
+        await r.bgFuel();
+        assert.strictEqual(asked, 1, 'not twice within a second');
+        clock += 1500; wants = false; await r.bgFuel();
+        assert.strictEqual(asked, 1, 'not asked once the scaling is learned');
+        clock += 1500; wants = true; values.live.rpm = 0; await r.bgFuel();
+        assert.strictEqual(asked, 1, 'not asked with the engine off');
+        values.live.rpm = 2000; values.live.rpmT = clock;
+        const shown = mk({ active: () => true, ui: { isVisible: () => true, onVisible() {} } });
+        await shown.bgFuel();
+        assert.strictEqual(asked, 1, 'on screen the round asks it, not the background');
+    }],
     ['5a. trips: RUB and other big-unit currencies use their own price setting', async () => {
         const { Trips } = appModule('trips');
         const mk = (o) => new Trips({ dataDir: tmp('big'), log: quiet, settings: settingsOf(o), now: () => 0 });

@@ -130,7 +130,27 @@ class Reads {
         if (!this.link.wake) return;
         if (ecus === undefined) this.link.wake(); else ecus.forEach((e) => this.link.wake(e));
     }
-    start() { this.schedule(0); }
+    start() {
+        this.schedule(0);
+        // Cockpit +: the engine unit's l/h teaches the fuel counter's scaling also while the app is not on screen (as Live
+        // Data does), only with the engine running and only until it is learned (then once in 10 min, with the screen)
+        if (this.fuel && !this.bgTimer) { this.bgTimer = setInterval(() => this.bgFuel(), 1000); if (this.bgTimer.unref) this.bgTimer.unref(); }
+    }
+    async bgFuel() {
+        if (this.busy || !this.link.available || !this.c.fuelRate.length || !this.fuel.wants()) return;
+        if (this.active() && this.ui.isVisible('MAIN')) return;                  // on screen: the round asks it
+        const L = this.values.live, now = this.now();
+        if (L.left || !(typeof L.rpm === 'number' && L.rpm > 400 && now - (L.rpmT || 0) < 5000)) return;
+        const it = this.items.find((x) => x.key === 'fuelRate');
+        const e = it ? this.every(it) : null;
+        if (e === null || now - (this.last.fuelRate || 0) < Math.max(e, 1000)) return;
+        this.last.fuelRate = now;
+        this.busy = true;
+        let ok = false;
+        try { ok = await it.read(); } catch (err) { this.log.warn('fuelRate: ' + err); }
+        this.fails.fuelRate = ok ? 0 : (this.fails.fuelRate || 0) + 1;
+        this.busy = false;
+    }
     /** The next round in ms - only while shown and in use; else nothing until opened() / shown(). */
     schedule(ms) {
         if (this.timer !== null) clearTimeout(this.timer);
