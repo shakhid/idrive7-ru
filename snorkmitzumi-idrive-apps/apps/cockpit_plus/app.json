@@ -2,11 +2,36 @@
   "id": "cockpit_plus",
   "title": "Cockpit +",
   "description": "Вкладки одного приложения: Движение (двигатель, наддув, мощность, поездка с расходом и стоимостью топлива, батареи в стиле M Vitals), Динамика (виртуальный динамометр и таймер разгона), Сиденья, M View (шины, температуры масла, ОЖ и КПП, пропуски зажигания по цилиндрам, топливные коррекции и угол зажигания) и цвета, анимации и режимы движения из Ambient config. Собрано из программ M Vitals, Virtual Dyno, Drag Timer и Ambient config (cauliflowermossgrape), сиденья, M View и поездки — свой код автора (snorkmitzumi). В Поездках и на вкладке Движение добавлены цена топлива и стоимость (расчёт расхода по счётчику впрыска — из Live Data cauliflowermossgrape). Cockpit + доработан shakhid на основе Cockpit snorkmitzumi, русский перевод.",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "vendor": "custom",
   "loggingId": "OAX1",
   "iconGlyph": "gauge",
-  "logUpload": true,
+  "logUpload": {
+    "also": [
+      {
+        "name": "waze-on-cluster",
+        "file": "/var/opt/waze-on-cluster/log/waze-on-cluster.log"
+      },
+      {
+        "name": "maps-on-cluster-app",
+        "file": "/var/opt/public/oap/*/data/maps-on-cluster.log"
+      },
+      {
+        "name": "maps-on-cluster-app-tmp",
+        "file": "/tmp/maps-on-cluster.log"
+      },
+      {
+        "name": "waze-on-cluster-journal",
+        "dir": "/var/opt/waze-on-cluster/journal",
+        "match": "^journal-.*\\.log$"
+      },
+      {
+        "name": "waze-on-cluster-saved",
+        "dir": "/var/opt/waze-on-cluster/saved",
+        "match": "^woc-logs-.*\\.tar\\.gz$"
+      }
+    ]
+  },
   "mguHmi": [
     "ID7"
   ],
