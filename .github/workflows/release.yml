@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Per-app release tag (cluster_metrics@0.9.3, cockpit_combo@3.1.7, cockpit_plus@1.1.2, sys_monitor@1.0.9, jap_sysmon@1.0.6, amn_sideview@0.5.4 or amn-sideview-cam@0.2.0)'
+        description: 'Per-app release tag (cluster_metrics@0.9.3, cockpit_combo@3.1.7, cockpit_plus@1.1.2, sys_monitor@1.0.9, jap_sysmon@1.0.6, amn_sideview@0.5.4, amn-sideview-cam@0.2.0, ambient_config@2.8.4, dtc_scanner@2.15.3, edrive@2.11.11, live_data@1.2.4, redline@2.1.3 or live_adjustments@0.9.18)'
         required: true
         default: 'cluster_metrics@0.9.3'
 
@@ -63,6 +63,7 @@ jobs:
           python3 ru/apply_sideview.py --check
           python3 ru/apply_sysmonitor.py --check
           python3 ru/apply_japsysmon.py --check
+          python3 ru/apply_cmg.py --check
 
       - name: Build single-app MGU Store package & merge Schema 2 catalog
         run: |

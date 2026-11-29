@@ -24,6 +24,7 @@ jobs:
           python3 ru/apply_sideview.py --check
           python3 ru/apply_sysmonitor.py --check
           python3 ru/apply_japsysmon.py --check
+          python3 ru/apply_cmg.py --check
 
       - name: Build and run the Cluster+ test suite
         run: |
