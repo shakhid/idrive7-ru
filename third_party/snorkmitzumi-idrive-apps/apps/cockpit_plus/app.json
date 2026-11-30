@@ -2,7 +2,7 @@
   "id": "cockpit_plus",
   "title": "Cockpit +",
   "description": "Вкладки одного приложения: Движение (двигатель, наддув, мощность, температуры масла и ОЖ, батареи в стиле M Vitals), Динамика (виртуальный динамометр и таймер разгона), Сиденья, M View (шины, температуры масла, ОЖ и КПП, пропуски зажигания по цилиндрам, топливные коррекции и угол зажигания) и цвета, анимации и режимы движения из Ambient config. Собрано из программ M Vitals, Virtual Dyno, Drag Timer и Ambient config (cauliflowermossgrape), сиденья и M View — свой код автора (snorkmitzumi). Cockpit + доработан shakhid на основе Cockpit snorkmitzumi, русский перевод.",
-  "version": "1.4.3",
+  "version": "1.4.4",
   "vendor": "custom",
   "loggingId": "OAX1",
   "iconGlyph": "gauge",

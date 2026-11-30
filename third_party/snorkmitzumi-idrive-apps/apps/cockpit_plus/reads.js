@@ -9,7 +9,7 @@
  *     screen was opened (as eDrive), so a parked car can sleep; never while the car is locked and left,
  *   - the fast values most often: front-axle torque every 0.5 s (1 s when the car sends its own split), boost from
  *     the engine unit every 0.5 s (only when the sport display has none); the batteries every 2.5 s; the 12 V
- *     charge, boost target and temperature every 30 s; the 12 V health every 5 hours,
+ *     charge, boost target and temperature every 30 s; the 12 V health once a day,
  *   - a value whose candidates all failed 3 times in a row only every 5 min.
  *
  * The 48 V battery (eDrive's read48()): Auto shows it once it answers (kept in battery.json); one that never answers
@@ -28,7 +28,7 @@ const { writeWhole } = require('./store');
 
 const DIAG = { retryBaseMs: 150, pendingTimeoutMs: 1500, callTimeoutMs: 2000 };
 const IDLE_AFTER_MOVE = 3 * 60000, IDLE_AFTER_USER = 10 * 60000, OPENED_GAP = 5000;
-const FAST = 500, SPLIT = 1000, BATTERY = 2500, SLOW = 30000, HEALTH = 5 * 3600000, BACKOFF = 5 * 60000, LINK_RETRY = 2000;
+const FAST = 500, SPLIT = 1000, BATTERY = 2500, SLOW = 30000, HEALTH = 24 * 3600000, HEALTH_RETRY = 30 * 60000, BACKOFF = 5 * 60000, LINK_RETRY = 2000;
 const BARO_MS = 60000;
 // the ambient light's writes first: the gateway takes one request at a time, and theirs refused ("temporarily not
 // accepted") paused the colours for 10 s; a read waits at most this long for them (2.3.0)
@@ -67,6 +67,9 @@ class Reads {
         this.st = {};
         try { this.st = JSON.parse(fs.readFileSync(this.file, 'utf8')) || {}; } catch (e) { /* first run */ }
         if (this.st.has48 === true || this.st.has48 === false) this.bat.has48 = this.st.has48;
+        // the health is read once a day: when it was last read is kept, so a start within the day does not read it again
+        if (!this.st.sohAt || typeof this.st.sohAt !== 'object') this.st.sohAt = {};
+        if (typeof this.st.soh12 === 'number') { this.bat.b12.soh = this.st.soh12; this.bat.b12T.soh = this.now(); }
         if (typeof this.st.hvSoh === 'number') { this.bat.hv.soh = this.st.hvSoh; this.bat.hvT.soh = this.now(); }     // the health of the last start, until read again
         // the candidate that answered last, by its key (the order of the candidates may change between versions)
         this.pickKey = {};
@@ -74,6 +77,7 @@ class Reads {
         // candidates a unit refused as not supported (7F <sid> 11 / 12 / 31): not asked again this run
         this.no = {};
         this.last = {}; this.fails = {}; this.miss48 = 0; this.missHv = 0; this.shapes = {};
+        ['soh12', 'hvSoh'].forEach((k) => { const at = this.st.sohAt[k]; this.last[k] = typeof at === 'number' && at <= this.now() ? at : 0; });
         this.baro = 101.3; this.baroT = 0;
         this.lastUserT = this.now(); this.lastActiveT = 0; this.lastFrameT = 0;
         this.timer = null; this.busy = false;
@@ -87,12 +91,12 @@ class Reads {
         const xdriveEvery = () => (s.get('xdrive') === 'off' || !c.front.length ? null
             : s.get('xdrive') === 'auto' && !v.live.awdSeen ? SLOW : v.carSplit() ? SPLIT : FAST);
         const ecusOf = (...lists) => { const out = []; lists.forEach((l) => l.forEach((x) => { if (x.ecu != null && out.indexOf(x.ecu) < 0) out.push(x.ecu); })); return out; };
-        const keep12 = (k, x) => { if (x === null || x === undefined) return false; this.bat.b12[k] = x; this.bat.b12T[k] = this.now(); return true; };
+        const keep12 = (k, x) => { if (x === null || x === undefined) return false; this.bat.b12[k] = x; this.bat.b12T[k] = this.now(); if (k === 'soh') { this.st.soh12 = x; this.healthDone('soh12'); } return true; };
         const keepHv = (k, x) => {
             if (x === null || x === undefined) return false;
             this.bat.hv[k] = x; this.bat.hvT[k] = this.now();
             if ((k === 'soc' || k === 'v') && this.st.hasHv !== true) { this.st.hasHv = true; this.save(); this.log.info('high-voltage battery answers'); }
-            if (k === 'soh' && this.st.hvSoh !== x) { this.st.hvSoh = x; this.save(); }
+            if (k === 'soh') { this.st.hvSoh = x; this.healthDone('hvSoh'); }
             return true;
         };
         return [
@@ -109,15 +113,18 @@ class Reads {
             { key: 'boostTarget', ecus: ecusOf(c.boostTarget, c.baro), every: () => (c.boostTarget.length ? SLOW : null),
                 read: async () => { await this.freshBaro(); const x = await r.value('boostTarget', c.boostTarget); if (x === null) return false; v.put('boostTarget', (x - this.baro) / 100); return true; } },
             { key: 't12', ecus: ecusOf(c.t12), every: () => SLOW, list: c.t12, read: async () => keep12('temp', await this.ask('t12', c.t12)) },
-            { key: 'soh12', ecus: ecusOf(c.soh12), every: () => HEALTH, list: c.soh12, read: async () => keep12('soh', await this.ask('soh12', c.soh12)) },
-            // the Batteries tab, as eDrive: the charge and the pack voltage every few seconds, the current (the power) every second, the health once in 5 hours (and at the start)
+            { key: 'soh12', ecus: ecusOf(c.soh12), every: () => this.healthEvery('soh12'), list: c.soh12, read: async () => keep12('soh', await this.ask('soh12', c.soh12)) },
+            // the Batteries tab, as eDrive: the charge and the pack voltage every few seconds, the current (the power) every second, the health once a day
             { key: 'hvSoc', ecus: ecusOf(c.hvSoc), every: () => 5000, list: c.hvSoc, read: async () => { const ok = keepHv('soc', await this.ask('hvSoc', c.hvSoc)); this.hvMiss(ok); return ok; } },
             { key: 'hvV', ecus: ecusOf(c.hvV), every: () => 2500, read: async () => { const f = await this.readFields('hvV', c.hvV); return !!f && keepHv('v', f.v); } },
             { key: 'hvI', ecus: ecusOf(c.hvI), every: () => 1000, read: async () => { const f = await this.readFields('hvI', c.hvI); return !!f && keepHv('a', f.a); } },
-            { key: 'hvSoh', ecus: ecusOf(c.hvSoh), every: () => HEALTH, list: c.hvSoh, read: async () => keepHv('soh', await this.ask('hvSoh', c.hvSoh)) },
+            { key: 'hvSoh', ecus: ecusOf(c.hvSoh), every: () => this.healthEvery('hvSoh'), list: c.hvSoh, read: async () => keepHv('soh', await this.ask('hvSoh', c.hvSoh)) },
         ].map((it) => Object.assign(it, { every: ((own) => () => (HV_KEYS.has(it.key) ? (this.hvWanted() ? own() : null) : this.hvTab() && !BAT_TAB_KEYS.has(it.key) ? null : own()))(it.every) }));
     }
 
+    /** The health is read once a day (the time of the last read is kept in battery.json); a read that failed is tried again in 30 min. */
+    healthEvery(key) { const at = this.st.sohAt[key], now = this.now(); return typeof at === 'number' && at <= now && now - at < HEALTH ? HEALTH : HEALTH_RETRY; }
+    healthDone(key) { this.st.sohAt[key] = this.now(); this.save(); }
     /** The high-voltage battery is asked on the Batteries tab, and on the Driving tab of a car with no 48 V battery (until it has not answered 3 times in a row). */
     hvWanted() { return this.hvTab() || (this.hvDrive() && this.bat.has48 === false && this.st.hasHv !== false); }
     hvMiss(ok) {

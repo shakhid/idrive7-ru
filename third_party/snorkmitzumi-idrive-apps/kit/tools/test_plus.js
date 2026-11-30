@@ -562,7 +562,7 @@ const has = (texts, s) => texts.some((x) => new RegExp('(^|[^0-9.])' + s.replace
  */
 async function rig(o) {
     const real = { set: global.setTimeout, clear: global.clearTimeout };
-    let clock = 1e9;
+    let clock = o.clock0 || 1e9;
     const t0 = clock, timers = [];
     global.setTimeout = (fn, ms) => { const tm = { fn, ms, at: clock + (ms || 0) }; timers.push(tm); return tm; };
     global.clearTimeout = (tm) => { const i = timers.indexOf(tm); if (i >= 0) timers.splice(i, 1); };
@@ -592,7 +592,7 @@ async function rig(o) {
     };
     if (o.hold) gate = new Promise((res) => { release = () => { gate = null; res(); }; });
     const ui = { vis: o.shown !== false, isVisible: (n) => n === 'MAIN' && ui.vis };
-    const reads = new Reads({ link: lk, reader: new DidReader(lk), values, settings, cfg: SPEC.config, ui, log: { info: (m) => logged.push(m), warn: (m) => logged.push(m), error() {} }, now: () => clock, dataDir: tmp('reads-data'),
+    const reads = new Reads({ link: lk, reader: new DidReader(lk), values, settings, cfg: SPEC.config, ui, log: { info: (m) => logged.push(m), warn: (m) => logged.push(m), error() {} }, now: () => clock, dataDir: o.dir || tmp('reads-data'),
         active: o.active === false ? () => false : undefined, yieldTo: o.yieldTo, hvTab: () => !!o.hvTab, hvDrive: () => !!o.hvDrive });
     // keep the car driving while time moves (the signals would)
     const keep = () => { if (o.driving) { values.put('speed', 50); values.put('rpm', 2000); } };
@@ -858,6 +858,31 @@ checks.push(
         const b = await boot(tmp('manifest'), { settings: { demo: 'off' } });
         await new Promise((r) => setTimeout(r, 50));
         assert(b && unlisted.length === 0, 'not listed: ' + unlisted.join(', '));
+    }],
+    ['3.4.4 the health of the batteries is read once a day: a start within the day does not read it again, after a day it does', async () => {
+        const dir = tmp('health'), H = 3600000;
+        const soh = (r) => r.asked.filter((q) => /^7:DD7B$|^7:6335$/.test(q.key) || SPEC.config.battery.soh12.some((c) => q.key === c.ecu + ':' + c.did)).length;
+        const a = await rig({ driving: true, hvTab: true, dir });
+        a.start(); await a.run(20000);
+        assert.strictEqual(soh(a), 2, 'a first start reads both: ' + a.asked.map((q) => q.key).join(' '));
+        assert.strictEqual(a.reads.healthEvery('hvSoh'), 24 * H, 'then once a day'); a.done();
+        const saved = JSON.parse(fs.readFileSync(path.join(dir, 'battery.json'), 'utf8'));
+        assert(saved.sohAt.hvSoh > 0 && saved.sohAt.soh12 > 0 && saved.hvSoh === 94, JSON.stringify(saved));
+        const b = await rig({ driving: true, hvTab: true, dir, clock0: 1e9 + 3 * H });
+        b.start(); await b.run(20000);
+        assert.strictEqual(soh(b), 0, '3 h later: not read again');
+        assert.strictEqual(b.reads.hvFresh().soh, 94, 'the kept one is shown'); b.done();
+        const c = await rig({ driving: true, hvTab: true, dir, clock0: 1e9 + 25 * H });
+        c.start(); await c.run(20000);
+        assert.strictEqual(soh(c), 2, 'a day later: read'); c.done();
+        const dir2 = tmp('health2');
+        const d = await rig({ driving: true, hvTab: true, dir: dir2, deadUntil: { 7: 3600000 } });
+        d.start(); await d.run(30000);
+        assert.strictEqual(d.reads.healthEvery('hvSoh'), 30 * 60000, 'a read that failed is tried again in 30 min'); d.done();
+        fs.writeFileSync(path.join(dir2, 'battery.json'), JSON.stringify({ sohAt: { hvSoh: 9e12 } }));
+        const e = await rig({ driving: true, hvTab: true, dir: dir2 });
+        e.start(); await e.run(20000);
+        assert(soh(e) >= 1, 'a time in the future (the clock went back) counts as never read'); e.done();
     }],
     ['3.2.0 the Batteries tab reads the high-voltage battery as eDrive: charge, health, pack voltage, current -> power; only while it shows', async () => {
         const r = await rig({ driving: true, hvTab: true });

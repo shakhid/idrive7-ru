@@ -28,7 +28,7 @@ PLUS_DESCRIPTION = ('Вкладки одного приложения: Движ�
 # cockpit_combo — оригинал snorkmitzumi с русским переводом; cockpit_plus — его доработка (температуры масла и ОЖ, тяговая батарея гибрида на «Движении»).
 APPS = {
     'cockpit_combo': {'version': UPSTREAM_VERSION, 'title': 'Cockpit', 'notice': ORIG_NOTICE, 'description': ORIG_DESCRIPTION},
-    'cockpit_plus': {'version': '1.4.3', 'title': 'Cockpit +', 'notice': PLUS_NOTICE, 'description': PLUS_DESCRIPTION},
+    'cockpit_plus': {'version': '1.4.4', 'title': 'Cockpit +', 'notice': PLUS_NOTICE, 'description': PLUS_DESCRIPTION},
 }
 
 
