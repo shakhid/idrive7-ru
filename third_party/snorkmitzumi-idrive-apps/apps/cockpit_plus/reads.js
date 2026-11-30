@@ -9,7 +9,7 @@
  *     screen was opened (as eDrive), so a parked car can sleep; never while the car is locked and left,
  *   - the fast values most often: front-axle torque every 0.5 s (1 s when the car sends its own split), boost from
  *     the engine unit every 0.5 s (only when the sport display has none); the batteries every 2.5 s; the 12 V
- *     charge, boost target and temperature every 30 s; the 12 V health every 30 min,
+ *     charge, boost target and temperature every 30 s; the 12 V health every 5 hours,
  *   - a value whose candidates all failed 3 times in a row only every 5 min.
  *
  * The 48 V battery (eDrive's read48()): Auto shows it once it answers (kept in battery.json); one that never answers
@@ -28,7 +28,7 @@ const { writeWhole } = require('./store');
 
 const DIAG = { retryBaseMs: 150, pendingTimeoutMs: 1500, callTimeoutMs: 2000 };
 const IDLE_AFTER_MOVE = 3 * 60000, IDLE_AFTER_USER = 10 * 60000, OPENED_GAP = 5000;
-const FAST = 500, SPLIT = 1000, BATTERY = 2500, SLOW = 30000, HEALTH = 30 * 60000, BACKOFF = 5 * 60000, LINK_RETRY = 2000;
+const FAST = 500, SPLIT = 1000, BATTERY = 2500, SLOW = 30000, HEALTH = 5 * 3600000, BACKOFF = 5 * 60000, LINK_RETRY = 2000;
 const BARO_MS = 60000;
 // the ambient light's writes first: the gateway takes one request at a time, and theirs refused ("temporarily not
 // accepted") paused the colours for 10 s; a read waits at most this long for them (2.3.0)
@@ -110,7 +110,7 @@ class Reads {
                 read: async () => { await this.freshBaro(); const x = await r.value('boostTarget', c.boostTarget); if (x === null) return false; v.put('boostTarget', (x - this.baro) / 100); return true; } },
             { key: 't12', ecus: ecusOf(c.t12), every: () => SLOW, list: c.t12, read: async () => keep12('temp', await this.ask('t12', c.t12)) },
             { key: 'soh12', ecus: ecusOf(c.soh12), every: () => HEALTH, list: c.soh12, read: async () => keep12('soh', await this.ask('soh12', c.soh12)) },
-            // the Batteries tab, as eDrive: the charge and the pack voltage every few seconds, the current (the power) every second, the health once in 30 min
+            // the Batteries tab, as eDrive: the charge and the pack voltage every few seconds, the current (the power) every second, the health once in 5 hours (and at the start)
             { key: 'hvSoc', ecus: ecusOf(c.hvSoc), every: () => 5000, list: c.hvSoc, read: async () => { const ok = keepHv('soc', await this.ask('hvSoc', c.hvSoc)); this.hvMiss(ok); return ok; } },
             { key: 'hvV', ecus: ecusOf(c.hvV), every: () => 2500, read: async () => { const f = await this.readFields('hvV', c.hvV); return !!f && keepHv('v', f.v); } },
             { key: 'hvI', ecus: ecusOf(c.hvI), every: () => 1000, read: async () => { const f = await this.readFields('hvI', c.hvI); return !!f && keepHv('a', f.a); } },

@@ -458,6 +458,13 @@ const checks = [
         stubDiag = null;
         assert.deepStrictEqual(got, { pendingTimeoutMs: 1500, retryBaseMs: 150, callTimeoutMs: 2000 });
     }],
+    ['5. a battery with no temperature: the row says only the health, no "TEMP" and no dash', async () => {
+        const d = car(); d.b12 = { soc: 84, v: 14.1, a: 1.6, soh: 92, temp: null };
+        const t = await page(d);
+        assert(t.includes('HEALTH') && t.includes('92 %'), t.join(' | '));
+        assert(t.filter((x) => x === 'HEALTH · TEMP').length === 1, 'only the 48 V battery (it has one) keeps the temperature: ' + t.join(' | '));
+        assert(!t.some((x) => /92 % · --|NaN|undefined/.test(x)), t.join(' | '));
+    }],
     ['5. oil and coolant tiles (Driving, 3rd column): the temperature, its source and peak; none given: said so, no NaN', async () => {
         const t = await page(car(), null, { temps: { oil: { v: 101.4, from: 'the car', peak: 112 }, coolant: { v: 89.6, from: 'the car' } } });
         ['Engine oil', 'Coolant temp', '101', '90', '112'].forEach((x) => assert(t.some((s) => String(s).includes(x)), x + ' missing: ' + t.join(' | ')));

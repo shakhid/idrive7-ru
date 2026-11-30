@@ -28,7 +28,7 @@ PLUS_DESCRIPTION = ('Вкладки одного приложения: Движ�
 # cockpit_combo — оригинал snorkmitzumi с русским переводом; cockpit_plus — его доработка (вкладка «Батареи», температуры масла и ОЖ).
 APPS = {
     'cockpit_combo': {'version': UPSTREAM_VERSION, 'title': 'Cockpit', 'notice': ORIG_NOTICE, 'description': ORIG_DESCRIPTION},
-    'cockpit_plus': {'version': '1.4.1', 'title': 'Cockpit +', 'notice': PLUS_NOTICE, 'description': PLUS_DESCRIPTION},
+    'cockpit_plus': {'version': '1.4.2', 'title': 'Cockpit +', 'notice': PLUS_NOTICE, 'description': PLUS_DESCRIPTION},
 }
 
 
@@ -102,7 +102,7 @@ RUNTIME = {
     'Unpin': 'Открепить', 'peaks reset': 'пики сброшены',
     # draw.js
     'AXLE SLIP': 'ПРОБУКСОВКА ОСИ', 'FRONT AXLE': 'ПЕРЕДНЯЯ ОСЬ', 'FRONT PEAK': 'ПИК ПЕРЕДН.',
-    'GEAR · SHIFT AT': 'ПЕРЕДАЧА · ПЕРЕКЛ. НА', 'HEALTH · TEMP': 'СОСТОЯНИЕ · ТЕМП.',
+    'GEAR · SHIFT AT': 'ПЕРЕДАЧА · ПЕРЕКЛ. НА', 'HEALTH · TEMP': 'СОСТОЯНИЕ · ТЕМП.', 'HEALTH': 'СОСТОЯНИЕ',
     'Batteries': 'Батареи', 'High-voltage battery': 'Высоковольтная батарея', 'Traction battery': 'Тяговая батарея', 'kWh': 'кВт·ч',
     'Power (calc)': 'Мощность (расчёт)', 'RWD': 'Задний привод', 'xDrive card hidden in Settings': 'Карточка xDrive скрыта в настройках',
     'x1000 RPM': 'x1000 ОБ/МИН', ' RPM': ' ОБ/МИН', ' rpm': ' об/мин', ' rpm  ·  ': ' об/мин  ·  ', 'PEAK ': 'ПИК ',
