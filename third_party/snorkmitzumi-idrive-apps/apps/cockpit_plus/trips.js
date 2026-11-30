@@ -20,14 +20,14 @@
  * against the last one known), starts a new count: the distance since (odometer or speed), the fuel since (the level
  * just after the refuel less the level now) and the consumption, from MIN_FUEL_KM on.
  *
- * Kept in trips.json in the app's data folder (at most KEEP trips, newest first): saved when a trip ends, every
+ * Kept in trips.json in the app's data folder (the last KEEP trips, newest first; as in Live Data a total for each of the last DAYS days and one over everything recorded, so the totals outlive the list): saved when a trip ends, every
  * SAVE_MS while one runs, and as the app exits; a trip running when the app stopped is resumed if the car is driven
  * again within RESUME_MS of its last save, else ended there.
  *
  *   const tb = new Trips({ dataDir, log, now, settings, localTime })   localTime: localtime.js, for the times shown and the months
  *   tb.tick({ speed, condition })     once a second: the speed (km/h) and the car's state (Car.conditionOf) now
  *   tb.odometer(km)  tb.fuel(litres)  the car's values as they come (null: not given)
- *   tb.current  tb.trips  tb.months()  tb.sinceRefuel()  tb.endNow()  tb.save()  tb.draw(cv, t)
+ *   tb.current  tb.trips  tb.months()  tb.totals(kind)  tb.sinceRefuel()  tb.endNow()  tb.save()  tb.draw(cv, t)
  */
 const fs = require('fs');
 const path = require('path');
@@ -37,13 +37,25 @@ const { writeWhole } = require('./store');
 
 const END_MS = 60000, RESUME_MS = 3 * 60000, IDLE_MS = 10 * 60000, SAVE_MS = 5 * 60000;
 const MAX_GAP_S = 5;                 // a gap in the speed longer than this adds nothing (the head unit was busy, asleep)
-const MOVING_KMH = 3, REFUEL_L = 3, MIN_FUEL_KM = 20, KEEP = 1000;
+const MOVING_KMH = 3, REFUEL_L = 3, MIN_FUEL_KM = 20, KEEP = 5, DAYS = 31;
 const BIG = new Set(['PLN', 'CZK', 'SEK', 'NOK', 'DKK', 'RUB', 'UAH', 'TRY']);   // currencies whose litre costs tens of units: their own price setting
 const CURRENCY = { EUR: '\u20ac', USD: '$' };      // (the font has no more signs: the others show their code)
 /** A trip's cost: the one kept with it, else its fuel at the price now (trips made before the price was set), else null. */
 const costOf = (x, price) => (isNum(x.cost) ? x.cost : isNum(x.fuel) && price ? Math.round(x.fuel * price * 100) / 100 : null);
 const DRIVE = (n) => n === 8 || n === 10;
 const isNum = (x) => typeof x === 'number' && isFinite(x);
+
+/** A total: trips, km, hours, litres and cost of the trips that had them, and (for the consumption) the litres and km of those with a fuel figure over MIN_FUEL_KM. */
+const blank = () => ({ n: 0, km: 0, h: 0, fuel: 0, cost: 0, fuel100: 0, kmF: 0 });
+/** Adds a trip (or, with whole=true, another total) to a total; sign -1 takes a trip off again. */
+function add(a, x, sign, price, whole) {
+    if (whole) { ['n', 'km', 'h', 'fuel', 'cost', 'fuel100', 'kmF'].forEach((k) => { a[k] += x[k] || 0; }); return; }
+    const h = (x.end - x.start) / 3600000, c = costOf(x, price);
+    a.n += sign; a.km += sign * x.km; a.h += sign * h;
+    if (isNum(x.fuel)) { a.fuel += sign * x.fuel; if (x.km >= MIN_FUEL_KM) { a.fuel100 += sign * x.fuel; a.kmF += sign * x.km; } }
+    if (isNum(c)) a.cost += sign * c;
+    ['n', 'km', 'h', 'fuel', 'cost', 'fuel100', 'kmF'].forEach((k) => { if (Math.abs(a[k]) < 1e-9) a[k] = 0; });
+}
 
 class Trips {
     constructor(o) {
@@ -53,7 +65,7 @@ class Trips {
         // the local time of a moment (a Date read with getUTC*): the car's (localtime.js), else the head unit's own zone
         this.at = o.localTime ? (ms) => o.localTime.at(ms) : (ms) => new Date(ms - new Date(ms).getTimezoneOffset() * 60000);
         this.file = o.dataDir ? path.join(o.dataDir, 'trips.json') : null;
-        this.trips = []; this.current = null;
+        this.trips = []; this.current = null; this.days = {}; this.all = blank();
         this.odo = null; this.litres = null; this.sawState = false; this.monthFuel = {};
         this.offAt = null; this.idleAt = null; this.lastT = null; this.savedAt = 0;
         this.load();
@@ -72,6 +84,12 @@ class Trips {
             this.log.warn('trips: ' + bad.length + ' trip(s) dropped, a distance no car drives in its time: ' + bad.map((x) => x.km + ' km in ' + Math.round((x.end - x.start) / 60000) + ' min').join(', '));
             this.dirty = true;
         }
+        // the totals: kept as such (2.0 of the trip book); a book from before them (up to 1000 trips) is added up once
+        if (d.days && typeof d.days === 'object' && d.all && typeof d.all === 'object') {
+            Object.keys(d.days).forEach((k) => { if (/^\d+$/.test(k)) this.days[k] = Object.assign(blank(), d.days[k]); });
+            this.all = Object.assign(blank(), { since: null }, d.all);
+        } else if (this.trips.length) { this.trips.forEach((x) => this.tally(x, 1)); this.dirty = true; }
+        if (this.trips.length > KEEP) { this.trips = this.trips.slice(0, KEEP); this.dirty = true; }
         if (d.monthFuel && typeof d.monthFuel === 'object') Object.keys(d.monthFuel).forEach((k) => { if (isNum(d.monthFuel[k])) this.monthFuel[k] = d.monthFuel[k]; });
         if (d.since && isNum(d.since.at)) this.since = d.since;
         if (isNum(d.level)) this.lastLevel = d.level;
@@ -80,7 +98,7 @@ class Trips {
     }
     save() {
         if (!this.file) return;
-        try { writeWhole(this.file, JSON.stringify({ v: 1, current: this.current, since: this.since || null, level: isNum(this.lastLevel) ? this.lastLevel : null, monthFuel: this.monthFuel, trips: this.trips.slice(0, KEEP) })); this.savedAt = this.now(); } catch (e) { this.log.warn('trips: ' + e.message); }
+        try { writeWhole(this.file, JSON.stringify({ v: 1, current: this.current, since: this.since || null, level: isNum(this.lastLevel) ? this.lastLevel : null, monthFuel: this.monthFuel, trips: this.trips.slice(0, KEEP), days: this.days, all: this.all })); this.savedAt = this.now(); } catch (e) { this.log.warn('trips: ' + e.message); }
     }
 
     /**
@@ -176,8 +194,8 @@ class Trips {
         this.paused = null;
         // the same trip again: one paused as the app stopped, or the last one, ended a short while ago
         const r = this.lastRaw, back = p && now - p.end <= RESUME_MS ? p : !p && r && now - r.end <= RESUME_MS ? r : null;
-        if (p && !back) this.trips.unshift(this.closed(p));
-        if (back && back === r && this.lastKept && last && last.start === r.start) this.trips.shift();   // (its summary: made again at its end)
+        if (p && !back) this.keep(this.closed(p));
+        if (back && back === r && this.lastKept && last && last.start === r.start) { this.tally(this.trips.shift(), -1); }   // (its summary: made again at its end)
         this.lastRaw = null;
         this.current = back || { start: now, end: now, kmSum: 0, movingS: 0, top: 0 };
         // the injection counter at the start (flow.js): a trip's counts, for the scaling learned from the tank
@@ -200,7 +218,7 @@ class Trips {
         if (this.onClosed) { try { this.onClosed(s); } catch (e) { this.log.warn('trips: ' + e.message); } }
         // a few metres in the drive (the car woken and parked again): not kept
         if (this.lastKept) {
-            this.trips.unshift(s);
+            this.keep(s);
             this.log.info('trips: ended, ' + s.km.toFixed(1) + ' km (' + s.kmFrom + ') in ' + Math.round((s.end - s.start) / 60000) + ' min' + (isNum(s.fuel) ? ', ' + s.fuel + ' l' : '')
                 + '; speed ' + c.kmSum.toFixed(1) + ' km, odometer ' + (isNum(c.odo0) ? c.odo0 + ' > ' + c.odo1 + ' from ' + (c.kmAtOdo0 || 0).toFixed(1) + ' km in' : 'none'));
         }
@@ -231,6 +249,38 @@ class Trips {
             fuel, per100: isNum(fuel) && km >= MIN_FUEL_KM ? Math.round(fuel / km * 1000) / 10 : null, refuelled: !!c.refuelled,
             price: price || null, cost: isNum(fuel) && price ? Math.round(fuel * price * 100) / 100 : null, cnt };
     }
+    /** A finished trip into the list (newest first, KEEP of them) and into the totals. */
+    keep(s) {
+        this.trips.unshift(s);
+        if (this.trips.length > KEEP) this.trips.length = KEEP;
+        this.tally(s, 1);
+    }
+    /** The local day number of a moment (days since 1970 by the car's clock). */
+    dayOf(ms) { return Math.floor(this.at(ms).getTime() / 86400000); }
+    /** A trip added to (sign 1) or taken from (-1) the totals; the days older than DAYS are dropped. */
+    tally(x, sign) {
+        if (!x) return;
+        const k = this.dayOf(x.start);
+        add(this.days[k] || (this.days[k] = blank()), x, sign, this.price());
+        add(this.all, x, sign, this.price());
+        if (sign > 0 && (!this.all.since || x.start < this.all.since)) this.all.since = x.start;
+        const old = this.dayOf(this.now()) - (DAYS - 1);
+        Object.keys(this.days).forEach((d) => { if (Number(d) < old) delete this.days[d]; });
+    }
+    /**
+     * A total { n, km, fuel, per100, cost, since }: kind 'today', 'week' (7 days), 'month' (30 days) or 'all', the trip going on
+     * included. fuel and cost only count the trips that had them; per100 is from the trips with a fuel figure (km at least MIN_FUEL_KM).
+     */
+    totals(kind) {
+        const out = blank(), n = { today: 1, week: 7, month: 30 }[kind], from = n ? this.dayOf(this.now()) - (n - 1) : null;
+        const price = this.price();
+        if (kind === 'all') add(out, this.all, 1, price, true);
+        else Object.keys(this.days).forEach((d) => { if (Number(d) >= from) add(out, this.days[d], 1, price, true); });
+        const c = this.current;
+        if (c && (kind === 'all' || this.dayOf(c.start) >= from)) { const x = this.closed(c); if (x.km >= 0.2) add(out, x, 1, price); }
+        return { n: out.n, km: out.km, fuel: out.fuel, cost: out.cost || null, since: kind === 'all' ? this.all.since || null : null,
+            per100: out.kmF >= MIN_FUEL_KM ? Math.round(out.fuel100 / out.kmF * 1000) / 10 : null };
+    }
     /** Since the last refuel seen: { at, km, kmFrom, fuel, per100 }, or null (none seen yet). */
     sinceRefuel() {
         const r = this.since;
@@ -243,32 +293,20 @@ class Trips {
             cost: isNum(fuel) && price ? Math.round(fuel * price * 100) / 100 : null };
     }
     /** Today's trips: { km, fuel, cost } (cost null: no fuel figure or no price). */
-    today() {
-        const key = (ms) => { const d = this.at(ms); return d.getUTCFullYear() + '-' + d.getUTCMonth() + '-' + d.getUTCDate(); }, k = key(this.now()), price = this.price();
-        const a = { km: 0, fuel: 0, cost: null };
-        this.trips.concat(this.current ? [this.closed(this.current)] : []).forEach((x) => {
-            if (key(x.start) !== k) return;
-            a.km += x.km;
-            if (isNum(x.fuel)) a.fuel += x.fuel;
-            const c = costOf(x, price);
-            if (isNum(c)) a.cost = (a.cost || 0) + c;
-        });
-        return a;
-    }
+    today() { const a = this.totals('today'); return { km: a.km, fuel: a.fuel, cost: a.cost }; }
     /** The running trip's summary, or the last one's. */
     shown() { return this.current ? Object.assign(this.closed(this.current), { live: true }) : this.trips[0] || null; }
 
-    /** This month and the ones before: { key 'YYYY-MM', trips, km, hours, fuel (litres: monthFuel, else the trips') }, newest first. */
+    /** This month and the one before (as far as the last DAYS days go): { key 'YYYY-MM', trips, km, hours, fuel (litres: monthFuel, else the trips'), cost }, newest first. */
     months() {
-        const m = {};
-        this.trips.concat(this.current ? [this.closed(this.current)] : []).forEach((x) => {
-            const k = monthKey(this.at(x.start));
-            const a = m[k] || (m[k] = { key: k, trips: 0, km: 0, hours: 0, fuel: 0 });
-            a.trips++; a.km += x.km; a.hours += (x.end - x.start) / 3600000; if (isNum(x.fuel)) a.fuel += x.fuel;
-        });
-        // the tank's own count where there is one (the trips' fuel: whole litres each, rounded up and down)
+        const m = {}, price = this.price();
+        const put = (date, a) => {
+            const k = monthKey(date), r = m[k] || (m[k] = { key: k, trips: 0, km: 0, hours: 0, fuel: 0 });
+            r.trips += a.n; r.km += a.km; r.hours += a.h || 0; r.fuel += a.fuel || 0;
+        };
+        Object.keys(this.days).forEach((d) => put(new Date(Number(d) * 86400000 + 43200000), this.days[d]));
+        if (this.current) { const x = this.closed(this.current); if (x.km >= 0.2) put(this.at(x.start), { n: 1, km: x.km, h: (x.end - x.start) / 3600000, fuel: isNum(x.fuel) ? x.fuel : 0 }); }
         Object.keys(m).forEach((k) => { if (isNum(this.monthFuel[k])) m[k].fuel = this.monthFuel[k]; });
-        const price = this.price();
         return Object.keys(m).sort().reverse().map((k) => Object.assign(m[k], { cost: m[k].fuel && price ? Math.round(m[k].fuel * price * 100) / 100 : null }));
     }
 
@@ -297,13 +335,13 @@ class Trips {
                 cv.text(v, 624, y, 26, v === '--' || /^not |^from /.test(v) ? t.dim : t.text, { align: 'right', font: 'bold' });
             });
         }
-        // right top: the last trips
-        const listH = 300 + ex / 2;
+        // right top: the last KEEP trips
+        const listH = 62 + KEEP * 30 + 18 + ex / 2;
         G.panel(cv, t, 656, 44, 920, listH, 'Trips');
-        const list = this.trips.slice(0, Math.floor((listH - 92) / 38));
+        const list = this.trips.slice(0, Math.floor((listH - 62) / 30));
         if (!list.length) cv.text('Ended trips show here', 676, 130, 20, t.dim);
         list.forEach((x, i) => {
-            const y = 130 + i * 38, mins = (x.end - x.start) / 60000;
+            const y = 112 + i * 30, mins = (x.end - x.start) / 60000;
             cv.text(when(this.at(x.start)), 676, y, 20, t.text);
             cv.text(G.fmt(D(x.km), 1) + ' ' + dU, 1040, y, 22, t.text, { align: 'right', font: 'bold' });
             cv.text(dur(mins), 1200, y, 20, t.dim, { align: 'right' });
@@ -311,20 +349,24 @@ class Trips {
             cv.text(money(costOf(x, this.price()), cur), 1450, y, 20, t.text, { align: 'right', font: 'bold' });
             cv.text('top ' + G.fmt(D(x.top), 0), 1556, y, 20, t.dim, { align: 'right' });
         });
-        // right bottom: this month, and since refuelling (side by side)
-        const my = 44 + listH + 12, mh = 468 + ex - listH - 12, mo = this.months()[0], pw = 454;
-        G.panel(cv, t, 656, my, pw, mh, 'This month');
-        const key = monthKey(this.at(this.now()));
-        const a = mo && mo.key === key ? mo : { trips: 0, km: 0, hours: 0, fuel: 0 };
-        cells(cv, t, 676, my, [['Trips', String(a.trips)], ['Distance', G.fmt(D(a.km), 0) + ' ' + dU], ['Fuel', a.fuel ? G.fmt(a.fuel, 0) + ' l' : '--'], ['Cost', money(a.cost, cur)]], !!a.trips);
-        const rx = 656 + pw + 12, r = this.sinceRefuel();
-        G.panel(cv, t, rx, my, 1576 - rx, mh, 'Since refuelling');
-        if (!r) cv.text('Counts from the next refuel', rx + 20, my + 100, 20, t.dim);
-        else {
-            cv.text(when(this.at(r.at)), 1556, my + 34, 18, t.dim, { align: 'right', font: 'bold' });
-            cells(cv, t, rx + 20, my, [['Distance', G.fmt(D(r.km), 0) + ' ' + dU], ['Fuel', isNum(r.fuel) ? litres(r.fuel) : '--'],
-                ['Per 100 km', isNum(r.per100) ? (mi ? G.fmt(235.215 / r.per100, 1) + ' mpg' : G.fmt(r.per100, 1) + ' l/100') : 'from ' + MIN_FUEL_KM + ' ' + dU], ['Cost', money(r.cost, cur)]], true);
-        }
+        // right bottom: the totals (today, 7 and 30 days, all recorded) and since refuelling
+        const my = 44 + listH + 12, mh = 468 + ex - listH - 12;
+        G.panel(cv, t, 656, my, 920, mh, 'Totals');
+        const cols = [1010, 1170, 1300, 1430, 1556];
+        ['Trips', 'Distance', 'Fuel', mi ? 'mpg' : 'l/100 km', 'Cost'].forEach((h, i) => cv.text(h, cols[i], my + 36, 16, t.dim, { align: 'right', font: 'bold' }));
+        const per = (v) => (isNum(v) ? (mi ? G.fmt(235.215 / v, 1) : G.fmt(v, 1)) : '--');
+        const r = this.sinceRefuel();
+        const rows = [['Today', this.totals('today')], ['Last 7 days', this.totals('week')], ['Last 30 days', this.totals('month')], ['All recorded', this.totals('all')],
+            ['Since refuelling', r ? { n: null, km: r.km, fuel: r.fuel, per100: r.per100, cost: r.cost } : null]];
+        const rh = Math.min(34, Math.floor((mh - 56) / rows.length));
+        rows.forEach(([name, a], i) => {
+            const y = my + 68 + i * rh, on = a && (a.n === null || a.n > 0);
+            cv.text(name, 676, y, 20, t.dim, { font: 'bold' });
+            if (!a) { cv.text('Counts from the next refuel', cols[4], y, 18, t.dim, { align: 'right' }); return; }
+            const v = on ? [a.n === null ? '' : String(a.n), G.fmt(D(a.km), a.km < 100 ? 1 : 0) + ' ' + dU, a.fuel ? G.fmt(a.fuel, a.fuel < 100 ? 1 : 0) + ' l' : '--', per(a.per100), money(a.cost, cur)]
+                : ['0', '--', '--', '--', '--'];
+            v.forEach((x, k) => cv.text(x, cols[k], y, 20, on && x !== '--' ? t.text : t.dim, { align: 'right', font: k === 4 ? 'bold' : undefined }));
+        });
     }
 }
 
