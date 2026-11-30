@@ -1036,6 +1036,16 @@ checks.push(
         assert(t3.trips.length === 5 && t3.totals('all').n === 7 && t3.totals('week').n === 7, 'after a restart');
         clock += 40 * 86400000;
         assert(t3.totals('month').n === 0 && t3.totals('all').n === 7, 'a month on: the 30 days empty, all kept');
+        // the litres from the fuel flow added up (as Live Data), so a short trip has them too: 6 km at 10 l/h for 6 min = 1 l
+        const tf = tmp('trips-flow'); const t5 = new Trips({ dataDir: tf, log, now: () => clock, settings: { get: (k) => (k === 'fuelPriceExact' ? 1.8 : null) } });
+        for (let i = 0; i < 360; i++) { clock += 1000; t5.tick({ speed: 60, condition: 8, lph: 10 }); }
+        const sf = t5.shown();
+        assert(sf.fuelFrom === 'flow' && Math.abs(sf.fuel - 1) < 0.02 && sf.per100 > 16 && sf.per100 < 17.2 && Math.abs(sf.cost - 1.8) < 0.05, JSON.stringify(sf));
+        for (let i = 0; i < 100; i++) { clock += 1000; t5.tick({ speed: 0, condition: 3, lph: 0 }); }
+        assert(t5.trips.length === 1 && t5.trips[0].fuelFrom === 'flow' && t5.totals('today').fuel > 0.9 && t5.totals('today').per100 > 16, 'the total: ' + JSON.stringify(t5.totals('today')));
+        const tn = tmp('trips-noflow'); const t6 = new Trips({ dataDir: tn, log, now: () => clock });
+        for (let i = 0; i < 360; i++) { clock += 1000; t6.tick({ speed: 60, condition: 8, lph: null }); }
+        assert(t6.shown().fuelFrom === null && t6.shown().fuel === null, 'no flow, no tank: no litres ' + JSON.stringify(t6.shown()));
         // a book from before the totals (more than 5 trips) is added up once, then cut to 5
         fs.writeFileSync(path.join(tmp('trips-old'), 'x'), '');
         const od = tmp('trips-old2'), now0 = clock;

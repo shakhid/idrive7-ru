@@ -199,7 +199,7 @@ mgu.run({
         fuelSave = () => { try { writeWhole(FLOW_FILE, JSON.stringify(flow)); } catch (e) { log.warn('fuel flow: ' + e.message); } };
         trips.counter = () => ({ total: flow.total, gaps: flow.gaps });
         trips.onClosed = (s) => {
-            if (s.refuelled || !flow.learnTrip(s.fuel, s.cnt, s.km)) return;
+            if (s.refuelled || !flow.learnTrip(s.fuelTank, s.cnt, s.km)) return;
             log.info('fuel flow: scaling ' + flow.k.toPrecision(4) + ' l per count from ' + flow.ratios.length + ' trip(s)');
             try { writeWhole(FLOW_FILE, JSON.stringify(flow)); } catch (e) { log.warn('fuel flow: ' + e.message); }
         };
@@ -211,7 +211,7 @@ mgu.run({
         let wasReady = null;
         setInterval(() => {
             const c = values.live.condition;
-            if (enabled(TRIPS)) trips.tick({ speed: values.live.speed, condition: c });
+            if (enabled(TRIPS)) trips.tick({ speed: values.live.speed, condition: c, lph: flow.lph(Date.now()) });
             if (!ctx.logUpload || typeof c !== 'number') return;
             const ready = c === 8 || c === 10;
             if (wasReady && !ready) setTimeout(() => ctx.logUpload.send('car stopped'), 5000);
@@ -378,7 +378,7 @@ mgu.run({
         /** The high-voltage battery now, with its temperature (hvTemp signal, if fresh). */
         function hvNow() {
             const L = values.live, hv = reads.hvFresh();
-            hv.temp = L.hvTempT && Date.now() - L.hvTempT < 5 * 60000 ? L.hvTemp : null;
+            hv.temp = L.hvTempT && Date.now() - L.hvTempT < 60 * 60000 ? L.hvTemp : null;
             return hv;
         }
         /** The Batteries tab: the high-voltage battery (eDrive's reads) and the 12 V battery, from the car (no demo: nothing here to show but the car's own values). */
@@ -390,7 +390,7 @@ mgu.run({
             }
             const bat = reads.fresh(), hv = reads.hvFresh();
             reads.shown();
-            const T = L.hvTempT && Date.now() - L.hvTempT < 5 * 60000 ? L.hvTemp : null;
+            const T = L.hvTempT && Date.now() - L.hvTempT < 60 * 60000 ? L.hvTemp : null;
             hv.temp = T;
             hv.energy = typeof hv.soc === 'number' && typeof hv.soh === 'number' ? hv.soc / 100 * hv.soh / 100 * (Number(settings.get('designKwh')) || 12) : null;      // as eDrive: charge x health x size when new
             draw.renderBatteries(cv, t, { hv, b12: bat.b12 }, { settings, why: (k) => reads.why(k), no12A: !reads.can('i12'), tabs: tabs(), sel: sel() });

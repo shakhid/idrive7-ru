@@ -25,7 +25,7 @@
  * again within RESUME_MS of its last save, else ended there.
  *
  *   const tb = new Trips({ dataDir, log, now, settings, localTime })   localTime: localtime.js, for the times shown and the months
- *   tb.tick({ speed, condition })     once a second: the speed (km/h) and the car's state (Car.conditionOf) now
+ *   tb.tick({ speed, condition, lph })  once a second: the speed (km/h), the car's state (Car.conditionOf) now and the fuel flow (l/h, null: not known)
  *   tb.odometer(km)  tb.fuel(litres)  the car's values as they come (null: not given)
  *   tb.current  tb.trips  tb.months()  tb.totals(kind)  tb.sinceRefuel()  tb.endNow()  tb.save()  tb.draw(cv, t)
  */
@@ -52,7 +52,7 @@ function add(a, x, sign, price, whole) {
     if (whole) { ['n', 'km', 'h', 'fuel', 'cost', 'fuel100', 'kmF'].forEach((k) => { a[k] += x[k] || 0; }); return; }
     const h = (x.end - x.start) / 3600000, c = costOf(x, price);
     a.n += sign; a.km += sign * x.km; a.h += sign * h;
-    if (isNum(x.fuel)) { a.fuel += sign * x.fuel; if (x.km >= MIN_FUEL_KM) { a.fuel100 += sign * x.fuel; a.kmF += sign * x.km; } }
+    if (isNum(x.fuel)) { a.fuel += sign * x.fuel; if (x.km >= (x.fuelFrom === 'flow' ? 1 : MIN_FUEL_KM)) { a.fuel100 += sign * x.fuel; a.kmF += sign * x.km; } }
     if (isNum(c)) a.cost += sign * c;
     ['n', 'km', 'h', 'fuel', 'cost', 'fuel100', 'kmF'].forEach((k) => { if (Math.abs(a[k]) < 1e-9) a[k] = 0; });
 }
@@ -177,6 +177,9 @@ class Trips {
             const dt = this.lastT === null ? 0 : (now - this.lastT) / 1000;
             if (dt > 0 && dt <= MAX_GAP_S) {
                 c.kmSum += speed * dt / 3600;
+                // the fuel flow added up (as Live Data does): a short trip has its litres too, the tank's level is too coarse for it
+                c.tS = (c.tS || 0) + dt;
+                if (isNum(o.lph) && o.lph >= 0) { c.lSum = (c.lSum || 0) + o.lph * dt / 3600; c.lS = (c.lS || 0) + dt; }
                 if (this.since) this.since.kmSum = (this.since.kmSum || 0) + speed * dt / 3600;
                 if (speed > MOVING_KMH) c.movingS += dt;
             }
@@ -241,12 +244,15 @@ class Trips {
     closed(c) {
         const odo = odoKm(c.odo0, c.odo1, c.kmAtOdo0, c.kmSum);
         const km = odo !== null ? odo : Math.round(c.kmSum * 10) / 10;
-        const fuel = isNum(c.fuel0) ? c.fuelUsed + Math.max(0, c.fuelBase - c.fuelLast) : null;
+        // the litres: the fuel flow added up where it was known for most of the trip, else the tank's level (from MIN_FUEL_KM on)
+        const byFlow = isNum(c.lSum) && c.tS >= 10 && c.lS >= 0.8 * c.tS;
+        const tank = isNum(c.fuel0) ? c.fuelUsed + Math.max(0, c.fuelBase - c.fuelLast) : null;
+        const fuel = byFlow ? Math.round(c.lSum * 100) / 100 : tank;
         const price = this.price();
         let cnt = null;
         if (isNum(c.cnt0) && this.counter) { const n = this.counter(); if (n && n.gaps === c.gap0 && n.total >= c.cnt0) cnt = n.total - c.cnt0; }
         return { start: c.start, end: c.end, km, kmFrom: odo !== null ? 'odometer' : 'speed', movingS: Math.round(c.movingS), top: Math.round(c.top),
-            fuel, per100: isNum(fuel) && km >= MIN_FUEL_KM ? Math.round(fuel / km * 1000) / 10 : null, refuelled: !!c.refuelled,
+            fuel, fuelTank: tank, fuelFrom: byFlow ? 'flow' : null, per100: isNum(fuel) && km >= (byFlow ? 1 : MIN_FUEL_KM) ? Math.round(fuel / km * 1000) / 10 : null, refuelled: !!c.refuelled,
             price: price || null, cost: isNum(fuel) && price ? Math.round(fuel * price * 100) / 100 : null, cnt };
     }
     /** A finished trip into the list (newest first, KEEP of them) and into the totals. */
@@ -279,7 +285,7 @@ class Trips {
         const c = this.current;
         if (c && (kind === 'all' || this.dayOf(c.start) >= from)) { const x = this.closed(c); if (x.km >= 0.2) add(out, x, 1, price); }
         return { n: out.n, km: out.km, fuel: out.fuel, cost: out.cost || null, since: kind === 'all' ? this.all.since || null : null,
-            per100: out.kmF >= MIN_FUEL_KM ? Math.round(out.fuel100 / out.kmF * 1000) / 10 : null };
+            per100: out.kmF >= 1 ? Math.round(out.fuel100 / out.kmF * 1000) / 10 : null };
     }
     /** Since the last refuel seen: { at, km, kmFrom, fuel, per100 }, or null (none seen yet). */
     sinceRefuel() {
@@ -325,8 +331,8 @@ class Trips {
             big(cv, t, 44, 190, G.fmt(D(s.km), 1), dU, 96);
             cv.text(s.kmFrom === 'odometer' ? 'from the odometer' : 'from the speed', 44, 222, 16, t.dim);
             const rows = [['Time', dur(mins)], ['Average speed', isNum(avg) ? G.fmt(D(avg), 0) + ' ' + vU : '--'], ['Top speed', s.top ? G.fmt(D(s.top), 0) + ' ' + vU : '--'],
-                ['Fuel used', !isNum(s.fuel) ? 'not given by the car' : s.km >= MIN_FUEL_KM ? litres(s.fuel) + (s.refuelled ? ' (refuelled)' : '') : 'from ' + MIN_FUEL_KM + ' km'],
-                ['Consumption', isNum(s.per100) ? (mi ? G.fmt(235.215 / s.per100, 1) + ' mpg' : G.fmt(s.per100, 1) + ' l/100 km') : isNum(s.fuel) ? 'from ' + MIN_FUEL_KM + ' km' : '--'],
+                ['Fuel used', !isNum(s.fuel) ? 'not given by the car' : s.km >= MIN_FUEL_KM || s.fuelFrom === 'flow' ? litres(s.fuel) + (s.refuelled ? ' (refuelled)' : '') : 'from ' + MIN_FUEL_KM + ' km'],
+                ['Consumption', isNum(s.per100) ? (mi ? G.fmt(235.215 / s.per100, 1) + ' mpg' : G.fmt(s.per100, 1) + ' l/100 km') : isNum(s.fuel) && s.fuelFrom !== 'flow' ? 'from ' + MIN_FUEL_KM + ' km' : '--'],
                 ['Cost', money(costOf(s, this.price()), cur)]];
             rows.forEach(([k, v], i) => {
                 const y = 276 + i * 38 + i * ex / 7;
