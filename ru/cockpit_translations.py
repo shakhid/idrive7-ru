@@ -28,7 +28,7 @@ PLUS_DESCRIPTION = ('Вкладки одного приложения: Движ�
 # cockpit_combo — оригинал snorkmitzumi с русским переводом; cockpit_plus — его доработка (вкладка «Батареи», температуры масла и ОЖ).
 APPS = {
     'cockpit_combo': {'version': UPSTREAM_VERSION, 'title': 'Cockpit', 'notice': ORIG_NOTICE, 'description': ORIG_DESCRIPTION},
-    'cockpit_plus': {'version': '1.4.0', 'title': 'Cockpit +', 'notice': PLUS_NOTICE, 'description': PLUS_DESCRIPTION},
+    'cockpit_plus': {'version': '1.4.1', 'title': 'Cockpit +', 'notice': PLUS_NOTICE, 'description': PLUS_DESCRIPTION},
 }
 
 
@@ -275,6 +275,7 @@ RUNTIME = {
     'keep working), or uninstall Comfort in the Store (Installed, Head-unit tools, Comfort).': 'продолжат работать) или удалите Comfort в Магазине (Установленные, Инструменты головного устройства, Comfort).',
     'No unit answered with seat positions (22 D702)': 'Ни один блок не ответил положениями сидений (22 D702)',
     'Engine speed': 'Обороты', 'GEAR · SHIFT AT': 'ПЕРЕДАЧА · ПЕРЕКЛ.',
+    'SOURCE': 'ИСТОЧНИК', 'Coolant temp': 'Температура ОЖ',
     # единицы
     'km': 'км', 'mi': 'миль', 'l': 'л', 'l/h': 'л/ч', 'l/100': 'л/100', 'l/100 km': 'л/100 км',
     'kW': 'кВт', 'hp': 'л.с.', 'Nm': 'Н·м', 'km/h': 'км/ч', 'mph': 'миль/ч', 'bar': 'бар', 'BAR': 'БАР', 'KPA': 'кПа',

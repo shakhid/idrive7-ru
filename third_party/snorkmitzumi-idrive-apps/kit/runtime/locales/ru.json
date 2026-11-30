@@ -2304,5 +2304,10 @@
   "Batteries: the high-voltage and the 12 V battery - charge, power, health, temperature (off: nothing read)": "Батареи: высоковольтная и 12 В — заряд, мощность, состояние, температура (выкл.: ничего не читается)",
   "High-voltage battery: size when new": "Высоковольтная батарея: ёмкость новой",
   "Today": "Сегодня",
-  "Traction battery": "Тяговая батарея"
+  "Traction battery": "Тяговая батарея",
+  "DYNAMICS": "ДИНАМИКА",
+  "TEMPERATURES": "ТЕМПЕРАТУРЫ",
+  "BATTERIES": "БАТАРЕИ",
+  "SOURCE": "ИСТОЧНИК",
+  "Coolant temp": "Температура ОЖ"
 }

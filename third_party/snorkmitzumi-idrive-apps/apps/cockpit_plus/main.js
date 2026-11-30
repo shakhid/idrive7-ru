@@ -290,7 +290,7 @@ mgu.run({
 
         /** The engine temperatures card (draw.js tempsColumn): oil and coolant, the car's own while it sends them (M View's). */
         function tempsCard(d) {
-            if (d.demo) { const w = Math.sin(Date.now() / 4000); return { oil: { v: 102 + 4 * w, from: 'demo' }, coolant: { v: 92 + 2 * w, from: 'demo' } }; }
+            if (d.demo) { const w = Math.sin(Date.now() / 4000); return { oil: { v: 102 + 4 * w, from: 'demo', peak: 109 }, coolant: { v: 92 + 2 * w, from: 'demo', peak: 96 } }; }
             const one = (k) => { const x = mview.temp(k); return x ? { v: x.v, from: x.from, peak: mview.peak[k] } : null; };
             return { oil: one('oil'), coolant: one('coolant') };
         }
