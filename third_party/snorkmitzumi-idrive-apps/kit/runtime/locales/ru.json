@@ -2307,5 +2307,7 @@
   "Traction battery": "Тяговая батарея",
   "DYNAMICS": "ДИНАМИКА",
   "TEMPERATURES": "ТЕМПЕРАТУРЫ",
-  "BATTERIES": "БАТАРЕИ"
+  "BATTERIES": "БАТАРЕИ",
+  "SOURCE": "ИСТОЧНИК",
+  "Coolant temp": "Температура ОЖ"
 }

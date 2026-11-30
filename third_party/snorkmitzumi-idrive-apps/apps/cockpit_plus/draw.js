@@ -13,7 +13,7 @@
 const G = require('./kit/gauges');
 const { withAlpha } = require('./kit/canvas');
 
-const LEFT = 24, RIGHT = 1576, GAP = 24, HALF_GAP = 16, HEAD = 30;   // HEAD: the strip with each column's name
+const LEFT = 24, RIGHT = 1576, GAP = 24, HALF_GAP = 16;
 const COL_W = (RIGHT - LEFT - 3 * GAP) / 4;           // 370
 const GO = '#2fd27a';
 /** boostMax setting -> the boost bar's top in bar, in psi and in kPa (M Vitals' BOOST_MAX) */
@@ -29,7 +29,7 @@ const AWD = { _4WD_STANDARD: '4WD', _4WD_ALTERNATIV: '4WD Sport', _2WD: '2WD', A
  */
 function columns(ex) {
     const out = [];
-    for (let i = 0; i < 4; i++) out.push({ x: LEFT + i * (COL_W + GAP), y: G.TOP + HEAD, w: COL_W, h: G.BOTTOM - G.TOP - HEAD + (ex || 0), ex: ex || 0 });
+    for (let i = 0; i < 4; i++) out.push({ x: LEFT + i * (COL_W + GAP), y: G.TOP, w: COL_W, h: G.BOTTOM - G.TOP + (ex || 0), ex: ex || 0 });
     return out;
 }
 /** A column cut into a top and a bottom panel (16 px apart), as M Vitals' Engine speed over Boost. */
@@ -72,10 +72,6 @@ function render(cv, t, d, opts) {
     G.frame(cv, t, tabs, opts.sel || 0, [d.demo && { text: 'DEMO' }, tabs.length && opts.note && { text: opts.note, color: 'warn' }]);
     if (opts.note && !tabs.length) cv.text(opts.note, 800, 25, 20, t.warn, { align: 'center', font: 'bold', spacing: 1 });
     const [c1, c2, c3, c4] = columns(cv.extra || 0);
-    ['ENGINE', 'DYNAMICS', 'TEMPERATURES', 'BATTERIES'].forEach((n, i) => {
-        const c = [c1, c2, c3, c4][i];
-        cv.text(n, c.x + c.w / 2, G.TOP + 23, 20, t.dim, { align: 'center', font: 'bold', spacing: 3 });
-    });
     engineColumn(cv, t, d, u, pk, s, opts, c1);
     speedColumn(cv, t, d, u, pk, s, c2);
     tempsColumn(cv, t, d, u, pk, s, c3, opts.temps);
@@ -136,13 +132,19 @@ function speedColumn(cv, t, d, u, pk, s, c) {
  */
 function tempsColumn(cv, t, d, u, pk, s, c, o) {
     const r = o || {}, [a, b] = halves(c), T = u.T;
-    const hot = (warn, crit, cold) => [{ from: T(crit), to: 9999, color: 'crit' }, { from: T(warn), to: T(crit), color: 'warn' }].concat(cold != null ? [{ from: -999, to: T(cold), color: 'cold' }] : []);
-    const tile = (box, label, x, zones) => G.stat(cv, t, box.x, box.y, box.w, box.h, {
-        label, value: x ? T(x.v) : null, unit: u.tU, decimals: 0, size: 84, zones,
-        sub: x ? (G.isNum(x.peak) ? 'Max ' + Math.round(T(x.peak)) + u.tU + '  \u00b7  ' : '') + 'from ' + x.from : 'Not given by this car',
-    });
-    tile(a, 'Engine oil', r.oil, hot(130, 145, 70));
-    tile(b, 'Coolant', r.coolant, hot(110, 118, 60));
+    // each as Engine speed / Boost: the name, the number, the peak and where it comes from, the bar
+    const one = (box, title, x, warn, crit, max) => {
+        panelIn(cv, t, box, title);
+        bigValue(cv, t, box.x, box.y, box.w, x ? G.fmt(T(x.v), 0) : '--', u.tU, x && x.v >= crit ? '#ff4a4a' : null);
+        kv(cv, t, box.x + 22, box.y + 88 + box.e / 2, box.w - 44, 'PEAK', x && G.isNum(x.peak) ? withUnit(T(x.peak), 0, u.tU) : '--');
+        kv(cv, t, box.x + 22, box.y + 112 + box.e / 2, box.w - 44, 'SOURCE', x ? x.from : 'Not given by this car');
+        G.segBar(cv, t, box.x + 22, box.y + 126 + box.e, box.w - 44, 46, {
+            panel: false, value: x ? T(x.v) : null, min: T(40), max: T(max), step: u.tU === '°F' ? 6 : 3, scale: { every: u.tU === '°F' ? 40 : 20, size: 20, labelY: 30 },
+            ramp: 'hot', limit: T(crit), marks: [{ value: T(warn), color: 'warn' }], peak: x && G.isNum(x.peak) ? T(x.peak) : undefined,
+        });
+    };
+    one(a, 'Engine oil', r.oil, 130, 145, 160);
+    one(b, 'Coolant temp', r.coolant, 110, 118, 130);
 }
 
 /* ---------- 4: 48 V battery over 12 V battery ---------- */

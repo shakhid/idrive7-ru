@@ -139,7 +139,7 @@ const checks = [
     ['1. skeleton: every panel drawn, demo badge', async () => {
         const b = await boot(tmp('skel'));
         const t = await b.draw();
-        ['Engine speed', 'Boost', 'Speed', 'Engine oil', 'Coolant', '48 V battery', '12 V battery'].forEach((x) => assert(t.includes(x), x + ' missing: ' + t.join(' | ')));
+        ['Engine speed', 'Boost', 'Speed', 'Engine oil', 'Coolant temp', '48 V battery', '12 V battery'].forEach((x) => assert(t.includes(x), x + ' missing: ' + t.join(' | ')));
         assert(t.some((x) => /DEMO/i.test(x)), 'no DEMO badge: ' + t.join(' | '));
     }],
     ['1. app.json: its own loggingId, every setting of the design', async () => {
@@ -460,8 +460,8 @@ const checks = [
     }],
     ['5. oil and coolant tiles (Driving, 3rd column): the temperature, its source and peak; none given: said so, no NaN', async () => {
         const t = await page(car(), null, { temps: { oil: { v: 101.4, from: 'the car', peak: 112 }, coolant: { v: 89.6, from: 'the car' } } });
-        ['Engine oil', 'Coolant', '101', '90'].forEach((x) => assert(t.some((s) => String(s).includes(x)), x + ' missing: ' + t.join(' | ')));
-        assert(t.some((s) => /Max 112/.test(s)) && !t.some((s) => /NaN|undefined/.test(s)), t.join(' | '));
+        ['Engine oil', 'Coolant temp', '101', '90', '112'].forEach((x) => assert(t.some((s) => String(s).includes(x)), x + ' missing: ' + t.join(' | ')));
+        assert(!t.some((s) => /NaN|undefined/.test(s)), t.join(' | '));
         const t2 = await page(car(), null, { temps: { oil: null, coolant: null } });
         assert(t2.filter((s) => s === 'Not given by this car').length === 2 && !t2.some((s) => /NaN|undefined/.test(s)), t2.join(' | '));
     }],
@@ -860,7 +860,7 @@ checks.push(
         assert.strictEqual(b.rates[b.rates.length - 1], 2, 'Batteries drawn twice a second');
         b.settings.set('tabBattery', false);
         const t2 = await b.draw();
-        assert(t2.filter((x) => x === 'BATTERIES').length === 1 && t2.includes('GEAR · SHIFT AT'), 'switched off: gone, Driving shown: ' + t2.join(' | '));
+        assert(!t2.includes('BATTERIES') && t2.includes('GEAR · SHIFT AT'), 'switched off: gone, Driving shown: ' + t2.join(' | '));
     }],
     ['3.2.0 the Batteries tab reads the high-voltage battery as eDrive: charge, health, pack voltage, current -> power; only while it shows', async () => {
         const r = await rig({ driving: true, hvTab: true });
