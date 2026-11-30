@@ -29,7 +29,7 @@ PLUS_DESCRIPTION = ('Вкладки одного приложения: Движ�
 # cockpit_combo — оригинал snorkmitzumi с русским переводом; cockpit_plus — его доработка (стоимость топлива, карточка «Поездка»).
 APPS = {
     'cockpit_combo': {'version': UPSTREAM_VERSION, 'title': 'Cockpit', 'notice': ORIG_NOTICE, 'description': ORIG_DESCRIPTION},
-    'cockpit_plus': {'version': '1.2.0', 'title': 'Cockpit +', 'notice': PLUS_NOTICE, 'description': PLUS_DESCRIPTION},
+    'cockpit_plus': {'version': '1.3.0', 'title': 'Cockpit +', 'notice': PLUS_NOTICE, 'description': PLUS_DESCRIPTION},
 }
 
 
@@ -126,7 +126,7 @@ RUNTIME = {
     # trips
     'No trip yet': 'Поездок пока нет', 'Ended trips show here': 'Завершённые поездки появятся здесь',
     'A trip begins when the car is ready to drive.': 'Поездка начинается, когда автомобиль готов к движению.',
-    'This month': 'Этот месяц', 'Since refuelling': 'С заправки', 'Counts from the next refuel': 'Счёт начнётся со следующей заправки',
+    'This month': 'Этот месяц', 'Totals': 'Итоги', 'Today': 'Сегодня', 'Last 7 days': '7 дней', 'Last 30 days': '30 дней', 'All recorded': 'Всё время', 'Since refuelling': 'С заправки', 'Counts from the next refuel': 'Счёт начнётся со следующей заправки',
     'from the odometer': 'по одометру', 'from the speed': 'по скорости', 'not given by the car': 'автомобиль не отдаёт',
     'the trip goes on': 'поездка продолжается', 'a trip began': 'поездка началась',
     ' (refuelled)': ' (заправка)', ' min': ' мин', ' mpg': ' миль/гал', ' l: counting since refuelling': ' л: счёт с заправки',

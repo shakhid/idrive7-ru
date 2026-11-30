@@ -1026,13 +1026,30 @@ checks.push(
         run(t2, 10, 0, undefined); assert(!t2.current, 'standing, no state: no trip');
         run(t2, 120, 50, undefined); assert(t2.current, 'moving: a trip');
         run(t2, IDLE_MS / 1000 + 2, 0, undefined); assert(!t2.current && t2.trips.length === 1, 'standing IDLE_MS: ended');
+        // as in Live Data: the last 5 trips are kept, the totals go on counting (and outlive the list)
+        const td = tmp('trips-totals'); let t3 = new Trips({ dataDir: td, log, now: () => clock });
+        for (let n = 0; n < 7; n++) { run(t3, 60, 60, 8); run(t3, 61, 0, 3); run(t3, 200, 0, 3); }
+        assert(t3.trips.length === 5, 'the list: ' + t3.trips.length);
+        const ta = t3.totals('all'), tt = t3.totals('today');
+        assert(ta.n === 7 && ta.km > 6.5 && tt.n === 7 && Math.abs(tt.km - ta.km) < 1e-9, JSON.stringify([ta, tt]));
+        t3 = new Trips({ dataDir: td, log, now: () => clock });
+        assert(t3.trips.length === 5 && t3.totals('all').n === 7 && t3.totals('week').n === 7, 'after a restart');
+        clock += 40 * 86400000;
+        assert(t3.totals('month').n === 0 && t3.totals('all').n === 7, 'a month on: the 30 days empty, all kept');
+        // a book from before the totals (more than 5 trips) is added up once, then cut to 5
+        fs.writeFileSync(path.join(tmp('trips-old'), 'x'), '');
+        const od = tmp('trips-old2'), now0 = clock;
+        const old = []; for (let n = 0; n < 8; n++) old.push({ start: now0 - (n + 1) * 3600000, end: now0 - (n + 1) * 3600000 + 600000, km: 5, movingS: 400, top: 80, fuel: null, per100: null, price: null, cost: null });
+        fs.writeFileSync(path.join(od, 'trips.json'), JSON.stringify({ v: 1, trips: old }));
+        const t4 = new Trips({ dataDir: od, log, now: () => now0 });
+        assert(t4.trips.length === 5 && t4.totals('all').n === 8 && Math.abs(t4.totals('all').km - 40) < 1e-9, JSON.stringify(t4.totals('all')));
         // the month, and the tab (km and mph) with nothing undefined
         const m = tb.months()[0];
         assert(m.key === '2026-11' && m.trips >= 4 && m.km > 40, JSON.stringify(m));
         const draw = async (tr, unit) => { tr.settings = { get: (k) => (k === 'speedUnit' ? unit : null) }; return textsOf(() => tr.draw(new Canvas(1600, 520), themes.theme('m_tricolour'))); };
         for (const u of ['kmh', 'mph']) {
             const tx = await draw(tb, u);
-            assert((u === 'mph' || (tx.includes('This trip') && tx.includes('This month'))) && !tx.some((q) => /NaN|undefined|null|^0 l$/.test(q)), u + ': ' + tx.join(' | '));      // (titles cached after the first draw)
+            assert((u === 'mph' || (tx.includes('This trip') && tx.includes('Totals'))) && !tx.some((q) => /NaN|undefined|null|^0 l$/.test(q)), u + ': ' + tx.join(' | '));      // (titles cached after the first draw)
             assert(tx.some((q) => (u === 'mph' ? / mi$/ : / km$/).test(q)), u + ' distance unit: ' + tx.join(' | '));
         }
         const empty = await draw(new Trips({ log, now: () => clock }), 'kmh');
