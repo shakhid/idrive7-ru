@@ -45,15 +45,15 @@ const { writeWhole } = require('./store');
 const ambientPage = require('./ambient_page');
 
 const W = 1600, H = 520;
-const TABS = ['Driving', 'Performance', 'Seats', 'M View', 'Ambient', 'Batteries'];      // by id (Ambient's own names: AMBIENT_TABS)
+const TABS = ['Driving', 'Performance', 'Seats', 'M View', 'Ambient'];      // by id (Ambient's own names: AMBIENT_TABS)
 // Ambient config's tabs under names that say what they are next to Driving and Performance (its Favourites left out:
 // M View took its place, 2.4.0)
 const AMBIENT_TABS = ['Ambient', 'Animations', 'Modes'];
-const DRIVING = 0, PERF = 1, SEATS = 2, MVIEW = 3, AMBIENT = 4, BATT = 5;     // (Batteries shows before Ambient: shownIds())
+const DRIVING = 0, PERF = 1, SEATS = 2, MVIEW = 3, AMBIENT = 4;
 // the tabs Settings > Tabs switches off (2.7.0; Driving always there): an app beside Combo doing the same job (Ambient
 // config, another seats app) gets it to itself, and an unused tab costs nothing - Seats off reads no seat and moves none
 // (no easy entry), Ambient off gives the lights back and leaves them alone (owner.js: another app of ours takes them)
-const TAB_KEYS = { [PERF]: 'tabPerformance', [SEATS]: 'tabSeats', [MVIEW]: 'tabMView', [BATT]: 'tabBattery', [AMBIENT]: 'tabAmbient' };
+const TAB_KEYS = { [PERF]: 'tabPerformance', [SEATS]: 'tabSeats', [MVIEW]: 'tabMView', [AMBIENT]: 'tabAmbient' };
 const isOn = (settings, id) => !TAB_KEYS[id] || !settings || settings.get(TAB_KEYS[id]) !== false;
 const AMB_OFF_MS = 3000;             // Ambient switched off: the give-back's writes go out this long, then none at all
 
@@ -137,8 +137,7 @@ mgu.run({
         const link = new ReadOnlyDiag(ctx.signals, log);
         link.init().catch((e) => log.warn('diagnostic link: ' + e));
         const reads = new Reads({ link, reader: new DidReader(link), values, settings, cfg, ui, log, dataDir: ctx.dataDir,
-            active: () => (tab === DRIVING || tab === BATT) && !usingDemo(),
-            hvTab: () => tab === BATT,
+            active: () => tab === DRIVING && !usingDemo(),
             hvDrive: () => tab === DRIVING,
             // the ambient light's writes go first (the gateway takes one request at a time)
             yieldTo: () => !!(ambLights && ambLights._running && !ambLights.held) });
@@ -224,7 +223,7 @@ mgu.run({
         // the bottom bar is gone (2.4.6). Elsewhere (the HMI's own bar and title) as before.
         let owned = false;
         /** The tabs switched on, by id: Driving, Performance, Seats, M View (Ambient after them, ambOn()). */
-        const shownIds = () => [DRIVING, PERF, SEATS, MVIEW, BATT].filter(enabled);
+        const shownIds = () => [DRIVING, PERF, SEATS, MVIEW].filter(enabled);
         const ambOn = () => !!amb && enabled(AMBIENT);
         const tabs = () => shownIds().map((i) => TABS[i]).concat(!ambOn() ? [] : owned ? ['Ambient'] : amb.tabs());
         const sel = () => { const ids = shownIds(); return tab === AMBIENT ? ids.length + (owned ? 0 : amb.page) : Math.max(0, ids.indexOf(tab)); };
@@ -234,12 +233,11 @@ mgu.run({
         // clears them, M Vitals' confirm pattern), Reset run (Performance), Original colour (the ambient tabs)
         const CONFIRM_MS = 6000;
         let confirmUntil = 0;
-        const resetLabel = () => ui.text('BTN_RESET', tab === DRIVING ? 'Reset peaks' : tab === PERF ? 'Reset run' : tab === SEATS ? 'Read again' : tab === MVIEW ? 'Reset misfires' : tab === BATT ? 'Read again' : 'Original colour');
+        const resetLabel = () => ui.text('BTN_RESET', tab === DRIVING ? 'Reset peaks' : tab === PERF ? 'Reset run' : tab === SEATS ? 'Read again' : tab === MVIEW ? 'Reset misfires' : 'Original colour');
         ui.onClick('BTN_RESET', () => {
             if (tab === PERF) { perf.resetRun(); return render(); }
             if (tab === SEATS) { seats.again(); seats.poll(); return render(); }
             if (tab === MVIEW) { mview.resetMisfires(); return render(); }
-            if (tab === BATT) { reads.opened(); return render(); }
             if (tab === AMBIENT) { if (amb) { amb.original(); amb.dirty(); } return render(); }
             reads.opened();                                  // a button press counts as using the screen
             if (Date.now() > confirmUntil) { confirmUntil = Date.now() + CONFIRM_MS; return render(); }
@@ -252,7 +250,7 @@ mgu.run({
         settings.onChange((k) => { if (k === 'boostSource') { delete values.peaks.boost; delete demoPeaks.peaks.boost; } });
 
         /** The frame rate the tab shown needs (0: as fast as the renderer, the ambient tabs: they draw only while they change). */
-        function rateOf() { return tab === DRIVING || tab === PERF ? Number(settings.get('frameRate')) || 30 : tab === SEATS ? 10 : tab === MVIEW ? 5 : tab === BATT ? 2 : 0; }
+        function rateOf() { return tab === DRIVING || tab === PERF ? Number(settings.get('frameRate')) || 30 : tab === SEATS ? 10 : tab === MVIEW ? 5 : 0; }
         function setRate() { if (loop && loop.fps) loop.fps(rateOf()); }
 
         /** The tab at place i of the tab bar (the tabs switched on, then the ambient ones): { id, page }. */
@@ -274,7 +272,7 @@ mgu.run({
         ctx.onTab((i) => { const a = at(i); return pick(a.id, a.page); });
         // a tab switched on or off (Settings > Tabs): the one shown, switched off, gives way to Driving
         settings.onChange((k) => {
-            if ([PERF, SEATS, MVIEW, BATT, AMBIENT].every((id) => TAB_KEYS[id] !== k)) return;
+            if ([PERF, SEATS, MVIEW, AMBIENT].every((id) => TAB_KEYS[id] !== k)) return;
             if (k === TAB_KEYS[SEATS]) { if (enabled(SEATS)) probeSeats(); else seats.off(); }
             if (k === TAB_KEYS[AMBIENT]) ambientSwitched();
             log.info('tabs: ' + tabs().join(', '));
@@ -298,7 +296,6 @@ mgu.run({
         function demoHv() {
             const lap = (Date.now() / 1000) % 24, a = lap < 12 ? 42 : -22;
             const hvD = { soc: 72 - lap * 0.3, soh: 94, v: 352 - a * 0.12, a, kw: -(352 - a * 0.12) * a / 1000, temp: { avg: 24, min: 23, max: 26 } };
-            hvD.energy = hvD.soc / 100 * hvD.soh / 100 * (Number(settings.get('designKwh')) || 12);
             return hvD;
         }
         /** The high-voltage battery now, with its temperature (hvTemp signal, if fresh). */
@@ -307,21 +304,6 @@ mgu.run({
             hv.temp = L.hvTempT && Date.now() - L.hvTempT < 60 * 60000 ? L.hvTemp : null;
             return hv;
         }
-        /** The Batteries tab: the high-voltage battery (eDrive's reads) and the 12 V battery, from the car (no demo: nothing here to show but the car's own values). */
-        function drawBatteries(cv, t) {
-            const L = values.live, demoOn = usingDemo();
-            if (demoOn) {            // the demo (Settings > Demo): a battery that drains and charges in a 24 s lap, as the Driving tab's demo
-                const s = demo.sample(), hvD = demoHv();
-                return draw.renderBatteries(cv, t, { hv: hvD, b12: s.b12, demo: true }, { settings, why: (k) => reads.why(k), tabs: tabs(), sel: sel() });
-            }
-            const bat = reads.fresh(), hv = reads.hvFresh();
-            reads.shown();
-            const T = L.hvTempT && Date.now() - L.hvTempT < 60 * 60000 ? L.hvTemp : null;
-            hv.temp = T;
-            hv.energy = typeof hv.soc === 'number' && typeof hv.soh === 'number' ? hv.soc / 100 * hv.soh / 100 * (Number(settings.get('designKwh')) || 12) : null;      // as eDrive: charge x health x size when new
-            draw.renderBatteries(cv, t, { hv, b12: bat.b12 }, { settings, why: (k) => reads.why(k), no12A: !reads.can('i12'), tabs: tabs(), sel: sel() });
-        }
-
         function drawDriving(cv, t) {
             const d = data();
             // peaks raised every frame too, so a held peak drops back while the car sends nothing new (M Vitals)
@@ -451,8 +433,6 @@ mgu.run({
                 seats.poll();
                 seats.draw(cv, t);
                 G.frame(cv, t, tabs(), sel(), []);
-            } else if (tab === BATT) {
-                drawBatteries(cv, t);
             } else if (tab === PERF) {
                 perf.draw(cv, t, { redraw: () => render() });
                 G.frame(cv, t, tabs(), sel(), [perf.isDemo && { text: 'DEMO' }, settings.get('rollout') && { text: 'ROLLOUT 1 FT', color: 'dim' }]);

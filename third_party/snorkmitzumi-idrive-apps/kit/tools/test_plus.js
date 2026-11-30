@@ -149,8 +149,8 @@ const checks = [
         const others = fs.readdirSync(path.join(ROOT, 'apps')).filter((d) => d !== 'cockpit_plus' && fs.existsSync(path.join(ROOT, 'apps', d, 'app.json')))
             .map((d) => JSON.parse(fs.readFileSync(path.join(ROOT, 'apps', d, 'app.json'), 'utf8')).loggingId);
         assert(others.indexOf('OAX1') < 0, 'OAX1 used by another app');
-        const want = ['tabPerformance', 'tabSeats', 'tabMView', 'tabBattery', 'tabAmbient', 'engine', 'redline', 'rpmScale', 'boostMax', 'boostSource', 'maxPower', 'powerSource', 'torqueMax', 'maxTorqueKgm', 'peaks', 'peakHold',
-            'battery48', 'designKwh', 'weight', 'body', 'loss', 'ecuTorque', 'distance', 'rollout',
+        const want = ['tabPerformance', 'tabSeats', 'tabMView', 'tabAmbient', 'engine', 'redline', 'rpmScale', 'boostMax', 'boostSource', 'maxPower', 'powerSource', 'torqueMax', 'maxTorqueKgm', 'peaks', 'peakHold',
+            'battery48', 'weight', 'body', 'loss', 'ecuTorque', 'distance', 'rollout',
             'carKind', 'follow', 'welcome', 'sportPulse', 'decorWith', 'nightDim', 'keep', 'flashAlerts', 'turnGlow', 'doorRed', 'doorCar', 'hazardRed', 'drive', 'easyEntry', 'speedUnit', 'pressUnit', 'powerUnit', 'torqueUnit', 'tempUnit', 'theme', 'layout', 'barHide', 'frameRate', 'renderer', 'advanced', 'speedRate', 'demo'];
         assert.deepStrictEqual(SPEC.settings.map((s) => s.key), want);
     }],
@@ -765,7 +765,7 @@ checks.push(
         assert.strictEqual(v.slip(), null, 'below 5 km/h');
         w.Powertrain.ActualValueRPMWheel({ actualValueRPMWheelFLH: 65535, actualValueRPMwheelFRH: 1010, actualValueRPMWheelRLH: 1000, actualValueRPMWheelRRH: 1000 });
     }],
-    ['2.0 #1 tabs: Driving, Performance, Seats, M View, Batteries, then Ambient config\'s three (no Favourites, no Strobe); each tab drawn', async () => {
+    ['2.0 #1 tabs: Driving, Performance, Seats, M View, then Ambient config\'s three (no Favourites, no Strobe); each tab drawn', async () => {
         fakeAmb.calls = [];
         const b = await boot(tmp('tabs'));
         assert(fakeAmb.calls.indexOf('background {"strobe":false}') >= 0, 'the ambient service without the strobe: ' + fakeAmb.calls.join(' | '));
@@ -858,16 +858,6 @@ checks.push(
         const b = await boot(tmp('manifest'), { settings: { demo: 'off' } });
         await new Promise((r) => setTimeout(r, 50));
         assert(b && unlisted.length === 0, 'not listed: ' + unlisted.join(', '));
-    }],
-    ['3.2.0 the Batteries tab: demo shows both batteries, off in Settings > Tabs, rate 2', async () => {
-        const b = await boot(tmp('battab'));
-        const t = await b.tab(4);
-        assert(t.includes('BATTERIES') && t.includes('High-voltage battery') && t.includes('12 V battery') && t.includes('DEMO'), t.join(' | '));
-        assert(t.includes('POWER') && t.includes('HEALTH') && t.includes('VOLTAGE') && t.includes('TEMPERATURE') && !t.some((x) => /NaN|undefined/.test(x)), t.join(' | '));
-        assert.strictEqual(b.rates[b.rates.length - 1], 2, 'Batteries drawn twice a second');
-        b.settings.set('tabBattery', false);
-        const t2 = await b.draw();
-        assert(!t2.includes('BATTERIES') && t2.includes('GEAR · SHIFT AT'), 'switched off: gone, Driving shown: ' + t2.join(' | '));
     }],
     ['3.2.0 the Batteries tab reads the high-voltage battery as eDrive: charge, health, pack voltage, current -> power; only while it shows', async () => {
         const r = await rig({ driving: true, hvTab: true });
@@ -1377,7 +1367,7 @@ checks.push(
         const t0 = await b.draw();
         ['AMBIENT', 'ANIMATIONS', 'MODES'].forEach((x) => assert(t0.includes(x), x + ' missing: ' + t0.join(' | ')));
         assert(!t0.includes('RESET PEAKS'), 'no page buttons where the HMI has the bar');
-        const t3 = await b.tab(6);
+        const t3 = await b.tab(5);
         assert(t3.includes('AMBIENT TAB 1'), 'Animations as a tab: ' + t3.join(' | '));
     }],
     ['2.4.10 the side rail with the controller: pushed left opens it (the knob on its first row), right closes it', async () => {

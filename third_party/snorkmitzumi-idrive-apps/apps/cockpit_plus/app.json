@@ -1,8 +1,8 @@
 {
   "id": "cockpit_plus",
   "title": "Cockpit +",
-  "description": "Вкладки одного приложения: Движение (двигатель, наддув, мощность, температуры масла и ОЖ, батареи в стиле M Vitals), Динамика (виртуальный динамометр и таймер разгона), Сиденья, M View (шины, температуры масла, ОЖ и КПП, пропуски зажигания по цилиндрам, топливные коррекции и угол зажигания) и цвета, анимации и режимы движения из Ambient config. Собрано из программ M Vitals, Virtual Dyno, Drag Timer и Ambient config (cauliflowermossgrape), сиденья и M View — свой код автора (snorkmitzumi). Добавлена вкладка Батареи (высоковольтная батарея и 12 В: заряд, мощность, состояние, температура — чтения как в eDrive cauliflowermossgrape). Cockpit + доработан shakhid на основе Cockpit snorkmitzumi, русский перевод.",
-  "version": "1.4.2",
+  "description": "Вкладки одного приложения: Движение (двигатель, наддув, мощность, температуры масла и ОЖ, батареи в стиле M Vitals), Динамика (виртуальный динамометр и таймер разгона), Сиденья, M View (шины, температуры масла, ОЖ и КПП, пропуски зажигания по цилиндрам, топливные коррекции и угол зажигания) и цвета, анимации и режимы движения из Ambient config. Собрано из программ M Vitals, Virtual Dyno, Drag Timer и Ambient config (cauliflowermossgrape), сиденья и M View — свой код автора (snorkmitzumi). Cockpit + доработан shakhid на основе Cockpit snorkmitzumi, русский перевод.",
+  "version": "1.4.3",
   "vendor": "custom",
   "loggingId": "OAX1",
   "iconGlyph": "gauge",
@@ -192,13 +192,6 @@
       "key": "tabMView",
       "group": "Tabs",
       "label": "M View: temperatures, misfires, fuel trims",
-      "type": "bool",
-      "default": true
-    },
-    {
-      "key": "tabBattery",
-      "group": "Tabs",
-      "label": "Batteries: the high-voltage and the 12 V battery - charge, power, health, temperature (off: nothing read)",
       "type": "bool",
       "default": true
     },
@@ -487,28 +480,6 @@
           "off",
           "Hide"
         ]
-      ]
-    },
-    {
-      "key": "designKwh",
-      "group": "Gauges",
-      "when": {
-        "tabBattery": true
-      },
-      "label": "High-voltage battery: size when new",
-      "type": "number",
-      "unit": "kWh",
-      "default": 12,
-      "steps": [
-        8,
-        9,
-        10,
-        11,
-        12,
-        13,
-        14,
-        16,
-        18
       ]
     },
     {
