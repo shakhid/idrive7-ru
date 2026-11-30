@@ -195,6 +195,14 @@ function watches(values, engine, sc, log) {
                 L.needleSeen = true;
                 log.info('eDRIVE needle: drive ' + e.displayActualValuePowerRelativeDrivingElectric + ', regen ' + e.displayActualValuePowerRelativeRecuperation);
             },
+            // the high-voltage battery's temperature, average / lowest / highest cell (eDrive): the Batteries tab
+            statusBatteryTemperature: (v) => {
+                const e = entries(v, 'actualValueTemperatureHighVoltageStorage')[0];
+                if (!e) return;
+                const ok = (raw) => { const x = sc('hvTemp', raw); return x !== null && x > -30 && x < 70 ? x : null; };
+                L.hvTemp = { avg: ok(e.actualValueTemperatureHighVoltageStorage), min: ok(e.actualValueTemperatureHighVoltageStorageMinimum), max: ok(e.actualValueTemperatureHighVoltageStorageMaximum) };
+                L.hvTempT = values.now();
+            },
         }],
         // the four wheels' speeds: wheel slip, front axle against rear (Engine Config's xdrive_live.js wheels())
         ['de.bmw.powertrain.Powertrain', {

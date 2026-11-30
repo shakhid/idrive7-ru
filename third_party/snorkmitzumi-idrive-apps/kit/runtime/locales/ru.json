@@ -2297,5 +2297,10 @@
   "Knob: +/-0.10  -  press: keep  -  0: no cost shown": "Контроллер: ±0.10  ·  нажатие: сохранить  ·  0: стоимость не показывается",
   "Knob: +/-1  -  press: keep  -  0: no cost shown": "Контроллер: ±1  ·  нажатие: сохранить  ·  0: стоимость не показывается",
   "Knob: +/-10  -  press: keep  -  0: no cost shown": "Контроллер: ±10  ·  нажатие: сохранить  ·  0: стоимость не показывается",
-  "Fuel price per litre (set in the Fuel price sheet)": "Цена литра топлива (задаётся в окне «Цена топлива»)"
+  "Fuel price per litre (set in the Fuel price sheet)": "Цена литра топлива (задаётся в окне «Цена топлива»)",
+  "Batteries": "Батареи",
+  "High-voltage battery": "Высоковольтная батарея",
+  "kWh": "кВт·ч",
+  "Batteries: the high-voltage and the 12 V battery - charge, power, health, temperature (off: nothing read)": "Батареи: высоковольтная и 12 В — заряд, мощность, состояние, температура (выкл.: ничего не читается)",
+  "High-voltage battery: size when new": "Высоковольтная батарея: ёмкость новой"
 }

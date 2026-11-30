@@ -1,8 +1,8 @@
 {
   "id": "cockpit_plus",
   "title": "Cockpit +",
-  "description": "Вкладки одного приложения: Движение (двигатель, наддув, мощность, поездка с расходом и стоимостью топлива, батареи в стиле M Vitals), Динамика (виртуальный динамометр и таймер разгона), Сиденья, M View (шины, температуры масла, ОЖ и КПП, пропуски зажигания по цилиндрам, топливные коррекции и угол зажигания) и цвета, анимации и режимы движения из Ambient config. Собрано из программ M Vitals, Virtual Dyno, Drag Timer и Ambient config (cauliflowermossgrape), сиденья, M View и поездки — свой код автора (snorkmitzumi). В Поездках и на вкладке Движение добавлены цена топлива и стоимость (расчёт расхода по счётчику впрыска и расхода из блока двигателя — по принципу Live Data cauliflowermossgrape). Cockpit + доработан shakhid на основе Cockpit snorkmitzumi, русский перевод.",
-  "version": "1.1.2",
+  "description": "Вкладки одного приложения: Движение (двигатель, наддув, мощность, поездка с расходом и стоимостью топлива, батареи в стиле M Vitals), Динамика (виртуальный динамометр и таймер разгона), Сиденья, M View (шины, температуры масла, ОЖ и КПП, пропуски зажигания по цилиндрам, топливные коррекции и угол зажигания) и цвета, анимации и режимы движения из Ambient config. Собрано из программ M Vitals, Virtual Dyno, Drag Timer и Ambient config (cauliflowermossgrape), сиденья, M View и поездки — свой код автора (snorkmitzumi). В Поездках и на вкладке Движение добавлены цена топлива и стоимость (расчёт расхода по счётчику впрыска и расхода из блока двигателя — по принципу Live Data cauliflowermossgrape) и вкладка Батареи (высоковольтная батарея и 12 В: заряд, мощность, состояние, температура — чтения как в eDrive cauliflowermossgrape). Cockpit + доработан shakhid на основе Cockpit snorkmitzumi, русский перевод.",
+  "version": "1.2.0",
   "vendor": "custom",
   "loggingId": "OAX1",
   "iconGlyph": "gauge",
@@ -125,7 +125,8 @@
     },
     "de.bmw.infotainment.drivingexcitement.Efficiencytainment2": {
       "_optional": "the cluster's eDRIVE needle: logged once, to see whether a mild hybrid sends it",
-      "statusPowerRelativHybrid": "rs"
+      "statusPowerRelativHybrid": "rs",
+      "statusBatteryTemperature": "rs"
     },
     "de.bmw.powertrain.Powertrain": {
       "_optional": "xDrive column: wheel slip, front axle against rear",
@@ -223,6 +224,13 @@
       "key": "tabTrips",
       "group": "Tabs",
       "label": "Trips: each drive's distance, time and fuel, and the month's totals (off: nothing recorded)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "tabBattery",
+      "group": "Tabs",
+      "label": "Batteries: the high-voltage and the 12 V battery - charge, power, health, temperature (off: nothing read)",
       "type": "bool",
       "default": true
     },
@@ -899,6 +907,28 @@
       ]
     },
     {
+      "key": "designKwh",
+      "group": "Gauges",
+      "when": {
+        "tabBattery": true
+      },
+      "label": "High-voltage battery: size when new",
+      "type": "number",
+      "unit": "kWh",
+      "default": 12,
+      "steps": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        16,
+        18
+      ]
+    },
+    {
       "key": "weight",
       "group": "Dyno & drag",
       "when": {
@@ -1529,6 +1559,12 @@
         "offset": 0,
         "invalid": 255,
         "note": "sport display power / torque in % of the car maximum; calibrate if the raw value is not 0-100"
+      },
+      "hvTemp": {
+        "factor": 1,
+        "offset": -50,
+        "invalid": 255,
+        "comment": "HV battery temperature (Efficiencytainment2.statusBatteryTemperature, avg / min / max), as eDrive's batteryTemp: X5 45e raw 76 with the cells at ~26 C"
       }
     },
     "dme": {
@@ -2006,6 +2042,109 @@
           "offset": -48,
           "min": -40,
           "max": 90
+        }
+      ],
+      "hvSoc": [
+        {
+          "did": "DDBC",
+          "bytes": 2,
+          "at": 0,
+          "factor": 0.1,
+          "offset": 0,
+          "min": 0.5,
+          "max": 100,
+          "note": "plug-in hybrids; min 0.5: fully electric cars answer zero bytes here",
+          "ecu": 7
+        }
+      ],
+      "hvSoh": [
+        {
+          "did": "DD7B",
+          "bytes": 1,
+          "at": 0,
+          "factor": 1,
+          "offset": 0,
+          "min": 40,
+          "max": 110,
+          "ecu": 7
+        },
+        {
+          "did": "6335",
+          "bytes": 1,
+          "at": 0,
+          "factor": 1,
+          "offset": 0,
+          "min": 40,
+          "max": 110,
+          "ecu": 7
+        }
+      ],
+      "hvV": [
+        {
+          "did": "DDB4",
+          "timeoutMs": 600,
+          "fields": {
+            "v": {
+              "bytes": 2,
+              "factor": 0.01,
+              "min": 150,
+              "max": 500
+            }
+          },
+          "note": "confirmed on the X5 45e",
+          "ecu": 7
+        },
+        {
+          "did": "DD68",
+          "fields": {
+            "v": {
+              "bytes": 2,
+              "factor": 0.01,
+              "min": 150,
+              "max": 500
+            }
+          },
+          "ecu": 7
+        },
+        {
+          "did": "DD66",
+          "fields": {
+            "v": {
+              "bytes": 2,
+              "factor": 0.01,
+              "min": 150,
+              "max": 500
+            }
+          },
+          "ecu": 7
+        },
+        {
+          "did": "DDEF",
+          "fields": {
+            "v": {
+              "bytes": 2,
+              "factor": 1,
+              "min": 150,
+              "max": 500
+            }
+          },
+          "ecu": 7
+        }
+      ],
+      "hvI": [
+        {
+          "did": "DD69",
+          "timeoutMs": 600,
+          "fields": {
+            "a": {
+              "bytes": 4,
+              "factor": 0.01,
+              "signed": true,
+              "min": -800,
+              "max": 800
+            }
+          },
+          "ecu": 7
         }
       ]
     },

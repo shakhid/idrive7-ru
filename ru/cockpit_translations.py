@@ -22,13 +22,14 @@ PLUS_DESCRIPTION = ('Вкладки одного приложения: Движ�
                'и цвета, анимации и режимы движения из Ambient config. Собрано из программ M Vitals, Virtual Dyno, '
                'Drag Timer и Ambient config (cauliflowermossgrape), сиденья, M View и поездки — свой код автора '
                '(snorkmitzumi). В Поездках и на вкладке Движение добавлены цена топлива и стоимость (расчёт расхода по счётчику '
-               'впрыска и расхода из блока двигателя — по принципу Live Data cauliflowermossgrape). Cockpit + доработан shakhid на основе Cockpit snorkmitzumi, русский перевод.')
+               'впрыска и расхода из блока двигателя — по принципу Live Data cauliflowermossgrape) и вкладка Батареи (высоковольтная батарея и 12 В: заряд, мощность, состояние, температура — чтения как в eDrive cauliflowermossgrape). '
+               'Cockpit + доработан shakhid на основе Cockpit snorkmitzumi, русский перевод.')
 
 # приложения: id -> версия русской сборки (x.y.z), название, строка NOTICE, описание.
 # cockpit_combo — оригинал snorkmitzumi с русским переводом; cockpit_plus — его доработка (стоимость топлива, карточка «Поездка»).
 APPS = {
     'cockpit_combo': {'version': UPSTREAM_VERSION, 'title': 'Cockpit', 'notice': ORIG_NOTICE, 'description': ORIG_DESCRIPTION},
-    'cockpit_plus': {'version': '1.1.2', 'title': 'Cockpit +', 'notice': PLUS_NOTICE, 'description': PLUS_DESCRIPTION},
+    'cockpit_plus': {'version': '1.2.0', 'title': 'Cockpit +', 'notice': PLUS_NOTICE, 'description': PLUS_DESCRIPTION},
 }
 
 
@@ -41,6 +42,8 @@ SETTINGS = {
     'Tabs': 'Вкладки', 'Dyno & drag': 'Динамометр и разгон', 'Ambient light': 'Подсветка',
     'Screen': 'Экран', 'Units': 'Единицы',
     'Cockpit': 'Cockpit', 'Cockpit +': 'Cockpit +', 'Fuel cost': 'Стоимость топлива',
+    'Batteries: the high-voltage and the 12 V battery - charge, power, health, temperature (off: nothing read)': 'Батареи: высоковольтная и 12 В — заряд, мощность, состояние, температура (выкл.: ничего не читается)',
+    'High-voltage battery: size when new': 'Высоковольтная батарея: ёмкость новой',
     'Fuel price per litre, EUR USD GBP CHF (0: no cost shown)': 'Цена литра: EUR USD GBP CHF (0: без стоимости)',
     'Fuel price per litre, RUB UAH PLN CZK SEK NOK DKK TRY (0: no cost shown)': 'Цена литра: RUB UAH PLN CZK SEK NOK DKK TRY (0: без стоимости)', 'per l': 'за л',
     'MAIN': 'ГЛАВНАЯ',
@@ -104,6 +107,7 @@ RUNTIME = {
     # draw.js
     'AXLE SLIP': 'ПРОБУКСОВКА ОСИ', 'FRONT AXLE': 'ПЕРЕДНЯЯ ОСЬ', 'FRONT PEAK': 'ПИК ПЕРЕДН.',
     'GEAR · SHIFT AT': 'ПЕРЕДАЧА · ПЕРЕКЛ. НА', 'HEALTH · TEMP': 'СОСТОЯНИЕ · ТЕМП.',
+    'Batteries': 'Батареи', 'High-voltage battery': 'Высоковольтная батарея', 'kWh': 'кВт·ч',
     'Power (calc)': 'Мощность (расчёт)', 'RWD': 'Задний привод', 'xDrive card hidden in Settings': 'Карточка xDrive скрыта в настройках',
     'x1000 RPM': 'x1000 ОБ/МИН', ' RPM': ' ОБ/МИН', ' rpm': ' об/мин', ' rpm  ·  ': ' об/мин  ·  ', 'PEAK ': 'ПИК ',
     # perf.js
