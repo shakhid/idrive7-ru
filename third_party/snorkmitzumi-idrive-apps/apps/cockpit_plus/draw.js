@@ -2,7 +2,7 @@
 /**
  * draw.js - the Combo screen: four columns of the same size, in M Vitals' look (kit/runtime/gauges.js).
  *
- *   1  Engine speed over Boost      2  Speed / Power / Torque      3  Trip (Cockpit +; was xDrive)      4  48 V battery over 12 V battery
+ *   1  Engine speed over Boost      2  Speed / Power / Torque      3  Engine oil over Coolant (Cockpit +; was xDrive)      4  48 V battery over 12 V battery
  *
  *   columns() -> [{ x, y, w, h }] x 4
  *   render(cv, t, d, opts)   d: the frame's values (main.js data()); opts: { settings, peak(k), why(k), redline,
@@ -74,7 +74,7 @@ function render(cv, t, d, opts) {
     const [c1, c2, c3, c4] = columns(cv.extra || 0);
     engineColumn(cv, t, d, u, pk, s, opts, c1);
     speedColumn(cv, t, d, u, pk, s, c2);
-    tripColumn(cv, t, d, u, pk, s, c3, opts.trip);
+    tempsColumn(cv, t, d, u, pk, s, c3, opts.temps);
     batteryColumn(cv, t, d, u, s, opts, c4);
 }
 
@@ -125,55 +125,20 @@ function speedColumn(cv, t, d, u, pk, s, c) {
     G.bar(cv, t, c.x, py + gap, c.w, 92, { label: 'Torque', value: u.TQ(d.torque), unit: u.tqU, decimals: s.get('torqueUnit') === 'kgm' ? 1 : 0, max: tq, niceMax: false, ramp: 'hot', peak: u.TQ(pk('torque')), peakText: true });   // ends at the setting
 }
 
-/* ---------- 3: Trip (was xDrive; Cockpit +) ---------- */
+/* ---------- 3: engine oil over coolant (was xDrive; Cockpit +) ---------- */
 /**
- * The trip card: the fuel consumption now, this trip's distance, time and fuel, its cost, and today's and this month's.
- * o = opts.trip: { lph (l/h now or null), approx, trip: the trip's summary (trips.shown()) or null, price, cur, today, month }.
- * The tyres stay top right, as beside the xDrive card they replace.
+ * The two temperatures M View has: the engine oil and the coolant, one panel each, with the zones of M View's tiles.
+ * o = opts.temps: { oil, coolant } each { v (deg C), from, peak } or null (not given: the panel says so).
  */
-function tripColumn(cv, t, d, u, pk, s, c, o) {
-    panelIn(cv, t, c, 'Trip');
-    const e = (c.ex || 0) / 2, l = c.x + 22, w = c.w - 44, r = o || {}, tr = r.trip, mi = s.get('speedUnit') === 'mph', cur = r.cur || '\u20ac';
-    tyreGrid(cv, t, d.tyres, u, c);
-    // the consumption now: l/100 km above 5 km/h, else l/h (standing); "~" until the scaling is from a few trips
-    cv.text('CONSUMPTION NOW', l, c.y + 76, 18, t.dim, { font: 'bold', spacing: 1.2 });
-    const speed = G.isNum(d.speed) ? d.speed : null;
-    let big = '--', unit = '';
-    if (G.isNum(r.lph) && speed !== null && speed > 5) {
-        const l100 = r.lph / speed * 100;
-        big = mi ? G.fmt(235.215 / l100, 1) : G.fmt(l100, 1); unit = mi ? 'mpg' : 'l/100 km';
-    } else if (G.isNum(r.lph)) { big = G.fmt(r.lph, 1); unit = 'l/h'; }
-    const approx = big !== '--' && r.approx ? '~' : '';
-    const bw = cv.text(approx + big, l, c.y + 134 + e / 2, 56, big === '--' ? t.dim : t.text, { font: 'num' });
-    if (unit) cv.text(unit, l + 8 + bw, c.y + 134 + e / 2, 22, t.dim, { font: 'bold' });
-    const D = (km) => (mi ? km * 0.621371 : km), dU = mi ? 'mi' : 'km';
-    const mins = tr ? Math.max(0, (tr.end - tr.start) / 60000) : null, hm = mins === null ? '--' : Math.floor(Math.round(mins) / 60) + ':' + String(Math.round(mins) % 60).padStart(2, '0');
-    kv(cv, t, l, c.y + 176 + e, w, 'DISTANCE', tr ? G.fmt(D(tr.km), 1) + ' ' + dU : '--');
-    kv(cv, t, l, c.y + 204 + e, w, 'TIME', hm);
-    kv(cv, t, l, c.y + 232 + e, w, 'FUEL USED', tr && G.isNum(tr.fuel) ? G.fmt(tr.fuel, 1) + ' l' : '--');
-    // the cost of this trip, big; today's and this month's under it
-    const money = (x) => (G.isNum(x) ? G.fmt(x, 2) + ' ' + cur : '--');
-    cv.text('FUEL COST', l, c.y + 276 + 1.5 * e, 18, t.dim, { font: 'bold', spacing: 1.2 });
-    const cost = tr && G.isNum(tr.cost) ? tr.cost : null;
-    const cw = cv.text(cost === null ? '--' : G.fmt(cost, 2), l, c.y + 330 + 1.5 * e, 56, cost === null ? t.dim : t.text, { font: 'num' });
-    if (cost !== null) cv.text(cur, l + 8 + cw, c.y + 330 + 1.5 * e, 24, t.dim, { font: 'bold' });
-    kv(cv, t, l, c.y + 356 + 2 * e, w, 'TODAY', money(r.today));
-    kv(cv, t, l, c.y + 382 + 2 * e, w, 'MONTH', money(r.month));
-}
-
-/**
- * The tyres, top right of the xDrive panel beside its title, as the car stands (front on top): pressure / temperature
- * per tyre in the units chosen, "2.4/20". Under the car's target pressure by over 0.2 bar: in the warning colour.
- */
-function tyreGrid(cv, t, ty, u, c) {
-    if (!ty) return;
-    const dec = u.psi || u.kpa ? 0 : 1, colW = 74, xr = c.x + c.w - 22;
-    [['FL', 'FR'], ['RL', 'RR']].forEach((row, r) => row.forEach((w, k) => {
-        const x = ty[w] || {}, p = u.P(x.p), tt = u.T(x.t);
-        const text = (G.isNum(p) ? G.fmt(p, dec) : '--') + (G.isNum(tt) ? '/' + G.fmt(tt, 0) : '');
-        const low = G.isNum(x.p) && G.isNum(x.pt) && x.p < x.pt - 0.2;
-        cv.text(text, xr - (1 - k) * colW, c.y + 40 + r * 24, 18, low ? t.warn : G.isNum(p) ? t.text : t.dim, { align: 'right', font: 'bold' });
-    }));
+function tempsColumn(cv, t, d, u, pk, s, c, o) {
+    const r = o || {}, [a, b] = halves(c), T = u.T;
+    const hot = (warn, crit, cold) => [{ from: T(crit), to: 9999, color: 'crit' }, { from: T(warn), to: T(crit), color: 'warn' }].concat(cold != null ? [{ from: -999, to: T(cold), color: 'cold' }] : []);
+    const tile = (box, label, x, zones) => G.stat(cv, t, box.x, box.y, box.w, box.h, {
+        label, value: x ? T(x.v) : null, unit: u.tU, decimals: 0, size: 84, zones,
+        sub: x ? (G.isNum(x.peak) ? 'Max ' + Math.round(T(x.peak)) + u.tU + '  \u00b7  ' : '') + 'from ' + x.from : 'Not given by this car',
+    });
+    tile(a, 'Engine oil', r.oil, hot(130, 145, 70));
+    tile(b, 'Coolant', r.coolant, hot(110, 118, 60));
 }
 
 /* ---------- 4: 48 V battery over 12 V battery ---------- */

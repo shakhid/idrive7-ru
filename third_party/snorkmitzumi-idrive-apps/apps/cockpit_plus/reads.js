@@ -49,7 +49,6 @@ class Reads {
         Object.assign(this, { link: o.link, reader: o.reader, values: o.values, settings: o.settings, ui: o.ui, log: o.log });
         this.now = o.now || (() => Date.now());
         this.active = o.active || (() => true);           // false: nothing to read (the demo is on screen)
-        this.fuel = o.fuel || null;                       // Cockpit +: { wants(): ask the engine unit's l/h now, put(lph) }
         this.yieldTo = o.yieldTo || null;
         this.hvDrive = o.hvDrive || (() => false);          // true while the Driving tab shows: a hybrid's fourth column shows its high-voltage battery
         this.hvTab = o.hvTab || (() => false);             // true while the Batteries tab shows: it asks the high-voltage battery and the 12 V one only                 // true while the ambient light is writing: a read waits
@@ -58,7 +57,7 @@ class Reads {
         const quick = (list, ecu) => (list || []).map((c) => Object.assign({ timeoutMs: 1000, diagOpts: DIAG }, ecu != null && c.ecu == null ? { ecu } : {}, c));
         this.c = {
             front: quick(cfg.xdrive && cfg.xdrive.front), boost: quick(dme.boost, dme.ecu), baro: quick(dme.baro, dme.ecu),
-            boostTarget: quick(dme.boostTarget, dme.ecu), fuelRate: quick(dme.fuelRate, dme.ecu), b48: quick(bat.b48), v12: quick(bat.v12), i12: quick(bat.i12),
+            boostTarget: quick(dme.boostTarget, dme.ecu), b48: quick(bat.b48), v12: quick(bat.v12), i12: quick(bat.i12),
             soc40: quick(bat.soc40), soc12: quick(bat.soc12), soh12: quick(bat.soh12), t12: quick(bat.t12),
             hvSoc: quick(bat.hvSoc), hvSoh: quick(bat.hvSoh), hvV: quick(bat.hvV), hvI: quick(bat.hvI),
         };
@@ -101,8 +100,6 @@ class Reads {
                 read: async () => { const x = await this.ask('lmvFront', c.front); if (x === null) return false; v.put('lmvFront', x); if (Math.abs(x) > 20) v.markAwd(); return true; } },
             { key: 'boostDme', ecus: ecusOf(c.boost, c.baro), every: () => (c.boost.length && v.boostFromDme() ? FAST : null),
                 read: async () => { await this.freshBaro(); const x = await r.value('boost', c.boost); if (x === null) return false; v.put('boostDme', (x - this.baro) / 100); return true; } },
-            { key: 'fuelRate', ecus: ecusOf(c.fuelRate), every: () => (c.fuelRate.length && this.fuel && this.fuel.wants() ? 1000 : null), list: c.fuelRate,
-                read: async () => { const x = await this.ask('fuelRate', c.fuelRate); if (x === null) return false; this.fuel.put(x); return true; } },
             { key: 'b48', ecus: ecusOf(c.b48), every: () => (s.get('battery48') === 'off' || !c.b48.length ? null : this.bat.has48 === false && s.get('battery48') === 'auto' ? BACKOFF : BATTERY),
                 read: () => this.read48() },
             { key: 'v12', ecus: ecusOf(c.v12), every: () => BATTERY, list: c.v12, read: () => this.readV12(keep12) },
@@ -162,24 +159,6 @@ class Reads {
     }
     start() {
         this.schedule(0);
-        // Cockpit +: the engine unit's l/h teaches the fuel counter's scaling also while the app is not on screen (as Live
-        // Data does), only with the engine running and only until it is learned (then once in 10 min, with the screen)
-        if (this.fuel && !this.bgTimer) { this.bgTimer = setInterval(() => this.bgFuel(), 1000); if (this.bgTimer.unref) this.bgTimer.unref(); }
-    }
-    async bgFuel() {
-        if (this.busy || !this.link.available || !this.c.fuelRate.length || !this.fuel.wants()) return;
-        if (this.active() && this.ui.isVisible('MAIN')) return;                  // on screen: the round asks it
-        const L = this.values.live, now = this.now();
-        if (L.left || !(typeof L.rpm === 'number' && L.rpm > 400 && now - (L.rpmT || 0) < 5000)) return;
-        const it = this.items.find((x) => x.key === 'fuelRate');
-        const e = it ? this.every(it) : null;
-        if (e === null || now - (this.last.fuelRate || 0) < Math.max(e, 1000)) return;
-        this.last.fuelRate = now;
-        this.busy = true;
-        let ok = false;
-        try { ok = await it.read(); } catch (err) { this.log.warn('fuelRate: ' + err); }
-        this.fails.fuelRate = ok ? 0 : (this.fails.fuelRate || 0) + 1;
-        this.busy = false;
     }
     /** The next round in ms - only while shown and in use; else nothing until opened() / shown(). */
     schedule(ms) {

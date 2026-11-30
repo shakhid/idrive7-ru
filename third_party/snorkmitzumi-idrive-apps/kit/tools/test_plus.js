@@ -139,7 +139,7 @@ const checks = [
     ['1. skeleton: every panel drawn, demo badge', async () => {
         const b = await boot(tmp('skel'));
         const t = await b.draw();
-        ['Engine speed', 'Boost', 'Speed', 'Trip', '48 V battery', '12 V battery'].forEach((x) => assert(t.includes(x), x + ' missing: ' + t.join(' | ')));
+        ['Engine speed', 'Boost', 'Speed', 'Engine oil', 'Coolant', '48 V battery', '12 V battery'].forEach((x) => assert(t.includes(x), x + ' missing: ' + t.join(' | ')));
         assert(t.some((x) => /DEMO/i.test(x)), 'no DEMO badge: ' + t.join(' | '));
     }],
     ['1. app.json: its own loggingId, every setting of the design', async () => {
@@ -149,7 +149,7 @@ const checks = [
         const others = fs.readdirSync(path.join(ROOT, 'apps')).filter((d) => d !== 'cockpit_plus' && fs.existsSync(path.join(ROOT, 'apps', d, 'app.json')))
             .map((d) => JSON.parse(fs.readFileSync(path.join(ROOT, 'apps', d, 'app.json'), 'utf8')).loggingId);
         assert(others.indexOf('OAX1') < 0, 'OAX1 used by another app');
-        const want = ['tabPerformance', 'tabSeats', 'tabMView', 'tabTrips', 'tabBattery', 'fuelPrice', 'fuelPriceBig', 'fuelPriceExact', 'currency', 'tabAmbient', 'engine', 'redline', 'rpmScale', 'boostMax', 'boostSource', 'maxPower', 'powerSource', 'torqueMax', 'maxTorqueKgm', 'peaks', 'peakHold',
+        const want = ['tabPerformance', 'tabSeats', 'tabMView', 'tabBattery', 'tabAmbient', 'engine', 'redline', 'rpmScale', 'boostMax', 'boostSource', 'maxPower', 'powerSource', 'torqueMax', 'maxTorqueKgm', 'peaks', 'peakHold',
             'battery48', 'designKwh', 'weight', 'body', 'loss', 'ecuTorque', 'distance', 'rollout',
             'carKind', 'follow', 'welcome', 'sportPulse', 'decorWith', 'nightDim', 'keep', 'flashAlerts', 'turnGlow', 'doorRed', 'doorCar', 'hazardRed', 'drive', 'easyEntry', 'speedUnit', 'pressUnit', 'powerUnit', 'torqueUnit', 'tempUnit', 'theme', 'layout', 'barHide', 'frameRate', 'renderer', 'advanced', 'speedRate', 'demo'];
         assert.deepStrictEqual(SPEC.settings.map((s) => s.key), want);
@@ -458,9 +458,16 @@ const checks = [
         stubDiag = null;
         assert.deepStrictEqual(got, { pendingTimeoutMs: 1500, retryBaseMs: 150, callTimeoutMs: 2000 });
     }],
+    ['5. oil and coolant tiles (Driving, 3rd column): the temperature, its source and peak; none given: said so, no NaN', async () => {
+        const t = await page(car(), null, { temps: { oil: { v: 101.4, from: 'the car', peak: 112 }, coolant: { v: 89.6, from: 'the car' } } });
+        ['Engine oil', 'Coolant', '101', '90'].forEach((x) => assert(t.some((s) => String(s).includes(x)), x + ' missing: ' + t.join(' | ')));
+        assert(t.some((s) => /Max 112/.test(s)) && !t.some((s) => /NaN|undefined/.test(s)), t.join(' | '));
+        const t2 = await page(car(), null, { temps: { oil: null, coolant: null } });
+        assert(t2.filter((s) => s === 'Not given by this car').length === 2 && !t2.some((s) => /NaN|undefined/.test(s)), t2.join(' | '));
+    }],
     ['5. real values: every column shows the car\'s numbers', async () => {
         const t = await page(car());
-        ['4123', '1.27', 'TARGET', '1.35', 'CHARGE', '66', '84', 'CHARGING', 'CONSUMPTION NOW', 'POWER', 'TORQUE'].forEach((x) => assert(has(t, x), x + ' missing: ' + t.join(' | ')));
+        ['4123', '1.27', 'TARGET', '1.35', 'CHARGE', '66', '84', 'CHARGING', 'Engine oil', 'POWER', 'TORQUE'].forEach((x) => assert(has(t, x), x + ' missing: ' + t.join(' | ')));
         assert(!t.some((x) => /NaN|undefined|null/.test(x)), t.join(' | '));
     }],
     ['5. missing values: -- and the reason, never NaN', async () => {
@@ -481,142 +488,6 @@ const checks = [
         const t = await page(car(), {}, { has48: false });
         assert(!t.includes('48 V battery'), '48 V panel drawn');
         assert(t.includes('12 V battery'));
-    }],
-    ['5. Trip card (Cockpit +): consumption now, distance, time, fuel and cost of the trip, today and the month', async () => {
-        const d = car(); d.speed = 100;
-        const trip = { start: 0, end: 51 * 60000, km: 42.3, fuel: 3.1, cost: 5.74 };
-        const t = await page(d, {}, { trip: { lph: 8, approx: false, cur: '\u20ac', trip, today: 8.2, month: 20.35 } });
-        ['Trip', 'CONSUMPTION NOW', '8.0', 'l/100 km', 'DISTANCE', 'TIME', 'FUEL USED', 'FUEL COST', '5.74', 'TODAY', 'MONTH', '20.35'].forEach((x) => assert(has(t, x), x + ' missing: ' + t.join(' | ')));
-        assert(has(t, '0:51') && has(t, '42.3 km') && has(t, '3.1 l'), t.join(' | '));
-        assert(!t.some((x) => /NaN|undefined|null/.test(x)), t.join(' | '));
-        // standing: l/h; the scaling from fewer than three trips: "~"; no flow, no trip: --
-        const t2 = await page(Object.assign(car(), { speed: 0 }), {}, { trip: { lph: 0.9, approx: true, trip: null } });
-        assert(has(t2, '~0.9') && has(t2, 'l/h'), t2.join(' | '));
-        const t3 = await page(car(), {}, { trip: { lph: null, trip: null } });
-        assert(!t3.some((x) => /NaN|undefined|null/.test(x)) && t3.includes('--'), t3.join(' | '));
-        // mph: miles per gallon
-        const t4 = await page(Object.assign(car(), { speed: 100 }), { speedUnit: 'mph' }, { trip: { lph: 8, trip } });
-        assert(has(t4, 'mpg') && has(t4, '26.3'), t4.join(' | '));
-    }],
-    ['5. flow.js: the counter, the scaling learned from a trip, a gap starts again', async () => {
-        const { Flow } = appModule('flow');
-        const f = new Flow();
-        f.feed(100, 0); f.feed(200, 1000); f.feed(300, 2000);
-        assert.strictEqual(f.total, 200); assert.strictEqual(f.lph(2000), null, 'no scaling yet: no figure');
-        assert.strictEqual(f.learnTrip(4, 1000, 60), false, 'under 5 l: not a ratio');
-        assert.strictEqual(f.learnTrip(6, 1000, 40), false, 'under 50 km: not a ratio');
-        assert.strictEqual(f.learnTrip(6, 2000, 80), true); assert(f.approx);
-        assert(Math.abs(f.k - 0.003) < 1e-9);
-        assert(Math.abs(f.lph(2000) - 0.3) < 1e-9, 'rate 100 counts/s x 0.003: ' + f.lph(2000));   // (100 counts a second)
-        assert.strictEqual(f.lph(9000), 0, 'the counter stopped: 0');
-        f.learnTrip(6, 2000, 80); f.learnTrip(6, 2000, 80); assert(!f.approx, 'three trips: sure');
-        f.feed(500, 20000); assert.strictEqual(f.gaps, 1, 'a long gap');
-        f.feed(100, 21000); assert.strictEqual(f.total, 200, 'a reset (-400 counts) is not added');
-        const g = new Flow(JSON.parse(JSON.stringify(f))); assert.strictEqual(g.k, f.k); assert.strictEqual(g.ratios.length, 3);
-    }],
-    ['5b. flow.js: the scaling learned from the engine unit (OBD 5E), shown until then, kept across starts', async () => {
-        const { Flow } = appModule('flow');
-        const f = new Flow(null);
-        let t = 1000, raw = 0;
-        const step = (lph) => { raw = (raw + Math.round(lph / 0.0036 / 4)) % 65536; t += 250; f.feed(raw, t); };   // 0.0036 l/h per (count/s): k = 0.000001 l per count
-        for (let i = 0; i < 12; i++) step(10);
-        assert.strictEqual(f.lph(t), null, 'no scaling and no engine-unit figure yet');
-        f.feedDme(10, t);
-        assert(Math.abs(f.lph(t + 100) - 10) < 0.01, 'the unit\'s own figure is shown until the scaling is learned');
-        assert.strictEqual(f.approx, false);
-        let learned = false;
-        for (let i = 0; i < 40 && !learned; i++) { for (let j = 0; j < 4; j++) step(10); learned = f.feedDme(10, t); }
-        assert(learned && f.dmeK > 0, 'ten agreeing ratios give the scaling');
-        assert(Math.abs(f.dmeK - 1e-6) / 1e-6 < 0.05, 'litres per count ' + f.dmeK);
-        assert.strictEqual(f.wantsDme(t), false, 'asked again only after 10 minutes');
-        assert.strictEqual(f.wantsDme(t + 11 * 60000), true);
-        assert.strictEqual(f.learnTrip(30, 3e7, 400), false, 'the tank\'s scaling no longer changes it');
-        const g = new Flow(JSON.parse(JSON.stringify(f)));
-        assert.strictEqual(g.dmeK, f.dmeK);
-        assert.strictEqual(g.approx, false);
-        const bad = new Flow(null);   // the figures do not agree: not a counter
-        let b = 1000, rw = 0;
-        for (let i = 0; i < 60; i++) { rw = (rw + 2000) % 65536; b += 250; bad.feed(rw, b); bad.feedDme(i % 2 ? 5 : 40, b); }
-        assert.strictEqual(bad.dmeK, null);
-        assert(SPEC.config.dme.fuelRate.some((c) => c.obd === '5E' && c.factor === 0.05), 'OBD 5E candidate in app.json');
-        // 5656 (the engine unit's own flow, as Live Data and Redline read it) goes first: u16 x 0.00119209 ml/s in l/h
-        const c56 = SPEC.config.dme.fuelRate[0];
-        assert(c56.did === '5656' && Math.abs(c56.factor - 0.00119209 * 3.6) < 1e-9, 'DID 5656 first in fuelRate');
-        assert(Math.abs(2330 * c56.factor - 10) < 0.01, '2330 counts = 10 l/h');
-    }],
-    ['5c. reads.js: the engine unit\'s l/h is asked in the background, with the engine running, until the scaling is learned', async () => {
-        const { Reads } = appModule('reads');
-        let clock = 100000, asked = 0, wants = true;
-        const put = [];
-        const values = { live: { rpm: 2000, rpmT: clock, speed: 60 } };
-        const reader = { key: (c) => c.obd || c.did, read: async () => { asked++; return 12; }, raws: {}, pick: {} };
-        const mk = (o) => new Reads(Object.assign({ link: { available: true }, reader, values, settings: settingsOf({}), cfg: SPEC.config,
-            ui: { isVisible: () => false, onVisible() {} }, log: quiet, now: () => clock, dataDir: tmp('bg'), active: () => false,
-            fuel: { wants: () => wants, put: (x) => put.push(x) } }, o));
-        const r = mk({});
-        await r.bgFuel();
-        assert.strictEqual(asked, 1, 'asked with the app hidden');
-        assert.deepStrictEqual(put, [12]);
-        await r.bgFuel();
-        assert.strictEqual(asked, 1, 'not twice within a second');
-        clock += 1500; wants = false; await r.bgFuel();
-        assert.strictEqual(asked, 1, 'not asked once the scaling is learned');
-        clock += 1500; wants = true; values.live.rpm = 0; await r.bgFuel();
-        assert.strictEqual(asked, 1, 'not asked with the engine off');
-        values.live.rpm = 2000; values.live.rpmT = clock;
-        const shown = mk({ active: () => true, ui: { isVisible: () => true, onVisible() {} } });
-        await shown.bgFuel();
-        assert.strictEqual(asked, 1, 'on screen the round asks it, not the background');
-    }],
-    ['5a. trips: RUB and other big-unit currencies use their own price setting', async () => {
-        const { Trips } = appModule('trips');
-        const mk = (o) => new Trips({ dataDir: tmp('big'), log: quiet, settings: settingsOf(o), now: () => 0 });
-        assert.strictEqual(mk({ fuelPrice: 1.85, fuelPriceBig: 60, currency: 'RUB' }).price(), 60);
-        assert.strictEqual(mk({ fuelPrice: 1.85, fuelPriceBig: 60, currency: 'EUR' }).price(), 1.85);
-        assert.strictEqual(mk({ fuelPrice: 1.85, fuelPriceBig: 0, currency: 'CZK' }).price(), 0);
-    }],
-    ['5d. the fuel price sheet: exact to the hundredth, kept in the settings, the older lists as a fallback', async () => {
-        const { Trips } = appModule('trips');
-        const { priceSheet, knobStep } = appModule('price');
-        const S = settingsOf({ fuelPrice: 1.85, fuelPriceBig: 60, currency: 'RUB', fuelPriceExact: -1 });
-        const tb = new Trips({ dataDir: tmp('ps'), log: quiet, settings: S, now: () => 0 });
-        assert.strictEqual(tb.price(), 60, 'not chosen in the sheet: the older setting');
-        const setPrice = (v) => S.set('fuelPriceExact', Math.round(Math.min(999, Math.max(0, v)) * 100) / 100);
-        let kept = 0;
-        const sh = priceSheet({ price: () => tb.price(), currency: () => 'RUB', nudge: (by) => setPrice(tb.price() + by), keep: () => { kept++; } });
-        sh.move(1);                                       // 60: the knob steps 1
-        assert.strictEqual(tb.price(), 61);
-        setPrice(1.85); sh.move(1); sh.move(1);           // under 20: 0.10
-        assert.strictEqual(tb.price(), 2.05);
-        setPrice(2.05 + 0.01); assert.strictEqual(tb.price(), 2.06);
-        assert.strictEqual(knobStep(19.99), 0.1); assert.strictEqual(knobStep(62), 1); assert.strictEqual(knobStep(250), 10);
-        setPrice(0); assert.strictEqual(tb.price(), 0, '0: no cost shown (not the older setting)');
-        setPrice(-5); assert.strictEqual(tb.price(), 0);
-        assert.strictEqual(sh.press(), 'close'); assert.strictEqual(kept, 1);
-        const rec = { texts: [], clear() {}, roundRect() {}, strokeRoundRect() {}, text(t) { this.texts.push(t); } };
-        const targets = sh.draw(rec, { bg: '#000', text: '#fff', dim: '#888', accent: '#28f' });
-        assert.strictEqual(targets.length, 9, '8 step buttons and Keep');
-        assert(rec.texts.indexOf('0.00') >= 0);
-    }],
-    ['5. trips: cost = litres x price, per trip, today, the month, since refuelling; no price: none', async () => {
-        const { Trips } = appModule('trips');
-        let clock = Date.UTC(2026, 10, 28, 12, 0, 0);
-        const S = settingsOf({ fuelPrice: 1.85, currency: 'EUR' });
-        const tb = new Trips({ dataDir: tmp('cost'), log: quiet, settings: S, now: () => clock });
-        let n = { total: 0, gaps: 0 }; tb.counter = () => n;
-        const seen = []; tb.onClosed = (s) => seen.push(s);
-        tb.fuel(40);
-        tb.tick({ speed: 80, condition: 8 });
-        for (let i = 0; i < 1800; i++) { clock += 1000; n.total += 10; tb.tick({ speed: 80, condition: 8 }); if (i === 900) tb.fuel(38); }
-        tb.fuel(36);
-        const cur = tb.shown(); assert(cur.live && cur.fuel === 4, 'fuel ' + cur.fuel);
-        assert.strictEqual(cur.cost, 7.4, '4 l x 1.85'); assert.strictEqual(cur.cnt, 18000);
-        for (let i = 0; i < 70; i++) { clock += 1000; tb.tick({ speed: 0, condition: 1 }); }
-        assert(!tb.current && seen.length === 1 && seen[0].cost === 7.4 && seen[0].price === 1.85, JSON.stringify(seen));
-        assert.strictEqual(tb.today().cost, 7.4); assert.strictEqual(tb.months()[0].cost, Math.round(tb.months()[0].fuel * 1.85 * 100) / 100);
-        S.S.fuelPrice = 0;
-        assert.strictEqual(tb.price(), 0); assert.strictEqual(tb.today().cost, 7.4, 'the trip keeps the price it had');
-        assert.strictEqual(tb.months()[0].cost, null, 'no price: no month cost');
     }],
 ];
 
@@ -887,7 +758,7 @@ checks.push(
         assert.strictEqual(v.slip(), null, 'below 5 km/h');
         w.Powertrain.ActualValueRPMWheel({ actualValueRPMWheelFLH: 65535, actualValueRPMwheelFRH: 1010, actualValueRPMWheelRLH: 1000, actualValueRPMWheelRRH: 1000 });
     }],
-    ['2.0 #1 tabs: Driving, Performance, Seats, M View, Trips, then Ambient config\'s three (no Favourites, no Strobe); each tab drawn', async () => {
+    ['2.0 #1 tabs: Driving, Performance, Seats, M View, Batteries, then Ambient config\'s three (no Favourites, no Strobe); each tab drawn', async () => {
         fakeAmb.calls = [];
         const b = await boot(tmp('tabs'));
         assert(fakeAmb.calls.indexOf('background {"strobe":false}') >= 0, 'the ambient service without the strobe: ' + fakeAmb.calls.join(' | '));
@@ -975,230 +846,15 @@ checks.push(
         assert(fakeAmb.calls.indexOf('background {"strobe":false}') >= 0 && fakeAmb.calls.some((c) => /^mount/.test(c)), fakeAmb.calls.join(' | '));
         assert((await b.draw()).includes('AMBIENT'));
     }],
-    ['2.9.0 trips: a drive cycle from the car\'s state, distance from the speed or the odometer, fuel with a refuel, resumed after a short stop', async () => {
-        const { Trips, END_MS, RESUME_MS, IDLE_MS } = appModule('trips');
-        let clock = Date.UTC(2026, 10, 25, 8, 0, 0);
-        const lines = [], log = { info: (m) => lines.push(m), warn: (m) => lines.push('WARN ' + m) };
-        const dir = tmp('trips'), mk = (o) => new Trips(Object.assign({ dataDir: dir, log, now: () => clock }, o));
-        const run = (tb, s, kmh, cond) => { for (let i = 0; i < s; i++) { clock += 1000; tb.tick({ speed: kmh, condition: cond }); } };
-        let tb = mk();
-        run(tb, 5, 0, 5);
-        assert(!tb.current, 'living, not ready to drive: no trip');
-        run(tb, 1, 0, 10);
-        assert(tb.current, 'ready to drive: a trip');
-        tb.fuel(40);
-        run(tb, 600, 60, 10);                                        // 10 minutes at 60 km/h
-        tb.fuel(35); tb.fuel(55); tb.fuel(50);                        // 5 l used, a refuel to 55, 5 l more
-        run(tb, 30, 0, 12);                                          // ending drive readiness...
-        assert(tb.current, 'not ended at once');
-        run(tb, END_MS / 1000 + 1, 0, 5);
-        assert(!tb.current && tb.trips.length === 1, 'ended once out of drive readiness for END_MS');
-        let x = tb.trips[0];
-        assert(Math.abs(x.km - 10) < 0.2 && x.kmFrom === 'speed' && x.top === 60 && Math.abs(x.movingS - 600) <= 2, JSON.stringify(x));
-        assert(x.fuel === 10 && x.refuelled && x.per100 === null, 'fuel before and after the refuel, no consumption under 20 km: ' + JSON.stringify(x));
-        // driven again within RESUME_MS: the same trip goes on (an engine-off stop)
-        clock += RESUME_MS - 120000; run(tb, 1, 0, 10);                     // (3 min from leaving drive readiness: 91 s gone already)
-        assert(tb.current && tb.current.start === x.start && tb.trips.length === 0, 'resumed: ' + tb.trips.length);
-        run(tb, 900, 80, 10); run(tb, END_MS / 1000 + 1, 0, 5);
-        x = tb.trips[0];
-        assert(tb.trips.length === 1 && Math.abs(x.km - 30) < 0.3 && x.per100 !== null && x.top === 80, 'one trip, 30 km, consumption now: ' + JSON.stringify(x));
-        // the odometer, when the car sends it, counts the distance
-        clock += RESUME_MS + 1000; tb.odometer(1000); run(tb, 1, 0, 10); run(tb, 300, 100, 10); tb.odometer(1009); run(tb, END_MS / 1000 + 1, 0, 5);
-        assert(tb.trips.length === 2 && tb.trips[0].km === 9 && tb.trips[0].kmFrom === 'odometer', JSON.stringify(tb.trips[0]));
-        // a G26 (2.9.1): the first reading bogus (1024), the real one later; the odometer first read mid-trip
-        clock += RESUME_MS + 1000; run(tb, 1, 0, 10); run(tb, 600, 60, 10); tb.odometer(1024, 'SecureMileage'); run(tb, 600, 60, 10); tb.odometer(35748, 'SecureMileage'); tb.odometer(99, 'Kombi'); run(tb, END_MS / 1000 + 1, 0, 5);
-        assert(tb.trips[0].kmFrom === 'speed' && Math.abs(tb.trips[0].km - 20) < 0.3, 'an odometer that disagrees with the speed: the speed\'s 20 km: ' + JSON.stringify(tb.trips[0]));
-        assert(lines.some((m) => /trips: ended, 20\.0 km \(speed\).*odometer \d+ > 35748/.test(m)) && lines.some((m) => /odometer SecureMileage 35748 km/.test(m)) && lines.some((m) => /odometer from SecureMileage/.test(m)) && tb.odoSrc === 'SecureMileage', lines.slice(-4).join(' | '));
-        {
-            const tm = new Trips({ dataDir: tmp('trips-mid'), log, now: () => clock });
-            run(tm, 1, 0, 10); run(tm, 300, 72, 10); tm.odometer(35748); run(tm, 600, 72, 10); tm.odometer(35760); run(tm, END_MS / 1000 + 1, 0, 5);
-            assert(tm.trips[0].kmFrom === 'odometer' && tm.trips[0].km === 18, 'first read 6 km in: 6 km + the odometer\'s 12: ' + JSON.stringify(tm.trips[0]));
-        }
-        // a few metres (woken and parked again): not kept
-        clock += RESUME_MS + 1000; run(tb, 1, 0, 10); run(tb, 5, 5, 10); run(tb, END_MS / 1000 + 1, 0, 5);
-        assert.strictEqual(tb.trips.length, 3, 'a trip under 0.2 km not kept');
-        // the app stopped mid-trip: resumed by the next start within RESUME_MS, else ended at its last save
-        clock += RESUME_MS + 1000; run(tb, 1, 0, 10); run(tb, 120, 90, 10); tb.save();
-        const started = tb.current.start;
-        tb = mk(); clock += 60000; run(tb, 1, 0, 10);
-        assert(tb.current && tb.current.start === started, 'resumed after the app restarted');
-        run(tb, 60, 90, 10); tb.save();
-        tb = mk(); clock += RESUME_MS + 60000; run(tb, 1, 0, 10);
-        assert(tb.current && tb.current.start !== started && tb.trips[0].start === started && Math.abs(tb.trips[0].km - 4.5) < 0.2, 'too late: the old one ended, a new one: ' + JSON.stringify(tb.trips[0]));
-        // a car that sends no state: moving starts it, IDLE_MS standing ends it
-        const nd = tmp('trips-nostate'); let t2 = new Trips({ dataDir: nd, log, now: () => clock });
-        run(t2, 10, 0, undefined); assert(!t2.current, 'standing, no state: no trip');
-        run(t2, 120, 50, undefined); assert(t2.current, 'moving: a trip');
-        run(t2, IDLE_MS / 1000 + 2, 0, undefined); assert(!t2.current && t2.trips.length === 1, 'standing IDLE_MS: ended');
-        // as in Live Data: the last 5 trips are kept, the totals go on counting (and outlive the list)
-        const td = tmp('trips-totals'); let t3 = new Trips({ dataDir: td, log, now: () => clock });
-        for (let n = 0; n < 7; n++) { run(t3, 60, 60, 8); run(t3, 61, 0, 3); run(t3, 200, 0, 3); }
-        assert(t3.trips.length === 5, 'the list: ' + t3.trips.length);
-        const ta = t3.totals('all'), tt = t3.totals('today');
-        assert(ta.n === 7 && ta.km > 6.5 && tt.n === 7 && Math.abs(tt.km - ta.km) < 1e-9, JSON.stringify([ta, tt]));
-        t3 = new Trips({ dataDir: td, log, now: () => clock });
-        assert(t3.trips.length === 5 && t3.totals('all').n === 7 && t3.totals('week').n === 7, 'after a restart');
-        clock += 40 * 86400000;
-        assert(t3.totals('month').n === 0 && t3.totals('all').n === 7, 'a month on: the 30 days empty, all kept');
-        // the litres from the fuel flow added up (as Live Data), so a short trip has them too: 6 km at 10 l/h for 6 min = 1 l
-        const tf = tmp('trips-flow'); const t5 = new Trips({ dataDir: tf, log, now: () => clock, settings: { get: (k) => (k === 'fuelPriceExact' ? 1.8 : null) } });
-        for (let i = 0; i < 360; i++) { clock += 1000; t5.tick({ speed: 60, condition: 8, lph: 10 }); }
-        const sf = t5.shown();
-        assert(sf.fuelFrom === 'flow' && Math.abs(sf.fuel - 1) < 0.02 && sf.per100 > 16 && sf.per100 < 17.2 && Math.abs(sf.cost - 1.8) < 0.05, JSON.stringify(sf));
-        for (let i = 0; i < 100; i++) { clock += 1000; t5.tick({ speed: 0, condition: 3, lph: 0 }); }
-        assert(t5.trips.length === 1 && t5.trips[0].fuelFrom === 'flow' && t5.totals('today').fuel > 0.9 && t5.totals('today').per100 > 16, 'the total: ' + JSON.stringify(t5.totals('today')));
-        const tn = tmp('trips-noflow'); const t6 = new Trips({ dataDir: tn, log, now: () => clock });
-        for (let i = 0; i < 360; i++) { clock += 1000; t6.tick({ speed: 60, condition: 8, lph: null }); }
-        assert(t6.shown().fuelFrom === null && t6.shown().fuel === null, 'no flow, no tank: no litres ' + JSON.stringify(t6.shown()));
-        // a book from before the totals (more than 5 trips) is added up once, then cut to 5
-        fs.writeFileSync(path.join(tmp('trips-old'), 'x'), '');
-        const od = tmp('trips-old2'), now0 = clock;
-        const old = []; for (let n = 0; n < 8; n++) old.push({ start: now0 - (n + 1) * 3600000, end: now0 - (n + 1) * 3600000 + 600000, km: 5, movingS: 400, top: 80, fuel: null, per100: null, price: null, cost: null });
-        fs.writeFileSync(path.join(od, 'trips.json'), JSON.stringify({ v: 1, trips: old }));
-        const t4 = new Trips({ dataDir: od, log, now: () => now0 });
-        assert(t4.trips.length === 5 && t4.totals('all').n === 8 && Math.abs(t4.totals('all').km - 40) < 1e-9, JSON.stringify(t4.totals('all')));
-        // the month, and the tab (km and mph) with nothing undefined
-        const m = tb.months()[0];
-        assert(m.key === '2026-11' && m.trips >= 4 && m.km > 40, JSON.stringify(m));
-        const draw = async (tr, unit) => { tr.settings = { get: (k) => (k === 'speedUnit' ? unit : null) }; return textsOf(() => tr.draw(new Canvas(1600, 520), themes.theme('m_tricolour'))); };
-        for (const u of ['kmh', 'mph']) {
-            const tx = await draw(tb, u);
-            assert((u === 'mph' || (tx.includes('This trip') && tx.includes('Totals'))) && !tx.some((q) => /NaN|undefined|null|^0 l$/.test(q)), u + ': ' + tx.join(' | '));      // (titles cached after the first draw)
-            assert(tx.some((q) => (u === 'mph' ? / mi$/ : / km$/).test(q)), u + ' distance unit: ' + tx.join(' | '));
-        }
-        const empty = await draw(new Trips({ log, now: () => clock }), 'kmh');
-        assert(empty.includes('No trip yet') && !empty.some((q) => /NaN|undefined/.test(q)), empty.join(' | '));
-    }],
-    ['3.1.1 trips: impossible kept trips dropped, no odometer from last night, the month\'s fuel from the tank\'s lowest level', async () => {
-        const { Trips, END_MS, RESUME_MS } = appModule('trips');
-        let clock = Date.UTC(2026, 10, 27, 9, 58, 0);
-        const lines = [], log = { info: (m) => lines.push(m), warn: (m) => lines.push('WARN ' + m) };
-        const run = (tb, s, kmh, cond) => { for (let i = 0; i < s; i++) { clock += 1000; tb.tick({ speed: kmh, condition: cond }); } };
-        // trips kept by 2.9.x with two odometers mixed: dropped as they load, and the file saved without them
-        const dir = tmp('trips-bad'), min = 60000, t0 = Date.UTC(2026, 10, 25, 21, 0, 0);
-        fs.writeFileSync(path.join(dir, 'trips.json'), JSON.stringify({ v: 1, trips: [
-            { start: t0, end: t0 + 41 * min, km: 34724, top: 110, kmFrom: 'odometer' },
-            { start: t0 - 3600000, end: t0 - 3600000 + 34 * min, km: 28.9, top: 90, kmFrom: 'speed' },
-            { start: t0 - 7200000, end: t0 - 7200000 + 5 * min, km: 1636, top: 60, kmFrom: 'odometer' }] }));
-        let tb = new Trips({ dataDir: dir, log, now: () => clock });
-        assert(tb.trips.length === 1 && tb.trips[0].km === 28.9, 'the possible one kept: ' + JSON.stringify(tb.trips));
-        assert(lines.some((m) => /WARN trips: 2 trip\(s\) dropped.*34724 km in 41 min/.test(m)), lines.join(' | '));
-        assert.strictEqual(JSON.parse(fs.readFileSync(path.join(dir, 'trips.json'), 'utf8')).trips.length, 1, 'saved without them');
-        // last night's odometer, a km counted after that trip ended: a parked start is no 1.0 km trip
-        const nd = tmp('trips-night');
-        tb = new Trips({ dataDir: nd, log, now: () => clock });
-        tb.odometer(77779, 'Kombi');
-        clock += 15 * 3600000;
-        run(tb, 1, 0, 10); run(tb, 20, 0, 10); tb.odometer(77780, 'Kombi'); run(tb, 60, 0, 10); run(tb, END_MS / 1000 + 1, 0, 5);
-        assert.strictEqual(tb.trips.length, 0, 'not kept: ' + JSON.stringify(tb.trips));
-        // the reading the car gives as it wakes still counts: 77780 a moment before the start, 77789 at the end
-        clock += RESUME_MS + 1000; tb.odometer(77780, 'Kombi'); run(tb, 1, 0, 10); run(tb, 540, 60, 10); tb.odometer(77789, 'Kombi'); run(tb, END_MS / 1000 + 1, 0, 5);
-        assert(tb.trips[0].km === 9 && tb.trips[0].kmFrom === 'odometer', JSON.stringify(tb.trips[0]));
-        // a whole km of the odometer against a car that hardly moved: the speed's count
-        clock += RESUME_MS + 1000; tb.odometer(77789, 'Kombi'); run(tb, 1, 0, 10); run(tb, 20, 50, 10); tb.odometer(77790, 'Kombi'); run(tb, END_MS / 1000 + 1, 0, 5);
-        assert(tb.trips[0].kmFrom === 'speed' && tb.trips[0].km < 0.5, JSON.stringify(tb.trips[0]));
-        // the month's fuel: the tank's new lowest levels only (36 > 35 > 36 > 35 > 34: 2 l, not 3), kept across a restart
-        const fd = tmp('trips-fuel');
-        tb = new Trips({ dataDir: fd, log, now: () => clock });
-        tb.fuel(36); run(tb, 1, 0, 10); run(tb, 600, 60, 10);
-        [35, 36, 35, 34].forEach((l) => { tb.fuel(l); run(tb, 60, 60, 10); });
-        run(tb, END_MS / 1000 + 1, 0, 5);
-        assert.strictEqual(tb.months()[0].fuel, 2, 'month: ' + JSON.stringify(tb.months()[0]));
-        tb = new Trips({ dataDir: fd, log, now: () => clock });
-        tb.fuel(33);
-        assert.strictEqual(tb.months()[0].fuel, 3, 'after a restart: the litre lost meanwhile counts too: ' + JSON.stringify(tb.months()[0]));
-        // a trip under 20 km: no litres shown for it (whole litres: 0, 1 or 2 by rounding)
-        const tx = await textsOf(() => tb.draw(new Canvas(1600, 520), themes.theme('m_tricolour')));
-        assert(tx.includes('from 20 km') && !tx.some((q) => /^<1 l$|^[0-9]+ l$/.test(q) && q !== '3 l'), tx.join(' | '));
-    }],
-    ['3.1.2 local time: the offset from the HMI\'s AutoTime (the head unit\'s clock is UTC), kept across starts; the Trips tab in local time', async () => {
-        const { LocalTime } = require(path.join(KIT, 'localtime.js'));
-        const { Trips } = appModule('trips');
-        let clock = Date.UTC(2026, 10, 27, 12, 29, 7);
-        const lines = [], log = { info: (m) => lines.push(m), warn: (m) => lines.push('WARN ' + m) };
-        const dir = tmp('localtime');
-        let lt = new LocalTime({ dataDir: dir, log, now: () => clock });
-        // Poland in winter: the HMI shows 13:29 while UTC is 12:29 (seconds and a late sample: still the nearest 15 min)
-        assert.strictEqual(lt.fromLocal({ date: { day: 27, month: 11, year: 2026 }, time: { hour: 13, minute: 29, second: 41 } }), 3600000);
-        assert(lines.some((m) => /local time: UTC\+1$/.test(m)), lines.join(' | '));
-        assert.strictEqual(lt.at(clock).getUTCHours(), 13, 'a moment read in local time');
-        // nonsense refused, the offset kept
-        assert.strictEqual(lt.fromLocal({ date: { day: 0, month: 13, year: 0 }, time: { hour: 99 } }), null);
-        assert.strictEqual(lt.fromLocal({ date: { day: 29, month: 11, year: 2026 }, time: { hour: 13, minute: 29, second: 0 } }), null, 'two days off: not taken');
-        assert.strictEqual(lt.offsetMs(clock), 3600000);
-        // kept for the next start: local from the first draw, before AutoTime comes again
-        lt = new LocalTime({ dataDir: dir, log, now: () => clock });
-        assert.strictEqual(lt.offsetMs(clock), 3600000, 'kept across starts');
-        // India: +5:30
-        assert.strictEqual(new LocalTime({ log, now: () => clock }).fromLocal({ date: { day: 27, month: 11, year: 2026 }, time: { hour: 17, minute: 59, second: 0 } }), 5.5 * 3600000);
-        // the Trips tab: a trip started 12:29 UTC shows 13:29, and one at 23:30 UTC on 30 Nov counts in December
-        const run = (tb, s, kmh, cond) => { for (let i = 0; i < s; i++) { clock += 1000; tb.tick({ speed: kmh, condition: cond }); } };
-        const tb = new Trips({ dataDir: tmp('trips-local'), log, now: () => clock, localTime: lt });
-        run(tb, 1, 0, 10); run(tb, 600, 60, 10); run(tb, 70, 0, 5);
-        const tx = await textsOf(() => tb.draw(new Canvas(1600, 520), themes.theme('m_tricolour')));
-        assert(tx.some((q) => /^27 Nov {2}13:29/.test(q)) && !tx.some((q) => /12:29/.test(q)), tx.join(' | '));
-        clock = Date.UTC(2026, 10, 30, 23, 30, 0);
-        run(tb, 1, 0, 10); run(tb, 600, 60, 10); run(tb, 70, 0, 5);
-        assert.deepStrictEqual(tb.months().map((m) => m.key + ':' + m.trips), ['2026-12:1', '2026-11:1'], JSON.stringify(tb.months()));
-    }],
     ['3.1.3 every signal Cockpit watches is in app.json "signals" (the SDK refuses the others: they never come)', async () => {
         unlisted.length = 0;
         const b = await boot(tmp('manifest'), { settings: { demo: 'off' } });
         await new Promise((r) => setTimeout(r, 50));
         assert(b && unlisted.length === 0, 'not listed: ' + unlisted.join(', '));
     }],
-    ['2.9.0 since refuelling: a refuel (also a litre at a time at the pump, or while the app was off) starts a count: distance, fuel, consumption', async () => {
-        const { Trips } = appModule('trips');
-        let clock = Date.UTC(2026, 10, 25, 8, 0, 0);
-        const lines = [], log = { info: (m) => lines.push(m), warn: (m) => lines.push('WARN ' + m) };
-        const dir = tmp('refuel'), mk = () => new Trips({ dataDir: dir, log, now: () => clock });
-        const run = (tb, s, kmh, cond) => { for (let i = 0; i < s; i++) { clock += 1000; tb.tick({ speed: kmh, condition: cond }); } };
-        let tb = mk();
-        tb.fuel(20); tb.fuel(21); tb.fuel(20);
-        assert.strictEqual(tb.sinceRefuel(), null, 'no refuel seen yet');
-        const empty = await textsOf(() => tb.draw(new Canvas(1600, 520), themes.theme('m_tricolour')));
-        assert(empty.includes('Counts from the next refuel'), empty.join(' | '));
-        // at the pump, the app running: the level climbs a litre at a time to 55
-        tb.odometer(1000);
-        for (let l = 21; l <= 55; l++) { clock += 5000; tb.fuel(l); }
-        let r = tb.sinceRefuel();
-        assert(r && r.fuel === 0 && r.km === 0 && lines.filter((m) => /refuelled/.test(m)).length === 1, 'one refuel, counted from the full tank: ' + JSON.stringify(r) + ' ' + lines.join(' | '));
-        // driven 450 km (odometer), 30 l used: 6.7 l/100
-        run(tb, 1, 0, 10); run(tb, 16200, 100, 10); tb.odometer(1450); tb.fuel(40); tb.fuel(25); run(tb, 62, 0, 5);
-        r = tb.sinceRefuel();
-        assert(r.km === 450 && r.kmFrom === 'odometer' && r.fuel === 30 && r.per100 === 6.7, JSON.stringify(r));
-        // kept across a restart
-        tb.save(); tb = mk(); tb.odometer(1450); tb.fuel(25);
-        r = tb.sinceRefuel();
-        assert(r && r.km === 450 && r.fuel === 30, 'after a restart: ' + JSON.stringify(r));
-        // refuelled while the app wasn't running: the first level against the last one known
-        tb.save(); tb = mk(); clock += 3600000; tb.odometer(1452); tb.fuel(52);
-        r = tb.sinceRefuel();
-        assert(r && r.fuel === 0 && r.km === 0, 'a refuel between two starts: ' + JSON.stringify(r));
-        // without the odometer: the speed's distance; consumption only from 20 km
-        const d2 = tmp('refuel-speed'), t2 = new Trips({ dataDir: d2, log, now: () => clock });
-        t2.fuel(15); t2.fuel(50); run(t2, 1, 0, 10); run(t2, 360, 100, 10); t2.fuel(49);
-        r = t2.sinceRefuel();
-        assert(r.kmFrom === 'speed' && Math.abs(r.km - 10) < 0.2 && r.fuel === 1 && r.per100 === null, '10 km: no consumption yet: ' + JSON.stringify(r));
-        // a refuel during a trip, a litre at a time: the trip's fuel is what went before it and after it
-        t2.fuel(40); for (let l = 41; l <= 58; l++) t2.fuel(l); t2.fuel(55);
-        assert.strictEqual(t2.closed(t2.current).fuel, 13, 'trip fuel: 50 > 40, then 58 > 55: ' + JSON.stringify(t2.closed(t2.current)));
-        const tx = await textsOf(() => t2.draw(new Canvas(1600, 520), themes.theme('m_tricolour')));
-        assert(tx.some((q) => /^from 20 km$/.test(q)) || tx.some((q) => /l\/100$/.test(q)), tx.join(' | '));
-        assert(!tx.some((q) => /NaN|undefined|null/.test(q)), tx.join(' | '));
-    }],
-    ['2.9.0 the Trips tab: between M View and Ambient, End trip, off in Settings > Tabs', async () => {
-        const b = await boot(tmp('tripstab'));
-        const t4 = await b.tab(4);
-        assert(t4.includes('TRIPS') && (t4.includes('No trip yet') || t4.includes('Last trip') || t4.includes('This trip')), t4.join(' | '));
-        assert.strictEqual(b.rates[b.rates.length - 1], 1, 'Trips drawn once a second');
-        b.settings.set('tabTrips', false);
-        const t = await b.draw();
-        assert(!t.includes('TRIPS') && t.includes('GEAR · SHIFT AT'), 'switched off: gone, Driving shown: ' + t.join(' | '));
-    }],
-    ['3.2.0 the Batteries tab: after Trips, demo shows both batteries, off in Settings > Tabs, rate 2', async () => {
+    ['3.2.0 the Batteries tab: demo shows both batteries, off in Settings > Tabs, rate 2', async () => {
         const b = await boot(tmp('battab'));
-        const t = await b.tab(5);
+        const t = await b.tab(4);
         assert(t.includes('BATTERIES') && t.includes('High-voltage battery') && t.includes('12 V battery') && t.includes('DEMO'), t.join(' | '));
         assert(t.includes('POWER') && t.includes('HEALTH') && t.includes('VOLTAGE') && t.includes('TEMPERATURE') && !t.some((x) => /NaN|undefined/.test(x)), t.join(' | '));
         assert.strictEqual(b.rates[b.rates.length - 1], 2, 'Batteries drawn twice a second');
@@ -1370,7 +1026,7 @@ checks.push(
         assert(asked.slice(was).filter((a) => a === '18:1:5c').length === 1, 'oil from the DME once (then refused): ' + asked.slice(was).join(' '));
         assert(/Not given by this car/.test(m.why('oil')));
     }],
-    ['2.4 #4 tyres beside the Trip card: the car\'s TPMS in its own unit, "2.4/20" per tyre, a low one in the warning colour', async () => {
+    ['2.4 #4 tyres on the M View tab: the car\'s TPMS in its own unit, "2.4/20" per tyre, a low one in the warning colour', async () => {
         const { v, w } = signalRig();
         // a car set to psi: 35 psi (raw 350), its temperatures in deg F + 40 (68 F = 20 C)
         w.Vehicle.statusNewCurrentUnitsStatusExt({ unitOfMeasurementAirPressure: 'PSI', unitOfMeasurementTemperature: 'F' });
@@ -1380,10 +1036,6 @@ checks.push(
         const ty = v.live.tyres;
         assert(Math.abs(ty.FL.p - 2.4) < 0.01 && Math.abs(ty.FL.t - 20) < 0.01 && ty.RR.p === null, JSON.stringify(ty));
         assert(SPEC.signals['de.bmw.infotainment.vehicle.TPMS']._optional, 'TPMS optional (a car without it still installs)');
-        const d = car(); d.tyres = ty;
-        const tx = await page(d);
-        ['2.4/20', '2.7/20', '--/20'].forEach((x) => assert(tx.includes(x), x + ' missing: ' + tx.join(' | ')));
-        assert(tx.includes('Trip') && !tx.some((x) => /NaN|undefined/.test(x)));
         // the M View tab's tyre card: pressure, target, temperature per tyre
         const { MView } = appModule('mview');
         const mv = new MView({ reader: { key: () => '' }, values: { live: { tyres: ty, tyresT: Date.now() } }, cfg: SPEC.config.mview, settings: settingsOf(), log: quiet });
@@ -1718,7 +1370,7 @@ checks.push(
         const t0 = await b.draw();
         ['AMBIENT', 'ANIMATIONS', 'MODES'].forEach((x) => assert(t0.includes(x), x + ' missing: ' + t0.join(' | ')));
         assert(!t0.includes('RESET PEAKS'), 'no page buttons where the HMI has the bar');
-        const t3 = await b.tab(7);
+        const t3 = await b.tab(6);
         assert(t3.includes('AMBIENT TAB 1'), 'Animations as a tab: ' + t3.join(' | '));
     }],
     ['2.4.10 the side rail with the controller: pushed left opens it (the knob on its first row), right closes it', async () => {
@@ -1781,7 +1433,7 @@ checks.push(
             const cv = new Canvas(1600, 520); cv.extra = 49;
             draw.render(cv, themes.theme('m_tricolour'), car(), { settings: settingsOf(), peak: () => null, why: () => '', redline: 7000, scaleMax: 8000, has48: true, tabs: [], sel: 0 });
             const by = (n) => (bottoms.find((b) => b[0] === n) || [])[1];
-            ['Boost', 'Trip', '12 V battery'].forEach((n) => assert(Math.abs(by(n) - (512 + 49)) <= 1, n + ' to the screen\'s bottom: ' + JSON.stringify(bottoms)));
+            ['Boost', '12 V battery'].forEach((n) => assert(Math.abs(by(n) - (512 + 49)) <= 1, n + ' to the screen\'s bottom: ' + JSON.stringify(bottoms)));
             assert(by('Engine speed') > 270 && by('Engine speed') < 512, 'the upper panel grew by its share: ' + by('Engine speed'));
             assert(!bottoms.some((b) => b[1] > 512 + 50), 'none got the room twice: ' + JSON.stringify(bottoms));
         } finally { G.panel = panel; }
