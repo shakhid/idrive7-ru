@@ -711,7 +711,7 @@ async function rig(o) {
     if (o.hold) gate = new Promise((res) => { release = () => { gate = null; res(); }; });
     const ui = { vis: o.shown !== false, isVisible: (n) => n === 'MAIN' && ui.vis };
     const reads = new Reads({ link: lk, reader: new DidReader(lk), values, settings, cfg: SPEC.config, ui, log: { info: (m) => logged.push(m), warn: (m) => logged.push(m), error() {} }, now: () => clock, dataDir: tmp('reads-data'),
-        active: o.active === false ? () => false : undefined, yieldTo: o.yieldTo, hvTab: () => !!o.hvTab });
+        active: o.active === false ? () => false : undefined, yieldTo: o.yieldTo, hvTab: () => !!o.hvTab, hvDrive: () => !!o.hvDrive });
     // keep the car driving while time moves (the signals would)
     const keep = () => { if (o.driving) { values.put('speed', 50); values.put('rpm', 2000); } };
     const next = () => timers.slice().sort((a, b) => a.at - b.at)[0];
@@ -1208,6 +1208,26 @@ checks.push(
         assert(d.asked.every((q) => !/^7:DD/.test(q.key)), 'the high-voltage battery asked on the Driving tab');
         assert.strictEqual(d.reads.hvFresh().soc, null);
         d.done();
+    }],
+    ['3.3.0 a hybrid: with no 48 V battery the Driving tab asks the high-voltage battery too, and remembers that it answers', async () => {
+        const r = await rig({ driving: true, hvDrive: true, no48: true });
+        r.reads.bat.has48 = false;
+        r.start(); await r.run(20000);
+        assert(r.reads.hasHv(), 'hasHv'); assert.strictEqual(r.reads.hvFresh().soc, 72);
+        r.done();
+        const n = await rig({ driving: true, hvDrive: true });
+        n.reads.bat.has48 = true;       // a 48 V car: the high-voltage unit is not asked
+        n.start(); await n.run(20000);
+        assert(n.asked.every((q) => !/^7:DD/.test(q.key)) && !n.reads.hasHv(), 'a 48 V car asked the high-voltage battery');
+        n.done();
+        const x = await rig({ driving: true, hvDrive: true, no48: true, deadUntil: { 7: 1e9 } });      // no unit answers: given up after a few misses
+        x.reads.bat.has48 = false;
+        x.start(); await x.run(120000);
+        assert(!x.reads.hasHv() && x.reads.st.hasHv === false, 'given up: ' + x.reads.st.hasHv + ' miss ' + x.reads.missHv + ' asked ' + x.asked.filter((q) => /^7:DDBC/.test(q.key)).length);
+        const k = x.asked.filter((q) => /^7:DDBC/.test(q.key)).length;
+        await x.run(60000);
+        assert.strictEqual(x.asked.filter((q) => /^7:DDBC/.test(q.key)).length, k, 'still asking after giving up');
+        x.done();
     }],
     ['2.0 #2 the diagnostic link reads only on the Driving tab', async () => {
         const b = await boot(tmp('reads'), { settings: { demo: 'off' } });

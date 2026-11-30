@@ -179,6 +179,8 @@ function tyreGrid(cv, t, ty, u, c) {
 /* ---------- 4: 48 V battery over 12 V battery ---------- */
 function batteryColumn(cv, t, d, u, s, opts, c) {
     const show48 = s.get('battery48') === 'on' || (s.get('battery48') !== 'off' && opts.has48 !== false);
+    // a hybrid (no 48 V battery, the high-voltage one answers): its battery over the 12 V one
+    if (!show48 && opts.hasHv) { const [a, b] = halves(c); battery(cv, t, a, 'Traction battery', d.hv, 'hv', u, opts); battery(cv, t, b, '12 V battery', d.b12, 'b12', u, opts); return; }
     if (!show48) { battery(cv, t, c, '12 V battery', d.b12, 'b12', u, opts); return; }
     const [a, b] = halves(c);
     battery(cv, t, a, '48 V battery', d.b48, 'b48', u, opts);
@@ -189,7 +191,8 @@ function battery(cv, t, box, title, x, key, u, opts) {
     const B = require('./batteries');
     panelIn(cv, t, box, title);
     const e = box.e != null ? box.e : (box.ex || 0) / 2;
-    const is48 = key === 'b48', v = x || {}, st = B.state(v.a, is48 ? null : v.v), any = G.isNum(v.soc) || G.isNum(v.v);
+    const is48 = key === 'b48' || key === 'hv', v = x || {}, any = G.isNum(v.soc) || G.isNum(v.v);
+    const st = key === 'hv' ? (!G.isNum(v.kw) ? null : v.kw > 0.3 ? 'SUPPLYING' : v.kw < -0.3 ? 'CHARGING' : 'IDLE') : B.state(v.a, is48 ? null : v.v);
     const r = box.x + box.w - 22, l = box.x + 22;
     if (st) cv.text(st, r, box.y + 42, 20, STATE_COLOR(t, st), { align: 'right', font: 'bold', spacing: 1.5 });
     cv.text('CHARGE', l, box.y + 76, 18, t.dim, { font: 'bold', spacing: 1.2 });
@@ -200,13 +203,13 @@ function battery(cv, t, box, title, x, key, u, opts) {
     const w12 = !is48 && G.isNum(v.v) && G.isNum(v.a) ? v.v * v.a : null;
     // (a car with no unit that gives the 12 V current, opts.no12A: the voltage alone, the state from it above)
     const second = is48 ? '  ·  ' + sign(v.kw, 2, 'kW') : opts.no12A ? '' : '  ·  ' + sign(w12, 0, 'W');
-    cv.text(withUnit(v.v, is48 ? 1 : 2, 'V') + second, r, box.y + 100 + e / 2, 22, any ? t.text : t.dim, { align: 'right', font: 'bold' });
+    cv.text(withUnit(v.v, key === 'hv' ? 0 : is48 ? 1 : 2, 'V') + second, r, box.y + 100 + e / 2, 22, any ? t.text : t.dim, { align: 'right', font: 'bold' });
     // the charge as 10 segments, as eDrive's battery icon
     const sy = box.y + 150 + e, sw = (box.w - 44) / 10, f = G.isNum(v.soc) ? G.clamp(v.soc / 100, 0, 1) : 0;
     const col = !G.isNum(v.soc) ? t.tick : v.soc < 25 ? t.crit : v.soc < 45 ? t.warn : GO;
     for (let k = 0; k < 10; k++) cv.roundRect(l + k * sw, sy, sw - 5, 24, 3, f * 10 > k + 0.05 ? col : withAlpha(t.track || '#333', 0.9));
     // under the charge: health and temperature, or why there is nothing to show
-    const ht = (G.isNum(v.soh) ? G.fmt(v.soh, 0) + ' %' : '--') + ' · ' + withUnit(u.T(v.temp), 0, u.tU);
+    const ht = (G.isNum(v.soh) ? G.fmt(v.soh, 0) + ' %' : '--') + ' · ' + withUnit(u.T(key === 'hv' ? (v.temp && v.temp.avg) : v.temp), 0, u.tU);
     if (any) kv(cv, t, l, box.y + 204 + e, box.w - 44, 'HEALTH · TEMP', ht);
     else cv.text(opts.why(key), l, box.y + 204 + e, 18, t.dim);
 }

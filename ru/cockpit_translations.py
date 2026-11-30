@@ -29,7 +29,7 @@ PLUS_DESCRIPTION = ('Вкладки одного приложения: Движ�
 # cockpit_combo — оригинал snorkmitzumi с русским переводом; cockpit_plus — его доработка (стоимость топлива, карточка «Поездка»).
 APPS = {
     'cockpit_combo': {'version': UPSTREAM_VERSION, 'title': 'Cockpit', 'notice': ORIG_NOTICE, 'description': ORIG_DESCRIPTION},
-    'cockpit_plus': {'version': '1.3.0', 'title': 'Cockpit +', 'notice': PLUS_NOTICE, 'description': PLUS_DESCRIPTION},
+    'cockpit_plus': {'version': '1.3.1', 'title': 'Cockpit +', 'notice': PLUS_NOTICE, 'description': PLUS_DESCRIPTION},
 }
 
 
@@ -107,7 +107,7 @@ RUNTIME = {
     # draw.js
     'AXLE SLIP': 'ПРОБУКСОВКА ОСИ', 'FRONT AXLE': 'ПЕРЕДНЯЯ ОСЬ', 'FRONT PEAK': 'ПИК ПЕРЕДН.',
     'GEAR · SHIFT AT': 'ПЕРЕДАЧА · ПЕРЕКЛ. НА', 'HEALTH · TEMP': 'СОСТОЯНИЕ · ТЕМП.',
-    'Batteries': 'Батареи', 'High-voltage battery': 'Высоковольтная батарея', 'kWh': 'кВт·ч',
+    'Batteries': 'Батареи', 'High-voltage battery': 'Высоковольтная батарея', 'Traction battery': 'Тяговая батарея', 'kWh': 'кВт·ч',
     'Power (calc)': 'Мощность (расчёт)', 'RWD': 'Задний привод', 'xDrive card hidden in Settings': 'Карточка xDrive скрыта в настройках',
     'x1000 RPM': 'x1000 ОБ/МИН', ' RPM': ' ОБ/МИН', ' rpm': ' об/мин', ' rpm  ·  ': ' об/мин  ·  ', 'PEAK ': 'ПИК ',
     # perf.js
