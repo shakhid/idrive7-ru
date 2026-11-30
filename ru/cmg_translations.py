@@ -8,6 +8,8 @@ KEEP_UPSTREAM = set()  # ключи, у которых перевод ориги
 WORDS = {
     # Ambient config
     'Welcome sweep at start': 'Приветственная волна при запуске',
+    "Footwell lights white with a door open (the car's own entry light)": 'Подсветка зоны ног белая при открытой двери (штатная подсветка входа)',
+    "Footwell lights always the car's (keeps the white reading light)": 'Подсветка зоны ног всегда штатная (белая лампа для чтения сохраняется)',
     'Decor lights (dash, under the door trim) with': 'Декоративная подсветка (панель, под обшивкой двери) вместе с',
     'Upper lights': 'Верхняя подсветка',
     'Lower lights (like BMW)': 'Нижняя подсветка (как у BMW)',
