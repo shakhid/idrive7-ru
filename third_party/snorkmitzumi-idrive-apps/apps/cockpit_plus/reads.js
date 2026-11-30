@@ -36,6 +36,11 @@ const YIELD_MS = 600, YIELD_STEP = 50;
 // a value this old is not shown any more (the battery panels show the reason instead)
 // (the 12 V voltage and current a minute: one missed round no longer blanks them; 15 s before 2.1.0)
 const KEEP = { b48: 15000, v: 60000, a: 60000, soc: 10 * 60000, temp: 2 * 60000, soh: Infinity };
+// the high-voltage battery of the Batteries tab (eDrive's live.js): the charge, the pack voltage and current (the power), the health
+const HV_KEEP = { soc: 2 * 60000, v: 30000, a: 15000, soh: Infinity };
+const HV_KEYS = new Set(['hvSoc', 'hvSoh', 'hvV', 'hvI']);
+// what the Batteries tab asks: its own, the 12 V and the 48 V; the Driving tab's other values only while it shows
+const BAT_TAB_KEYS = new Set(['v12', 'i12', 'soc40', 'soc12', 't12', 'soh12', 'b48']);
 // the 12 V voltage and current, the 12 V panel's main values, asked again after 30 s (not 5 min) once they failed 3 times
 const BACKOFF_12 = 30000, RETRY_SOON = { v12: BACKOFF_12, i12: BACKOFF_12 };
 
@@ -45,7 +50,8 @@ class Reads {
         this.now = o.now || (() => Date.now());
         this.active = o.active || (() => true);           // false: nothing to read (the demo is on screen)
         this.fuel = o.fuel || null;                       // Cockpit +: { wants(): ask the engine unit's l/h now, put(lph) }
-        this.yieldTo = o.yieldTo || null;                 // true while the ambient light is writing: a read waits
+        this.yieldTo = o.yieldTo || null;
+        this.hvTab = o.hvTab || (() => false);             // true while the Batteries tab shows: it asks the high-voltage battery and the 12 V one only                 // true while the ambient light is writing: a read waits
         const cfg = o.cfg || {}, dme = cfg.dme || {}, bat = cfg.battery || {};
         // short waits per candidate (M Vitals and eDrive since PR #1); a candidate's own values in app.json win
         const quick = (list, ecu) => (list || []).map((c) => Object.assign({ timeoutMs: 1000, diagOpts: DIAG }, ecu != null && c.ecu == null ? { ecu } : {}, c));
@@ -53,12 +59,15 @@ class Reads {
             front: quick(cfg.xdrive && cfg.xdrive.front), boost: quick(dme.boost, dme.ecu), baro: quick(dme.baro, dme.ecu),
             boostTarget: quick(dme.boostTarget, dme.ecu), fuelRate: quick(dme.fuelRate, dme.ecu), b48: quick(bat.b48), v12: quick(bat.v12), i12: quick(bat.i12),
             soc40: quick(bat.soc40), soc12: quick(bat.soc12), soh12: quick(bat.soh12), t12: quick(bat.t12),
+            hvSoc: quick(bat.hvSoc), hvSoh: quick(bat.hvSoh), hvV: quick(bat.hvV), hvI: quick(bat.hvI),
         };
-        this.bat = { b48: null, b48T: 0, b12: { soc: null, v: null, a: null, soh: null, temp: null }, b12T: {}, has48: null };
+        this.bat = { b48: null, b48T: 0, b12: { soc: null, v: null, a: null, soh: null, temp: null }, b12T: {}, has48: null,
+            hv: { soc: null, soh: null, v: null, a: null }, hvT: {} };
         this.file = o.dataDir ? path.join(o.dataDir, 'battery.json') : null;
         this.st = {};
         try { this.st = JSON.parse(fs.readFileSync(this.file, 'utf8')) || {}; } catch (e) { /* first run */ }
         if (this.st.has48 === true || this.st.has48 === false) this.bat.has48 = this.st.has48;
+        if (typeof this.st.hvSoh === 'number') { this.bat.hv.soh = this.st.hvSoh; this.bat.hvT.soh = this.now(); }     // the health of the last start, until read again
         // the candidate that answered last, by its key (the order of the candidates may change between versions)
         this.pickKey = {};
         if (typeof this.st.v12Key === 'string') this.pickKey.v12 = this.st.v12Key;
@@ -79,6 +88,12 @@ class Reads {
             : s.get('xdrive') === 'auto' && !v.live.awdSeen ? SLOW : v.carSplit() ? SPLIT : FAST);
         const ecusOf = (...lists) => { const out = []; lists.forEach((l) => l.forEach((x) => { if (x.ecu != null && out.indexOf(x.ecu) < 0) out.push(x.ecu); })); return out; };
         const keep12 = (k, x) => { if (x === null || x === undefined) return false; this.bat.b12[k] = x; this.bat.b12T[k] = this.now(); return true; };
+        const keepHv = (k, x) => {
+            if (x === null || x === undefined) return false;
+            this.bat.hv[k] = x; this.bat.hvT[k] = this.now();
+            if (k === 'soh' && this.st.hvSoh !== x) { this.st.hvSoh = x; this.save(); }
+            return true;
+        };
         return [
             { key: 'lmvFront', every: xdriveEvery, ecus: ecusOf(c.front), list: c.front,
                 read: async () => { const x = await this.ask('lmvFront', c.front); if (x === null) return false; v.put('lmvFront', x); if (Math.abs(x) > 20) v.markAwd(); return true; } },
@@ -96,7 +111,12 @@ class Reads {
                 read: async () => { await this.freshBaro(); const x = await r.value('boostTarget', c.boostTarget); if (x === null) return false; v.put('boostTarget', (x - this.baro) / 100); return true; } },
             { key: 't12', ecus: ecusOf(c.t12), every: () => SLOW, list: c.t12, read: async () => keep12('temp', await this.ask('t12', c.t12)) },
             { key: 'soh12', ecus: ecusOf(c.soh12), every: () => HEALTH, list: c.soh12, read: async () => keep12('soh', await this.ask('soh12', c.soh12)) },
-        ];
+            // the Batteries tab, as eDrive: the charge and the pack voltage every few seconds, the current (the power) every second, the health once in 30 min
+            { key: 'hvSoc', ecus: ecusOf(c.hvSoc), every: () => 5000, list: c.hvSoc, read: async () => keepHv('soc', await this.ask('hvSoc', c.hvSoc)) },
+            { key: 'hvV', ecus: ecusOf(c.hvV), every: () => 2500, read: async () => { const f = await this.readFields('hvV', c.hvV); return !!f && keepHv('v', f.v); } },
+            { key: 'hvI', ecus: ecusOf(c.hvI), every: () => 1000, read: async () => { const f = await this.readFields('hvI', c.hvI); return !!f && keepHv('a', f.a); } },
+            { key: 'hvSoh', ecus: ecusOf(c.hvSoh), every: () => HEALTH, list: c.hvSoh, read: async () => keepHv('soh', await this.ask('hvSoh', c.hvSoh)) },
+        ].map((it) => Object.assign(it, { every: ((own) => () => (HV_KEYS.has(it.key) ? (this.hvTab() ? own() : null) : this.hvTab() && !BAT_TAB_KEYS.has(it.key) ? null : own()))(it.every) }));
     }
 
     /* ---------- when ---------- */
@@ -305,11 +325,20 @@ class Reads {
         Object.keys(b.b12).forEach((k) => { b12[k] = b.b12T[k] && now - b.b12T[k] < KEEP[k] ? b.b12[k] : null; });
         return { b48: b.b48T && now - b.b48T < KEEP.b48 ? b.b48 : null, b12, has48: b.has48 };
     }
+    /** The high-voltage battery now (the Batteries tab): { soc, soh, v, a, kw } - kw + = the battery gives (eDrive's powerSign -1: the current is + into the battery); too old is null. */
+    hvFresh() {
+        const now = this.now(), b = this.bat.hv, T = this.bat.hvT, out = {};
+        const live = this.link.available && this.inUse();
+        Object.keys(b).forEach((k) => { out[k] = live && T[k] && now - T[k] < HV_KEEP[k] ? b[k] : null; });
+        out.kw = typeof out.v === 'number' && typeof out.a === 'number' ? -out.v * out.a / 1000 : null;
+        return out;
+    }
     why(key) {
         if (!this.link.available) return 'diagnostic link down';
         if (this.values.live.left) return 'paused - car locked';
         if (!this.inUse()) return 'paused - parked';
         if (key === 'b48' && this.bat.has48 === false) return 'no 48 V battery';
+        if (key === 'hv') return ['hvSoc', 'hvV', 'hvI'].every((k) => (this.fails[k] || 0) > 0) ? 'no reply' : 'reading…';
         // the 12 V panel's values are read as v12 / i12 / soc40: none of them answers
         if (key === 'b12') return ['v12', 'i12', 'soc40'].every((k) => (this.fails[k] || 0) > 0) ? 'no reply' : 'reading…';
         if ((this.fails[key] || 0) > 0) return 'no reply';

@@ -211,4 +211,46 @@ function battery(cv, t, box, title, x, key, u, opts) {
     else cv.text(opts.why(key), l, box.y + 204 + e, 18, t.dim);
 }
 
-module.exports = { columns, halves, render, units, gearText, COL_W };
+/* ---------- the Batteries tab: the high-voltage battery and the 12 V battery ---------- */
+/**
+ * The high-voltage battery, a wide panel: the charge as the big number and the ten segments (as battery()), under it
+ * two columns - energy in the battery now, power, pack voltage / health, temperature (average, lowest and highest cell).
+ * x: reads.hvFresh() + energy + temp; a missing value shows "--" and, with none at all, why.
+ */
+function hvPanel(cv, t, box, x, u, opts) {
+    panelIn(cv, t, box, 'High-voltage battery');
+    const e = box.e != null ? box.e : (box.ex || 0) / 2, v = x || {}, any = G.isNum(v.soc) || G.isNum(v.v) || G.isNum(v.soh);
+    const r = box.x + box.w - 22, l = box.x + 22;
+    const st = !G.isNum(v.kw) ? null : v.kw > 0.3 ? 'SUPPLYING' : v.kw < -0.3 ? 'CHARGING' : 'IDLE';
+    if (st) cv.text(st, r, box.y + 42, 20, STATE_COLOR(t, st), { align: 'right', font: 'bold', spacing: 1.5 });
+    cv.text('CHARGE', l, box.y + 76, 18, t.dim, { font: 'bold', spacing: 1.2 });
+    const pw = cv.text(G.fmt(v.soc, 0), l, box.y + 130 + e / 2, 56, G.isNum(v.soc) ? t.text : t.dim, { font: 'num' });
+    cv.text('%', l + 6 + pw, box.y + 130 + e / 2, 24, t.dim, { font: 'bold' });
+    if (G.isNum(v.energy)) {         // (the unit apart: a whole-string word for the Russian one)
+        const uw = cv.textWidth(' kWh', 22);
+        cv.text(G.fmt(v.energy, 1), r - uw, box.y + 100 + e / 2, 22, t.text, { align: 'right', font: 'bold' });
+        cv.text(' kWh', r, box.y + 100 + e / 2, 22, t.dim, { align: 'right' });
+    }
+    // the charge as 10 segments, as eDrive's battery icon
+    const sy = box.y + 150 + e, sw = (box.w - 44) / 10, f = G.isNum(v.soc) ? G.clamp(v.soc / 100, 0, 1) : 0;
+    const col = !G.isNum(v.soc) ? t.tick : v.soc < 15 ? t.crit : v.soc < 30 ? t.warn : GO;
+    for (let k = 0; k < 10; k++) cv.roundRect(l + k * sw, sy, sw - 5, 24, 3, f * 10 > k + 0.05 ? col : withAlpha(t.track || '#333', 0.9));
+    if (!any) { cv.text(opts.why('hv'), l, box.y + 204 + e, 18, t.dim); return; }
+    const gap = 40, cw = (box.w - 44 - gap) / 2, tp = v.temp || {};
+    const sign = (n, dec, unit) => (G.isNum(n) ? (n > 0 ? '+' : '') + G.fmt(n, dec) + ' ' + unit : '--');
+    const range = G.isNum(tp.min) && G.isNum(tp.max) && Math.round(tp.min) !== Math.round(tp.max) ? '  (' + G.fmt(u.T(tp.min), 0) + '-' + G.fmt(u.T(tp.max), 0) + ')' : '';
+    kv(cv, t, l, box.y + 204 + e, cw, 'POWER', G.isNum(v.kw) ? sign(u.PW(v.kw), 1, u.pwU) : '--');
+    kv(cv, t, l + cw + gap, box.y + 204 + e, cw, 'HEALTH', withUnit(v.soh, 0, '%'));
+    kv(cv, t, l, box.y + 244 + e, cw, 'VOLTAGE', withUnit(v.v, 0, 'V'));
+    kv(cv, t, l + cw + gap, box.y + 244 + e, cw, 'TEMPERATURE', G.isNum(tp.avg) ? G.fmt(u.T(tp.avg), 0) + ' ' + u.tU + range : '--');
+}
+/** The Batteries tab: the high-voltage battery (two columns wide) and the 12 V battery beside it. d: { hv, b12 }. */
+function renderBatteries(cv, t, d, opts) {
+    const u = units(opts.settings), tabs = opts.tabs || [], ex = cv.extra || 0;
+    G.frame(cv, t, tabs, opts.sel || 0, [d.demo && { text: 'DEMO' }, opts.note && { text: opts.note, color: 'warn' }]);
+    const w = 2 * COL_W + GAP, h = G.BOTTOM - G.TOP + ex;
+    hvPanel(cv, t, { x: LEFT, y: G.TOP, w, h, ex, e: ex / 2 }, d.hv, u, opts);
+    battery(cv, t, { x: LEFT + w + GAP, y: G.TOP, w, h, ex, e: ex / 2 }, '12 V battery', d.b12, 'b12', u, { no12A: opts.no12A, why: opts.why });
+}
+
+module.exports = { columns, halves, render, renderBatteries, units, gearText, COL_W };

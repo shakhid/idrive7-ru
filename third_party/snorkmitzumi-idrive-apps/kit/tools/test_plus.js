@@ -149,8 +149,8 @@ const checks = [
         const others = fs.readdirSync(path.join(ROOT, 'apps')).filter((d) => d !== 'cockpit_plus' && fs.existsSync(path.join(ROOT, 'apps', d, 'app.json')))
             .map((d) => JSON.parse(fs.readFileSync(path.join(ROOT, 'apps', d, 'app.json'), 'utf8')).loggingId);
         assert(others.indexOf('OAX1') < 0, 'OAX1 used by another app');
-        const want = ['tabPerformance', 'tabSeats', 'tabMView', 'tabTrips', 'fuelPrice', 'fuelPriceBig', 'fuelPriceExact', 'currency', 'tabAmbient', 'engine', 'redline', 'rpmScale', 'boostMax', 'boostSource', 'maxPower', 'powerSource', 'torqueMax', 'maxTorqueKgm', 'peaks', 'peakHold',
-            'battery48', 'weight', 'body', 'loss', 'ecuTorque', 'distance', 'rollout',
+        const want = ['tabPerformance', 'tabSeats', 'tabMView', 'tabTrips', 'tabBattery', 'fuelPrice', 'fuelPriceBig', 'fuelPriceExact', 'currency', 'tabAmbient', 'engine', 'redline', 'rpmScale', 'boostMax', 'boostSource', 'maxPower', 'powerSource', 'torqueMax', 'maxTorqueKgm', 'peaks', 'peakHold',
+            'battery48', 'designKwh', 'weight', 'body', 'loss', 'ecuTorque', 'distance', 'rollout',
             'carKind', 'follow', 'welcome', 'sportPulse', 'decorWith', 'nightDim', 'keep', 'flashAlerts', 'turnGlow', 'doorRed', 'doorCar', 'hazardRed', 'drive', 'easyEntry', 'speedUnit', 'pressUnit', 'powerUnit', 'torqueUnit', 'tempUnit', 'theme', 'layout', 'barHide', 'frameRate', 'renderer', 'advanced', 'speedRate', 'demo'];
         assert.deepStrictEqual(SPEC.settings.map((s) => s.key), want);
     }],
@@ -711,7 +711,7 @@ async function rig(o) {
     if (o.hold) gate = new Promise((res) => { release = () => { gate = null; res(); }; });
     const ui = { vis: o.shown !== false, isVisible: (n) => n === 'MAIN' && ui.vis };
     const reads = new Reads({ link: lk, reader: new DidReader(lk), values, settings, cfg: SPEC.config, ui, log: { info: (m) => logged.push(m), warn: (m) => logged.push(m), error() {} }, now: () => clock, dataDir: tmp('reads-data'),
-        active: o.active === false ? () => false : undefined, yieldTo: o.yieldTo });
+        active: o.active === false ? () => false : undefined, yieldTo: o.yieldTo, hvTab: () => !!o.hvTab });
     // keep the car driving while time moves (the signals would)
     const keep = () => { if (o.driving) { values.put('speed', 50); values.put('rpm', 2000); } };
     const next = () => timers.slice().sort((a, b) => a.at - b.at)[0];
@@ -738,6 +738,11 @@ async function rig(o) {
 /** Sample replies: front-axle torque 39.5 Nm, the 48 V battery (66 %), 12.6 V / +1.6 A, the 12 V charge 84 %. */
 function answer(ecu, sid, data, o) {
     const did = sid === 0x22 ? (data[0] << 8) | data[1] : null;
+    // a plug-in hybrid's battery unit (eDrive's config.battery): charge 72.0 %, health 94 %, pack 352.00 V, current -42.00 A (the battery gives)
+    if (ecu === 7 && did === 0xDDBC) return [0x62, 0xDD, 0xBC, 720 >> 8, 720 & 0xFF];
+    if (ecu === 7 && did === 0xDD7B) return [0x62, 0xDD, 0x7B, 94];
+    if (ecu === 7 && did === 0xDDB4) return [0x62, 0xDD, 0xB4, 35200 >> 8, 35200 & 0xFF];
+    if (ecu === 7 && did === 0xDD69) { const raw = (-4200) >>> 0; return [0x62, 0xDD, 0x69, raw >>> 24, (raw >>> 16) & 0xFF, (raw >>> 8) & 0xFF, raw & 0xFF]; }
     if (ecu === 25 && did === 0xDB32) return [0x62, 0xDB, 0x32, 0x00, 0x9E, 0x00, 0x02, 0x00, 0x98, 0x00, 0x20];
     if (ecu === 2 && did === 0xAA56) return o.no48 ? null : o.odd48 ? [0x62, 0xAA, 0x56, 0x00, 0x05, 0x12] : aa56({ v: 4720, a: -105, temp: 48, soc: 66, soh: 96 });
     if (o.dead12 && ecu === 18 && [0xF442, 0x5852, 0x40AD, 0x56F0, 0x402B, 0x5853].indexOf(did) >= 0) return null;
@@ -899,7 +904,7 @@ checks.push(
         assert(t2.some((x) => /^Only while the car stands still/.test(x)) && !t2.includes('Engine speed'), 'Seats: ' + t2.join(' | '));
         const tm = await b.tab(3);
         assert(tm.includes('Engine oil') && tm.includes('Gearbox oil') && tm.includes('Misfires') && tm.includes('Tyres') && tm.includes('Fuel trims & timing') && !tm.includes('Engine oil level') && !tm.some((x) => /NaN|undefined/.test(x)), 'M View: ' + tm.join(' | '));
-        const ta = await b.tab(5);
+        const ta = await b.tab(6);
         assert(ta.includes('AMBIENT TAB 0') && ['COLOUR', 'ANIMATIONS', 'MODES'].every((x) => ta.includes(x)), 'Ambient with its sub-tabs: ' + ta.join(' | '));
         await b.press('amb-1');
         const t3 = await b.draw();
@@ -945,7 +950,7 @@ checks.push(
         assert(t.includes('GEAR · SHIFT AT') && !t.includes('SEATS'), 'Seats switched off while shown: Driving: ' + t.join(' | '));
         b.settings.set('tabSeats', true);
         assert((await b.draw()).includes('SEATS'), 'Seats back');
-        await b.tab(5);
+        await b.tab(6);
         b.settings.set('tabAmbient', false);
         assert(fakeAmb.calls.indexOf('carColour') >= 0, 'the lights given back at once: ' + fakeAmb.calls.join(' | '));
         assert(fakeAmb.calls.indexOf('hold off true') < 0, 'held only once the give-back is out');
@@ -1160,6 +1165,33 @@ checks.push(
         const t = await b.draw();
         assert(!t.includes('TRIPS') && t.includes('GEAR · SHIFT AT'), 'switched off: gone, Driving shown: ' + t.join(' | '));
     }],
+    ['3.2.0 the Batteries tab: after Trips, demo shows both batteries, off in Settings > Tabs, rate 2', async () => {
+        const b = await boot(tmp('battab'));
+        const t = await b.tab(5);
+        assert(t.includes('BATTERIES') && t.includes('High-voltage battery') && t.includes('12 V battery') && t.includes('DEMO'), t.join(' | '));
+        assert(t.includes('POWER') && t.includes('HEALTH') && t.includes('VOLTAGE') && t.includes('TEMPERATURE') && !t.some((x) => /NaN|undefined/.test(x)), t.join(' | '));
+        assert.strictEqual(b.rates[b.rates.length - 1], 2, 'Batteries drawn twice a second');
+        b.settings.set('tabBattery', false);
+        const t2 = await b.draw();
+        assert(!t2.includes('BATTERIES') && t2.includes('GEAR · SHIFT AT'), 'switched off: gone, Driving shown: ' + t2.join(' | '));
+    }],
+    ['3.2.0 the Batteries tab reads the high-voltage battery as eDrive: charge, health, pack voltage, current -> power; only while it shows', async () => {
+        const r = await rig({ driving: true, hvTab: true });
+        r.start(); await r.run(20000);
+        const hv = r.reads.hvFresh();
+        assert.strictEqual(hv.soc, 72, 'charge ' + hv.soc); assert.strictEqual(hv.soh, 94, 'health ' + hv.soh);
+        assert(Math.abs(hv.v - 352) < 0.01, 'voltage ' + hv.v); assert(Math.abs(hv.a + 42) < 0.01, 'current ' + hv.a);
+        assert(Math.abs(hv.kw - 14.784) < 0.01, 'power (+ = the battery gives) ' + hv.kw);
+        // the 12 V battery too, the Driving tab's other values not (no front-axle torque, no boost)
+        assert(r.reads.fresh().b12.v !== null, '12 V voltage');
+        assert(r.asked.every((q) => !/^25:/.test(q.key)), 'front axle asked on the Batteries tab: ' + r.asked.filter((q) => /^25:/.test(q.key)).length);
+        r.done();
+        const d = await rig({ driving: true });
+        d.start(); await d.run(20000);
+        assert(d.asked.every((q) => !/^7:DD/.test(q.key)), 'the high-voltage battery asked on the Driving tab');
+        assert.strictEqual(d.reads.hvFresh().soc, null);
+        d.done();
+    }],
     ['2.0 #2 the diagnostic link reads only on the Driving tab', async () => {
         const b = await boot(tmp('reads'), { settings: { demo: 'off' } });
         link.available = true; link.ready = true;
@@ -1171,7 +1203,7 @@ checks.push(
         const before = link.asked.length;
         await new Promise((r) => setTimeout(r, 1200));
         assert.strictEqual(link.asked.length, before, 'read on the Performance tab: ' + link.asked.slice(before).map((a) => a.ecu).join());
-        await b.tab(5);
+        await b.tab(6);
         await new Promise((r) => setTimeout(r, 600));
         assert.strictEqual(link.asked.length, before, 'read on an ambient tab');
     }],
@@ -1180,7 +1212,7 @@ checks.push(
         const b = await boot(tmp('reset'));
         await b.tab(1);
         b.clicks.BTN_RESET();
-        await b.tab(5);
+        await b.tab(6);
         b.clicks.BTN_RESET();
         assert(fakeAmb.calls.indexOf('original') >= 0, 'Original colour on the ambient tabs');
         // the kit runs the screen: each tab's own button on the page
@@ -1635,7 +1667,7 @@ checks.push(
         const t0 = await b.draw();
         ['AMBIENT', 'ANIMATIONS', 'MODES'].forEach((x) => assert(t0.includes(x), x + ' missing: ' + t0.join(' | ')));
         assert(!t0.includes('RESET PEAKS'), 'no page buttons where the HMI has the bar');
-        const t3 = await b.tab(6);
+        const t3 = await b.tab(7);
         assert(t3.includes('AMBIENT TAB 1'), 'Animations as a tab: ' + t3.join(' | '));
     }],
     ['2.4.10 the side rail with the controller: pushed left opens it (the knob on its first row), right closes it', async () => {
@@ -1649,7 +1681,7 @@ checks.push(
         const t2 = await b.draw();
         assert(!t2.includes('RESET MISFIRES'), 'closed');
         assert.strictEqual(b.tilt('E'), null, 'closed: right is the kit\'s');
-        await b.tab(5);
+        await b.tab(6);
         assert.strictEqual(b.tilt('E'), true, 'the Ambient tab opened it by itself the first time: right closes it');
         assert.strictEqual(b.tilt('W'), 'amb-0', 'Ambient: the knob onto Colour');
     }],
@@ -2117,7 +2149,7 @@ checks.push(
         await b.tab(1); assert.strictEqual(b.rates[b.rates.length - 1], 30, 'Performance');
         await b.tab(2); assert.strictEqual(b.rates[b.rates.length - 1], 10, 'Seats');
         await b.tab(3); assert.strictEqual(b.rates[b.rates.length - 1], 5, 'M View');
-        await b.tab(5); assert.strictEqual(b.rates[b.rates.length - 1], 0, 'Ambient: as fast as the renderer, while it changes');
+        await b.tab(6); assert.strictEqual(b.rates[b.rates.length - 1], 0, 'Ambient: as fast as the renderer, while it changes');
         await b.tab(0); b.settings.set('frameRate', '60'); assert.strictEqual(b.rates[b.rates.length - 1], 60, 'the setting');
         b.settings.set('frameRate', '15'); assert.strictEqual(b.rates[b.rates.length - 1], 15);
     }],
