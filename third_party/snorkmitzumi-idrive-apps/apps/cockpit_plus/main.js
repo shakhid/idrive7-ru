@@ -26,7 +26,6 @@
 const fs = require('fs');
 const path = require('path');
 const mgu = require('./kit/mgu');
-const { priceSheet } = require('./price');
 const G = require('./kit/gauges');
 const { withAlpha } = require('./kit/canvas');
 const Engine = require('./kit/engine');
@@ -42,22 +41,19 @@ const { Seats } = require('./seats');
 const { drawBar } = require('./rail');
 const { probe } = require('./seatprobe');
 const { MView } = require('./mview');
-const { Trips } = require('./trips');
-const { Flow } = require('./flow');
 const { writeWhole } = require('./store');
-const { LocalTime } = require('./kit/localtime');
 const ambientPage = require('./ambient_page');
 
 const W = 1600, H = 520;
-const TABS = ['Driving', 'Performance', 'Seats', 'M View', 'Ambient', 'Trips', 'Batteries'];      // by id (Ambient's own names: AMBIENT_TABS)
+const TABS = ['Driving', 'Performance', 'Seats', 'M View', 'Ambient', 'Batteries'];      // by id (Ambient's own names: AMBIENT_TABS)
 // Ambient config's tabs under names that say what they are next to Driving and Performance (its Favourites left out:
 // M View took its place, 2.4.0)
 const AMBIENT_TABS = ['Ambient', 'Animations', 'Modes'];
-const DRIVING = 0, PERF = 1, SEATS = 2, MVIEW = 3, AMBIENT = 4, TRIPS = 5, BATT = 6;     // (Trips shows before Ambient: shownIds())
+const DRIVING = 0, PERF = 1, SEATS = 2, MVIEW = 3, AMBIENT = 4, BATT = 5;     // (Batteries shows before Ambient: shownIds())
 // the tabs Settings > Tabs switches off (2.7.0; Driving always there): an app beside Combo doing the same job (Ambient
 // config, another seats app) gets it to itself, and an unused tab costs nothing - Seats off reads no seat and moves none
 // (no easy entry), Ambient off gives the lights back and leaves them alone (owner.js: another app of ours takes them)
-const TAB_KEYS = { [PERF]: 'tabPerformance', [SEATS]: 'tabSeats', [MVIEW]: 'tabMView', [TRIPS]: 'tabTrips', [BATT]: 'tabBattery', [AMBIENT]: 'tabAmbient' };
+const TAB_KEYS = { [PERF]: 'tabPerformance', [SEATS]: 'tabSeats', [MVIEW]: 'tabMView', [BATT]: 'tabBattery', [AMBIENT]: 'tabAmbient' };
 const isOn = (settings, id) => !TAB_KEYS[id] || !settings || settings.get(TAB_KEYS[id]) !== false;
 const AMB_OFF_MS = 3000;             // Ambient switched off: the give-back's writes go out this long, then none at all
 
@@ -140,11 +136,7 @@ mgu.run({
         // only while the Driving tab shows (the other tabs need nothing from it: no load on the link meanwhile)
         const link = new ReadOnlyDiag(ctx.signals, log);
         link.init().catch((e) => log.warn('diagnostic link: ' + e));
-        // Cockpit +: the engine unit's own l/h (OBD 5E) teaches the injection counter's scaling (flow.js); set below, once flow exists
-        let fuelFlow = null, fuelSave = () => {};
-        const fuelHook = { wants: () => !!(fuelFlow && !usingDemo() && fuelFlow.wantsDme(Date.now())),
-            put: (lph) => { if (fuelFlow && fuelFlow.feedDme(lph, Date.now())) { log.info('fuel flow: scaling ' + fuelFlow.dmeK.toPrecision(4) + ' l per count, learned from the engine unit'); fuelSave(); } } };
-        const reads = new Reads({ link, reader: new DidReader(link), values, settings, cfg, ui, log, dataDir: ctx.dataDir, fuel: fuelHook,
+        const reads = new Reads({ link, reader: new DidReader(link), values, settings, cfg, ui, log, dataDir: ctx.dataDir,
             active: () => (tab === DRIVING || tab === BATT) && !usingDemo(),
             hvTab: () => tab === BATT,
             hvDrive: () => tab === DRIVING,
@@ -175,87 +167,24 @@ mgu.run({
         // the M View tab: temperatures, fuel trims and timing, misfires; its reads only while the tab shows (mview.js)
         const mview = new MView({ reader: new DidReader(link), values, cfg: cfg.mview, settings, log, link,
             yieldTo: () => !!(ambLights && ambLights._running && !ambLights.held) });
-        // the trip book (trips.js, 2.9.0): each drive cycle from the car's own state, its distance from the odometer or the
-        // speed, its fuel from the tank's level; recorded whether the Trips tab shows or not (not with the tab switched off)
-        // the car's local time (the head unit's clock is UTC): from the HMI's AutoTime, kept across starts
-        const localTime = new LocalTime({ dataDir: ctx.dataDir, log });
-        const trips = new Trips({ dataDir: ctx.dataDir, log, settings, localTime });
-        // the fuel price: a row at the bottom of Settings opens a sheet (price.js) to set it to the hundredth, as in Live Data
-        const setPrice = (v) => settings.set('fuelPriceExact', Math.round(Math.min(999, Math.max(0, v)) * 100) / 100);
-        if (ctx.settingsRow) {
-            const sheet = priceSheet({
-                price: () => trips.price(), currency: () => trips.currency(),
-                nudge: (by) => setPrice(trips.price() + by),
-                keep: () => log.info('fuel price: ' + trips.price().toFixed(2) + ' ' + trips.currency()),
-            });
-            ctx.settingsRow({ label: 'Fuel price', value: () => (trips.price() ? trips.price().toFixed(2) + ' ' + trips.currency() + ' a litre' : 'Not set'), open: () => sheet });
-        }
-        // the fuel flow now (flow.js, Cockpit +): the car's injection counter, its scaling learned from the tank over long trips
-        const FLOW_FILE = path.join(ctx.dataDir, 'flow.json');
-        let flowSaved = null;
-        try { flowSaved = JSON.parse(fs.readFileSync(FLOW_FILE, 'utf8')); } catch (e) { flowSaved = null; }
-        const flow = new Flow(flowSaved);
-        fuelFlow = flow;
-        fuelSave = () => { try { writeWhole(FLOW_FILE, JSON.stringify(flow)); } catch (e) { log.warn('fuel flow: ' + e.message); } };
-        trips.counter = () => ({ total: flow.total, gaps: flow.gaps });
-        trips.onClosed = (s) => {
-            if (s.refuelled || !flow.learnTrip(s.fuelTank, s.cnt, s.km)) return;
-            log.info('fuel flow: scaling ' + flow.k.toPrecision(4) + ' l per count from ' + flow.ratios.length + ' trip(s)');
-            try { writeWhole(FLOW_FILE, JSON.stringify(flow)); } catch (e) { log.warn('fuel flow: ' + e.message); }
-        };
-        ctx.signals.watch('de.bmw.infotainment.vehicle.CDS2', '1', { statusInjectionVolume: (v) => { if (v && typeof v === 'object') flow.feed(v.injectionVolumeFuelEngine, Date.now()); } }, log)
-            .then((r) => log.info('fuel flow: CDS2 ' + (r.error ? 'not set up: ' + r.error : 'offered by the car: ' + r.available)))
-            .catch((e) => log.warn('fuel flow: ' + (e && e.message || e)));
-        // ...and as the car stops (ready to drive -> not, the trip book's test) the log goes to the owner's GitHub repository:
-        // the kit's log upload (app.json "logUpload", 2.9.4), which itself sends after a start, when switched on and from its row
+        // as the car stops (ready to drive -> not) the log goes to the owner's GitHub repository: the kit's log upload
+        // (app.json "logUpload", 2.9.4), which itself sends after a start, when switched on and from its row
         let wasReady = null;
         setInterval(() => {
             const c = values.live.condition;
-            if (enabled(TRIPS)) trips.tick({ speed: values.live.speed, condition: c, lph: flow.lph(Date.now()) });
             if (!ctx.logUpload || typeof c !== 'number') return;
             const ready = c === 8 || c === 10;
             if (wasReady && !ready) setTimeout(() => ctx.logUpload.send('car stopped'), 5000);
             wasReady = ready;
         }, 1000);
-        process.on('exit', () => { if (enabled(TRIPS)) trips.save(); });
-        settings.onChange((k) => { if (k === TAB_KEYS[TRIPS] && !enabled(TRIPS)) trips.endNow(); });
-        // the car's odometer and the fuel in the tank, where the car offers them to apps (each logged once as it first comes,
-        // to see on a car which ones it sends); read every minute too, as a car may only notify a change
-        const num = (x) => (typeof x === 'number' && isFinite(x) ? x : null), firstSeen = {};
-        const raw = (name) => (v) => { if (!firstSeen[name]) { firstSeen[name] = true; let s; try { s = JSON.stringify(v); } catch (e) { s = String(v); } log.info('trips signal ' + name + ': ' + (s && s.length > 300 ? s.slice(0, 300) + '...' : s)); } };
-        const tripWatch = (iface, handlers) => ctx.signals.watch(iface, '1', handlers, log, { pollMs: 60000 }).then((r) => log.info('trips signal ' + iface.split('.').pop() + (r.error ? ' not set up: ' + r.error : ' offered by the car: ' + r.available)))
-            .catch((e) => log.warn('trips signal ' + iface.split('.').pop() + ': ' + (e && e.message || e)));
-        // (each source's latest value, for the status line below)
-        const lastOf = {}, seenOf = (k, x) => { lastOf[k] = x; return x; };
-        tripWatch('de.bmw.infrastructure.SecureMileage', { mileage: (v) => { raw('SecureMileage')(v); const km = seenOf('SecureMileage', num(v && v.currentMileage)); if (km !== null && km > 0) trips.odometer(km, 'SecureMileage'); } });
-        // the instrument cluster's tank status carries the odometer too (mileageKilometre: 77761 km on a G26 that reads
-        // 77761, 2.9.6). VehicleModel.MileageVehicle, read before, is no odometer: 6925, 7181, 7437 a second apart
-        let fuelKombi = false;
-        ctx.signals.watch('com.harman.infotainment.systeminfrastructure.autotime.autotime.AutoTime', 'Inst1', { current: (v) => { raw('AutoTime current')(v); localTime.fromLocal(v); } }, log, { pollMs: 600000 })
-            .then((r) => log.info('local time: AutoTime ' + (r.error ? 'not set up: ' + r.error : 'offered by the car: ' + r.available))).catch((e) => log.warn('local time: ' + (e && e.message || e)));
-        tripWatch('de.bmw.infotainment.KombiIF', { statusTimeDate: (v) => raw('Kombi statusTimeDate')(v), timeDateUTC: (v) => raw('Kombi timeDateUTC')(v), statusRangeTankStatus: (v) => {
-            raw('RangeTankStatus')(v);
-            const l = seenOf('RangeTankStatus', num(v && v.fluidLevelFuelTank)), km = seenOf('Kombi mileage', num(v && v.mileageKilometre));
-            if (l !== null && l < 255) { fuelKombi = true; trips.fuel(l); }
-            if (km !== null && km > 0 && km < 16777214) trips.odometer(km, 'Kombi');
-        } });
-        tripWatch('de.bmw.infotainment.lsc.LSCDataSink', { mileageRange: (v) => { raw('LSC mileageRange')(v); const l = seenOf('LSC mileageRange', num(v && v.fluidLevelFuelTank)); if (!fuelKombi && l !== null && l < 255) trips.fuel(l); }, fuelSupply: (v) => raw('LSC fuelSupply')(v) });
+        // the files of the Trips tab and the fuel flow (removed in 1.4.0) are deleted: nothing of them is left on the unit
+        ['trips.json', 'flow.json', 'localtime.json'].forEach((f) => { try { fs.unlinkSync(path.join(ctx.dataDir, f)); } catch (e) { /* none */ } });
         // every 10 minutes, what was only logged at the start (the QR log keeps the newest lines): whether the renderer
-        // can draw in-page (BMW's popups over the app) and the odometer and fuel values per source
+        // can draw in-page (BMW's popups over the app)
         setInterval(() => {
             const g = ctx.display && ctx.display.gpu, info = g && g.info;
-            log.info('status: renderer ' + (info ? JSON.stringify(info) : g ? 'connected, no mgu-render/1 info' : 'none (software)') + '; trips odometer ' + (trips.odoSrc || 'none')
-                + ' ' + JSON.stringify(lastOf) + (trips.current ? '; trip ' + trips.closed(trips.current).km + ' km' : ''));
+            log.info('status: renderer ' + (info ? JSON.stringify(info) : g ? 'connected, no mgu-render/1 info' : 'none (software)'));
         }, 600000);
-        // the trip computer's own average: logged as it changes (up to 12 times a run), to learn whether it carries the real
-        // consumption while driving (it read all 0 at each start so far) and could replace the tank's whole litres
-        let avgSeen = 0, avgLast = null;
-        tripWatch('de.bmw.infotainment.resetlogic.ResetLogic', { averageConsumption: (v) => {
-            let s; try { s = JSON.stringify(v); } catch (e) { s = String(v); }
-            if (s === avgLast || avgSeen >= 12) return;
-            avgLast = s; avgSeen++;
-            log.info('trips signal ResetLogic averageConsumption (' + avgSeen + '): ' + (s && s.length > 300 ? s.slice(0, 300) + '...' : s));
-        } });
         const perfDemo = new PerfDemo();
         const SAMPLE = { rpm: 1, speed: 1, gLong: 1, torque: 1 };
         values.onPut = (k, v) => {
@@ -295,7 +224,7 @@ mgu.run({
         // the bottom bar is gone (2.4.6). Elsewhere (the HMI's own bar and title) as before.
         let owned = false;
         /** The tabs switched on, by id: Driving, Performance, Seats, M View (Ambient after them, ambOn()). */
-        const shownIds = () => [DRIVING, PERF, SEATS, MVIEW, TRIPS, BATT].filter(enabled);
+        const shownIds = () => [DRIVING, PERF, SEATS, MVIEW, BATT].filter(enabled);
         const ambOn = () => !!amb && enabled(AMBIENT);
         const tabs = () => shownIds().map((i) => TABS[i]).concat(!ambOn() ? [] : owned ? ['Ambient'] : amb.tabs());
         const sel = () => { const ids = shownIds(); return tab === AMBIENT ? ids.length + (owned ? 0 : amb.page) : Math.max(0, ids.indexOf(tab)); };
@@ -305,12 +234,11 @@ mgu.run({
         // clears them, M Vitals' confirm pattern), Reset run (Performance), Original colour (the ambient tabs)
         const CONFIRM_MS = 6000;
         let confirmUntil = 0;
-        const resetLabel = () => ui.text('BTN_RESET', tab === DRIVING ? 'Reset peaks' : tab === PERF ? 'Reset run' : tab === SEATS ? 'Read again' : tab === MVIEW ? 'Reset misfires' : tab === TRIPS ? 'End trip' : tab === BATT ? 'Read again' : 'Original colour');
+        const resetLabel = () => ui.text('BTN_RESET', tab === DRIVING ? 'Reset peaks' : tab === PERF ? 'Reset run' : tab === SEATS ? 'Read again' : tab === MVIEW ? 'Reset misfires' : tab === BATT ? 'Read again' : 'Original colour');
         ui.onClick('BTN_RESET', () => {
             if (tab === PERF) { perf.resetRun(); return render(); }
             if (tab === SEATS) { seats.again(); seats.poll(); return render(); }
             if (tab === MVIEW) { mview.resetMisfires(); return render(); }
-            if (tab === TRIPS) { trips.endNow(); return render(); }
             if (tab === BATT) { reads.opened(); return render(); }
             if (tab === AMBIENT) { if (amb) { amb.original(); amb.dirty(); } return render(); }
             reads.opened();                                  // a button press counts as using the screen
@@ -324,7 +252,7 @@ mgu.run({
         settings.onChange((k) => { if (k === 'boostSource') { delete values.peaks.boost; delete demoPeaks.peaks.boost; } });
 
         /** The frame rate the tab shown needs (0: as fast as the renderer, the ambient tabs: they draw only while they change). */
-        function rateOf() { return tab === DRIVING || tab === PERF ? Number(settings.get('frameRate')) || 30 : tab === SEATS ? 10 : tab === MVIEW ? 5 : tab === TRIPS ? 1 : tab === BATT ? 2 : 0; }
+        function rateOf() { return tab === DRIVING || tab === PERF ? Number(settings.get('frameRate')) || 30 : tab === SEATS ? 10 : tab === MVIEW ? 5 : tab === BATT ? 2 : 0; }
         function setRate() { if (loop && loop.fps) loop.fps(rateOf()); }
 
         /** The tab at place i of the tab bar (the tabs switched on, then the ambient ones): { id, page }. */
@@ -346,7 +274,7 @@ mgu.run({
         ctx.onTab((i) => { const a = at(i); return pick(a.id, a.page); });
         // a tab switched on or off (Settings > Tabs): the one shown, switched off, gives way to Driving
         settings.onChange((k) => {
-            if ([PERF, SEATS, MVIEW, TRIPS, BATT, AMBIENT].every((id) => TAB_KEYS[id] !== k)) return;
+            if ([PERF, SEATS, MVIEW, BATT, AMBIENT].every((id) => TAB_KEYS[id] !== k)) return;
             if (k === TAB_KEYS[SEATS]) { if (enabled(SEATS)) probeSeats(); else seats.off(); }
             if (k === TAB_KEYS[AMBIENT]) ambientSwitched();
             log.info('tabs: ' + tabs().join(', '));
@@ -360,13 +288,11 @@ mgu.run({
             : tab === SEATS && (phase !== 1 || !onRail(x, y)) ? seats.touch(phase, x, y) : false));
         if (ctx.onTap) ctx.onTap((x, y) => (tab === AMBIENT && amb && !onRail(x, y) ? amb.tap(x, y) : null));      // (no tap follows a gesture onTouch took)
 
-        /** The Trip card's numbers (draw.js tripColumn): the flow now, the trip shown, today's and this month's cost. */
-        function tripCard(d) {
-            const cur = trips.currency();
-            if (d.demo) return { lph: 9.4 + 3 * Math.sin(Date.now() / 4000), approx: false, cur, today: 8.2, month: 20.35,
-                trip: { start: Date.now() - 51 * 60000, end: Date.now(), km: 42.3, fuel: 3.1, cost: 5.74 } };
-            const day = trips.today();
-            return { lph: flow.lph(Date.now()), approx: flow.approx, cur, trip: trips.shown(), today: day.cost, month: (trips.months()[0] || {}).cost };
+        /** The engine temperatures card (draw.js tempsColumn): oil and coolant, the car's own while it sends them (M View's). */
+        function tempsCard(d) {
+            if (d.demo) { const w = Math.sin(Date.now() / 4000); return { oil: { v: 102 + 4 * w, from: 'demo' }, coolant: { v: 92 + 2 * w, from: 'demo' } }; }
+            const one = (k) => { const x = mview.temp(k); return x ? { v: x.v, from: x.from, peak: mview.peak[k] } : null; };
+            return { oil: one('oil'), coolant: one('coolant') };
         }
         /** The demo's high-voltage battery: drains and charges in a 24 s lap. */
         function demoHv() {
@@ -403,7 +329,7 @@ mgu.run({
             PEAKS.forEach((k) => pk.raise(k, now[k]));
             if (!d.demo) reads.shown();          // (a frame of the car's values after the demo: a round at once)
             draw.render(cv, t, d, { hasHv: d.hasHv, settings, peak: (k) => pk.peak(k), why: (k) => reads.why(k), redline: engine.redline(), scaleMax: engine.scaleMax(), has48: d.has48,
-                trip: tripCard(d),
+                temps: tempsCard(d),
             no12A: !d.demo && !reads.can('i12'),
                 note: Date.now() <= confirmUntil ? 'Press again to reset peaks' : null, tabs: tabs(), sel: sel() });
         }
@@ -430,7 +356,6 @@ mgu.run({
             else if (tab === PERF) rows.push(['Reset run', () => { perf.resetRun(); return openRail(null); }, { key: 'perf-run' }]);
             else if (tab === SEATS) rows.push(['Read again', () => { seats.again(); seats.poll(); return openRail(null); }, { key: 'seats-again' }]);
             else if (tab === MVIEW) rows.push(['Reset misfires', () => { mview.resetMisfires(); return openRail(null); }, { key: 'misfires' }]);
-            else if (tab === TRIPS && trips.current) rows.push(['End trip', () => { trips.endNow(); return openRail(null); }, { key: 'trip-end', confirm: true }]);
             return rows;
         }
         const ambRows = (sub) => AMBIENT_TABS.map((n, k) => [n === 'Ambient' ? 'Colour' : n, () => {
@@ -528,9 +453,6 @@ mgu.run({
                 G.frame(cv, t, tabs(), sel(), []);
             } else if (tab === BATT) {
                 drawBatteries(cv, t);
-            } else if (tab === TRIPS) {
-                trips.draw(cv, t);
-                G.frame(cv, t, tabs(), sel(), [trips.current && { text: 'RECORDING' }]);
             } else if (tab === PERF) {
                 perf.draw(cv, t, { redraw: () => render() });
                 G.frame(cv, t, tabs(), sel(), [perf.isDemo && { text: 'DEMO' }, settings.get('rollout') && { text: 'ROLLOUT 1 FT', color: 'dim' }]);

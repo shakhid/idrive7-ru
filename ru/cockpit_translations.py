@@ -13,23 +13,22 @@ ORIG_DESCRIPTION = ('Вкладки одного приложения: Движ�
                'Динамика (виртуальный динамометр и таймер разгона), Сиденья, M View (шины, температуры масла, '
                'ОЖ и КПП, пропуски зажигания по цилиндрам, топливные коррекции и угол зажигания) '
                'и цвета, анимации и режимы движения из Ambient config. Собрано из программ M Vitals, Virtual Dyno, '
-               'Drag Timer и Ambient config (cauliflowermossgrape), сиденья, M View и поездки — свой код автора '
+               'Drag Timer и Ambient config (cauliflowermossgrape), сиденья и M View — свой код автора '
                '(snorkmitzumi). Русский перевод shakhid.')
 PLUS_NOTICE = 'Cockpit +: русский перевод и доработка shakhid (github.com/shakhid/idrive7-ru) на основе Cockpit snorkmitzumi'
-PLUS_DESCRIPTION = ('Вкладки одного приложения: Движение (двигатель, наддув, мощность, поездка с расходом и стоимостью топлива, батареи в стиле M Vitals), '
+PLUS_DESCRIPTION = ('Вкладки одного приложения: Движение (двигатель, наддув, мощность, температуры масла и ОЖ, батареи в стиле M Vitals), '
                'Динамика (виртуальный динамометр и таймер разгона), Сиденья, M View (шины, температуры масла, '
                'ОЖ и КПП, пропуски зажигания по цилиндрам, топливные коррекции и угол зажигания) '
                'и цвета, анимации и режимы движения из Ambient config. Собрано из программ M Vitals, Virtual Dyno, '
-               'Drag Timer и Ambient config (cauliflowermossgrape), сиденья, M View и поездки — свой код автора '
-               '(snorkmitzumi). В Поездках и на вкладке Движение добавлены цена топлива и стоимость (расчёт расхода по счётчику '
-               'впрыска и расхода из блока двигателя — по принципу Live Data cauliflowermossgrape) и вкладка Батареи (высоковольтная батарея и 12 В: заряд, мощность, состояние, температура — чтения как в eDrive cauliflowermossgrape). '
+               'Drag Timer и Ambient config (cauliflowermossgrape), сиденья и M View — свой код автора '
+               '(snorkmitzumi). Добавлена вкладка Батареи (высоковольтная батарея и 12 В: заряд, мощность, состояние, температура — чтения как в eDrive cauliflowermossgrape). '
                'Cockpit + доработан shakhid на основе Cockpit snorkmitzumi, русский перевод.')
 
 # приложения: id -> версия русской сборки (x.y.z), название, строка NOTICE, описание.
-# cockpit_combo — оригинал snorkmitzumi с русским переводом; cockpit_plus — его доработка (стоимость топлива, карточка «Поездка»).
+# cockpit_combo — оригинал snorkmitzumi с русским переводом; cockpit_plus — его доработка (вкладка «Батареи», температуры масла и ОЖ).
 APPS = {
     'cockpit_combo': {'version': UPSTREAM_VERSION, 'title': 'Cockpit', 'notice': ORIG_NOTICE, 'description': ORIG_DESCRIPTION},
-    'cockpit_plus': {'version': '1.3.3', 'title': 'Cockpit +', 'notice': PLUS_NOTICE, 'description': PLUS_DESCRIPTION},
+    'cockpit_plus': {'version': '1.4.0', 'title': 'Cockpit +', 'notice': PLUS_NOTICE, 'description': PLUS_DESCRIPTION},
 }
 
 
@@ -41,17 +40,14 @@ def ru_version(app='cockpit_combo'):
 SETTINGS = {
     'Tabs': 'Вкладки', 'Dyno & drag': 'Динамометр и разгон', 'Ambient light': 'Подсветка',
     'Screen': 'Экран', 'Units': 'Единицы',
-    'Cockpit': 'Cockpit', 'Cockpit +': 'Cockpit +', 'Fuel cost': 'Стоимость топлива',
+    'Cockpit': 'Cockpit', 'Cockpit +': 'Cockpit +',
     'Batteries: the high-voltage and the 12 V battery - charge, power, health, temperature (off: nothing read)': 'Батареи: высоковольтная и 12 В — заряд, мощность, состояние, температура (выкл.: ничего не читается)',
     'High-voltage battery: size when new': 'Высоковольтная батарея: ёмкость новой',
-    'Fuel price per litre, EUR USD GBP CHF (0: no cost shown)': 'Цена литра: EUR USD GBP CHF (0: без стоимости)',
-    'Fuel price per litre, RUB UAH PLN CZK SEK NOK DKK TRY (0: no cost shown)': 'Цена литра: RUB UAH PLN CZK SEK NOK DKK TRY (0: без стоимости)', 'per l': 'за л',
     'MAIN': 'ГЛАВНАЯ',
     "Tabs of one app: Driving (engine, boost, power, xDrive, batteries in M Vitals' look), Performance (Virtual Dyno beside Drag Timer), Seats, M View (tyres, oil, coolant and gearbox temperatures, misfires per cylinder, fuel trims and timing) and Ambient config's colours, animations and driving modes": ORIG_DESCRIPTION,
     'Performance: Virtual Dyno and the drag timer': 'Динамика: виртуальный динамометр и таймер разгона',
     'Seats: off, Cockpit reads nothing from the seats and no door moves one (no easy entry)': 'Сиденья: выкл. — Cockpit ничего не читает с сидений, и двери их не двигают (без облегчённого входа)',
     'M View: temperatures, misfires, fuel trims': 'M View: температуры, пропуски зажигания, топливные коррекции',
-    "Trips: each drive's distance, time and fuel, and the month's totals (off: nothing recorded)": 'Поездки: пробег, время и расход каждой поездки и итоги за месяц (выкл. — ничего не записывается)',
     'Ambient: off, Cockpit gives the ambient light back and leaves it to the car or another ambient app': 'Подсветка: выкл. — Cockpit возвращает подсветку салона автомобилю или другому приложению',
     'Auto (from the car)': 'Авто (из автомобиля)',
     'Diesel': 'Дизель',
@@ -99,7 +95,7 @@ RUNTIME = {
     # вкладки / общие
     'Ambient': 'Подсветка', 'Performance': 'Динамика', 'Modes': 'Режимы', 'M View': 'M View', 'Seats': 'Сиденья',
     'Hide  >': 'Скрыть  >', '<  Hide': '<  Скрыть',
-    'Reset misfires': 'Сброс пропусков', 'End trip': 'Завершить поездку',
+    'Reset misfires': 'Сброс пропусков',
     'Press again to reset peaks': 'Нажмите ещё раз для сброса пиков', 'Press again': 'Нажмите ещё раз',
     'Press again to confirm': 'Нажмите ещё раз для подтверждения',
     'RECORDING': 'ЗАПИСЬ', 'Dyno': 'Динамометр', 'Dyno - recording': 'Динамометр — запись',
@@ -123,13 +119,6 @@ RUNTIME = {
     'Paused: car locked': 'Пауза: автомобиль закрыт', 'The engine unit gives no misfire counts': 'Блок двигателя не отдаёт пропуски зажигания',
     '10-drive average ': 'Среднее за 10 поездок ', 'since Reset': 'с момента сброса', 'misfires: counted from now on': 'пропуски: счёт с этого момента',
     ' (from app.json)': ' (из app.json)', ' (the engine unit lists them': ' (блок двигателя перечисляет их',
-    # trips
-    'No trip yet': 'Поездок пока нет', 'Ended trips show here': 'Завершённые поездки появятся здесь',
-    'A trip begins when the car is ready to drive.': 'Поездка начинается, когда автомобиль готов к движению.',
-    'This month': 'Этот месяц', 'Totals': 'Итоги', 'Today': 'Сегодня', 'Last 7 days': '7 дней', 'Last 30 days': '30 дней', 'All recorded': 'Всё время', 'Since refuelling': 'С заправки', 'Counts from the next refuel': 'Счёт начнётся со следующей заправки',
-    'from the odometer': 'по одометру', 'from the speed': 'по скорости', 'not given by the car': 'автомобиль не отдаёт',
-    'the trip goes on': 'поездка продолжается', 'a trip began': 'поездка началась',
-    ' (refuelled)': ' (заправка)', ' min': ' мин', ' mpg': ' миль/гал', ' l: counting since refuelling': ' л: счёт с заправки',
     'Jan': 'янв', 'Feb': 'фев', 'Mar': 'мар', 'Apr': 'апр', 'May': 'май', 'Jun': 'июн',
     'Jul': 'июл', 'Aug': 'авг', 'Sep': 'сен', 'Oct': 'окт', 'Nov': 'ноя', 'Dec': 'дек',
     # сиденья
@@ -286,15 +275,6 @@ RUNTIME = {
     'keep working), or uninstall Comfort in the Store (Installed, Head-unit tools, Comfort).': 'продолжат работать) или удалите Comfort в Магазине (Установленные, Инструменты головного устройства, Comfort).',
     'No unit answered with seat positions (22 D702)': 'Ни один блок не ответил положениями сидений (22 D702)',
     'Engine speed': 'Обороты', 'GEAR · SHIFT AT': 'ПЕРЕДАЧА · ПЕРЕКЛ.',
-    # Trip (Cockpit +)
-    'Trip': 'Поездка', 'CONSUMPTION NOW': 'РАСХОД СЕЙЧАС', 'DISTANCE': 'ПУТЬ', 'TIME': 'ВРЕМЯ', 'FUEL USED': 'ТОПЛИВО',
-    'FUEL COST': 'СТОИМОСТЬ ТОПЛИВА', 'TODAY': 'СЕГОДНЯ', 'MONTH': 'МЕСЯЦ', 'Cost': 'Стоимость', 'Per 100 km': 'На 100 км',
-    # цена топлива (окно как в Live Data)
-    'Fuel price': 'Цена топлива', 'FUEL PRICE': 'ЦЕНА ТОПЛИВА', 'KEEP': 'СОХРАНИТЬ', 'a litre': 'за литр', 'Not set': 'Не задана',
-    'Knob: +/-0.10  -  press: keep  -  0: no cost shown': 'Контроллер: ±0.10  ·  нажатие: сохранить  ·  0: стоимость не показывается',
-    'Knob: +/-1  -  press: keep  -  0: no cost shown': 'Контроллер: ±1  ·  нажатие: сохранить  ·  0: стоимость не показывается',
-    'Knob: +/-10  -  press: keep  -  0: no cost shown': 'Контроллер: ±10  ·  нажатие: сохранить  ·  0: стоимость не показывается',
-    'Fuel price per litre (set in the Fuel price sheet)': 'Цена литра топлива (задаётся в окне «Цена топлива»)',
     # единицы
     'km': 'км', 'mi': 'миль', 'l': 'л', 'l/h': 'л/ч', 'l/100': 'л/100', 'l/100 km': 'л/100 км',
     'kW': 'кВт', 'hp': 'л.с.', 'Nm': 'Н·м', 'km/h': 'км/ч', 'mph': 'миль/ч', 'bar': 'бар', 'BAR': 'БАР', 'KPA': 'кПа',
