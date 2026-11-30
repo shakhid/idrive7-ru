@@ -539,6 +539,10 @@ const checks = [
         for (let i = 0; i < 60; i++) { rw = (rw + 2000) % 65536; b += 250; bad.feed(rw, b); bad.feedDme(i % 2 ? 5 : 40, b); }
         assert.strictEqual(bad.dmeK, null);
         assert(SPEC.config.dme.fuelRate.some((c) => c.obd === '5E' && c.factor === 0.05), 'OBD 5E candidate in app.json');
+        // 5656 (the engine unit's own flow, as Live Data and Redline read it) goes first: u16 x 0.00119209 ml/s in l/h
+        const c56 = SPEC.config.dme.fuelRate[0];
+        assert(c56.did === '5656' && Math.abs(c56.factor - 0.00119209 * 3.6) < 1e-9, 'DID 5656 first in fuelRate');
+        assert(Math.abs(2330 * c56.factor - 10) < 0.01, '2330 counts = 10 l/h');
     }],
     ['5c. reads.js: the engine unit\'s l/h is asked in the background, with the engine running, until the scaling is learned', async () => {
         const { Reads } = appModule('reads');
