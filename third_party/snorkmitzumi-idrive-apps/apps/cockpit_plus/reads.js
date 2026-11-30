@@ -51,6 +51,7 @@ class Reads {
         this.active = o.active || (() => true);           // false: nothing to read (the demo is on screen)
         this.fuel = o.fuel || null;                       // Cockpit +: { wants(): ask the engine unit's l/h now, put(lph) }
         this.yieldTo = o.yieldTo || null;
+        this.hvDrive = o.hvDrive || (() => false);          // true while the Driving tab shows: a hybrid's fourth column shows its high-voltage battery
         this.hvTab = o.hvTab || (() => false);             // true while the Batteries tab shows: it asks the high-voltage battery and the 12 V one only                 // true while the ambient light is writing: a read waits
         const cfg = o.cfg || {}, dme = cfg.dme || {}, bat = cfg.battery || {};
         // short waits per candidate (M Vitals and eDrive since PR #1); a candidate's own values in app.json win
@@ -73,7 +74,7 @@ class Reads {
         if (typeof this.st.v12Key === 'string') this.pickKey.v12 = this.st.v12Key;
         // candidates a unit refused as not supported (7F <sid> 11 / 12 / 31): not asked again this run
         this.no = {};
-        this.last = {}; this.fails = {}; this.miss48 = 0; this.shapes = {};
+        this.last = {}; this.fails = {}; this.miss48 = 0; this.missHv = 0; this.shapes = {};
         this.baro = 101.3; this.baroT = 0;
         this.lastUserT = this.now(); this.lastActiveT = 0; this.lastFrameT = 0;
         this.timer = null; this.busy = false;
@@ -91,6 +92,7 @@ class Reads {
         const keepHv = (k, x) => {
             if (x === null || x === undefined) return false;
             this.bat.hv[k] = x; this.bat.hvT[k] = this.now();
+            if ((k === 'soc' || k === 'v') && this.st.hasHv !== true) { this.st.hasHv = true; this.save(); this.log.info('high-voltage battery answers'); }
             if (k === 'soh' && this.st.hvSoh !== x) { this.st.hvSoh = x; this.save(); }
             return true;
         };
@@ -112,12 +114,20 @@ class Reads {
             { key: 't12', ecus: ecusOf(c.t12), every: () => SLOW, list: c.t12, read: async () => keep12('temp', await this.ask('t12', c.t12)) },
             { key: 'soh12', ecus: ecusOf(c.soh12), every: () => HEALTH, list: c.soh12, read: async () => keep12('soh', await this.ask('soh12', c.soh12)) },
             // the Batteries tab, as eDrive: the charge and the pack voltage every few seconds, the current (the power) every second, the health once in 30 min
-            { key: 'hvSoc', ecus: ecusOf(c.hvSoc), every: () => 5000, list: c.hvSoc, read: async () => keepHv('soc', await this.ask('hvSoc', c.hvSoc)) },
+            { key: 'hvSoc', ecus: ecusOf(c.hvSoc), every: () => 5000, list: c.hvSoc, read: async () => { const ok = keepHv('soc', await this.ask('hvSoc', c.hvSoc)); this.hvMiss(ok); return ok; } },
             { key: 'hvV', ecus: ecusOf(c.hvV), every: () => 2500, read: async () => { const f = await this.readFields('hvV', c.hvV); return !!f && keepHv('v', f.v); } },
             { key: 'hvI', ecus: ecusOf(c.hvI), every: () => 1000, read: async () => { const f = await this.readFields('hvI', c.hvI); return !!f && keepHv('a', f.a); } },
             { key: 'hvSoh', ecus: ecusOf(c.hvSoh), every: () => HEALTH, list: c.hvSoh, read: async () => keepHv('soh', await this.ask('hvSoh', c.hvSoh)) },
-        ].map((it) => Object.assign(it, { every: ((own) => () => (HV_KEYS.has(it.key) ? (this.hvTab() ? own() : null) : this.hvTab() && !BAT_TAB_KEYS.has(it.key) ? null : own()))(it.every) }));
+        ].map((it) => Object.assign(it, { every: ((own) => () => (HV_KEYS.has(it.key) ? (this.hvWanted() ? own() : null) : this.hvTab() && !BAT_TAB_KEYS.has(it.key) ? null : own()))(it.every) }));
     }
+
+    /** The high-voltage battery is asked on the Batteries tab, and on the Driving tab of a car with no 48 V battery (until it has not answered 3 times in a row). */
+    hvWanted() { return this.hvTab() || (this.hvDrive() && this.bat.has48 === false && this.st.hasHv !== false); }
+    hvMiss(ok) {
+        if (ok) { this.missHv = 0; return; }
+        if (this.st.hasHv !== true && ++this.missHv >= 3 && this.st.hasHv !== false) { this.st.hasHv = false; this.save(); this.log.info('no high-voltage battery: not asked on the Driving tab'); }
+    }
+    hasHv() { return this.st.hasHv === true; }
 
     /* ---------- when ---------- */
     /** Driving, or 3 min after; or 10 min after the screen was opened (eDrive's inUse()). */

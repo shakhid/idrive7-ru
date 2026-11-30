@@ -147,6 +147,7 @@ mgu.run({
         const reads = new Reads({ link, reader: new DidReader(link), values, settings, cfg, ui, log, dataDir: ctx.dataDir, fuel: fuelHook,
             active: () => (tab === DRIVING || tab === BATT) && !usingDemo(),
             hvTab: () => tab === BATT,
+            hvDrive: () => tab === DRIVING,
             // the ambient light's writes go first (the gateway takes one request at a time)
             yieldTo: () => !!(ambLights && ambLights._running && !ambLights.held) });
         // shown again (another app was on screen): a round at once
@@ -280,12 +281,12 @@ mgu.run({
                 const s = demo.sample();
                 return { demo: true, rpm: s.rpm, boost: s.boost, boostTarget: s.boostTarget, speed: s.speed, gear: s.gear, gearMode: s.gearMode, stage: 'D',
                     power: { kw: s.powerPct / 100 * settings.get('maxPower'), calc: false }, torque: s.torque,
-                    split: { rear: s.splitRear, from: null, nm: s.lmvFront }, slip: s.slip, awd: s.awd, awdQual: s.awdQual, b48: s.b48, b12: s.b12, tyres: s.tyres };
+                    split: { rear: s.splitRear, from: null, nm: s.lmvFront }, slip: s.slip, awd: s.awd, awdQual: s.awdQual, b48: s.b48, b12: s.b12, tyres: s.tyres, hasHv: true, hv: demoHv() };
             }
             const L = values.live, bat = reads.fresh();
             return { demo: false, rpm: L.rpm, boost: values.boost().value, boostTarget: L.boostTarget, speed: L.speed,
                 gear: L.gear !== undefined ? L.gear : L.gearGuess, gearMode: L.gearMode || L.program || null, stage: L.stage,
-                power: values.power(), torque: L.torque, split: values.split(), slip: values.slip(), awd: L.awd, awdQual: L.awdQual, b48: bat.b48, b12: bat.b12, has48: bat.has48,
+                power: values.power(), torque: L.torque, split: values.split(), slip: values.slip(), awd: L.awd, awdQual: L.awdQual, b48: bat.b48, b12: bat.b12, has48: bat.has48, hasHv: reads.hasHv(), hv: hvNow(),
                 tyres: L.tyresT && Date.now() - L.tyresT < 5 * 60000 ? L.tyres : null };
         }
 
@@ -367,13 +368,24 @@ mgu.run({
             const day = trips.today();
             return { lph: flow.lph(Date.now()), approx: flow.approx, cur, trip: trips.shown(), today: day.cost, month: (trips.months()[0] || {}).cost };
         }
+        /** The demo's high-voltage battery: drains and charges in a 24 s lap. */
+        function demoHv() {
+            const lap = (Date.now() / 1000) % 24, a = lap < 12 ? 42 : -22;
+            const hvD = { soc: 72 - lap * 0.3, soh: 94, v: 352 - a * 0.12, a, kw: -(352 - a * 0.12) * a / 1000, temp: { avg: 24, min: 23, max: 26 } };
+            hvD.energy = hvD.soc / 100 * hvD.soh / 100 * (Number(settings.get('designKwh')) || 12);
+            return hvD;
+        }
+        /** The high-voltage battery now, with its temperature (hvTemp signal, if fresh). */
+        function hvNow() {
+            const L = values.live, hv = reads.hvFresh();
+            hv.temp = L.hvTempT && Date.now() - L.hvTempT < 5 * 60000 ? L.hvTemp : null;
+            return hv;
+        }
         /** The Batteries tab: the high-voltage battery (eDrive's reads) and the 12 V battery, from the car (no demo: nothing here to show but the car's own values). */
         function drawBatteries(cv, t) {
             const L = values.live, demoOn = usingDemo();
             if (demoOn) {            // the demo (Settings > Demo): a battery that drains and charges in a 24 s lap, as the Driving tab's demo
-                const s = demo.sample(), lap = (Date.now() / 1000) % 24, a = lap < 12 ? 42 : -22;
-                const hvD = { soc: 72 - lap * 0.3, soh: 94, v: 352 - a * 0.12, a, kw: -(352 - a * 0.12) * a / 1000, temp: { avg: 24, min: 23, max: 26 } };
-                hvD.energy = hvD.soc / 100 * hvD.soh / 100 * (Number(settings.get('designKwh')) || 12);
+                const s = demo.sample(), hvD = demoHv();
                 return draw.renderBatteries(cv, t, { hv: hvD, b12: s.b12, demo: true }, { settings, why: (k) => reads.why(k), tabs: tabs(), sel: sel() });
             }
             const bat = reads.fresh(), hv = reads.hvFresh();
@@ -390,7 +402,7 @@ mgu.run({
             const pk = d.demo ? demoPeaks : values, now = { rpm: d.rpm, boost: d.boost, power: d.power.kw, torque: d.torque, lmvFront: d.split.nm };
             PEAKS.forEach((k) => pk.raise(k, now[k]));
             if (!d.demo) reads.shown();          // (a frame of the car's values after the demo: a round at once)
-            draw.render(cv, t, d, { settings, peak: (k) => pk.peak(k), why: (k) => reads.why(k), redline: engine.redline(), scaleMax: engine.scaleMax(), has48: d.has48,
+            draw.render(cv, t, d, { hasHv: d.hasHv, settings, peak: (k) => pk.peak(k), why: (k) => reads.why(k), redline: engine.redline(), scaleMax: engine.scaleMax(), has48: d.has48,
                 trip: tripCard(d),
             no12A: !d.demo && !reads.can('i12'),
                 note: Date.now() <= confirmUntil ? 'Press again to reset peaks' : null, tabs: tabs(), sel: sel() });
