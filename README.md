@@ -183,9 +183,9 @@ Cockpit + — отдельное приложение, **переделанно�
 
 Скриншоты (страница приложения, отрисована кодом программы на демоданных, не фото из машины; без рамки экрана головного устройства):
 
-| Спокойно | Не хватает ресурсов |
+| Нормальная нагрузка | Высокая нагрузка |
 |:---:|:---:|
-| ![Спокойно](docs/screenshots/jap_sysmon_quiet.jpg) | ![Не хватает ресурсов](docs/screenshots/jap_sysmon_short.jpg) |
+| ![Нормальная нагрузка](docs/screenshots/jap_sysmon_quiet.jpg) | ![Высокая нагрузка](docs/screenshots/jap_sysmon_short.jpg) |
 
 ![Тема Night Amber](docs/screenshots/jap_sysmon_amber.jpg)
 
