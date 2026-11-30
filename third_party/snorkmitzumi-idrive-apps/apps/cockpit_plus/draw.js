@@ -180,8 +180,9 @@ function battery(cv, t, box, title, x, key, u, opts) {
     const col = !G.isNum(v.soc) ? t.tick : v.soc < 25 ? t.crit : v.soc < 45 ? t.warn : GO;
     for (let k = 0; k < 10; k++) cv.roundRect(l + k * sw, sy, sw - 5, 24, 3, f * 10 > k + 0.05 ? col : withAlpha(t.track || '#333', 0.9));
     // under the charge: health and temperature, or why there is nothing to show
-    const ht = (G.isNum(v.soh) ? G.fmt(v.soh, 0) + ' %' : '--') + ' · ' + withUnit(u.T(key === 'hv' ? (v.temp && v.temp.avg) : v.temp), 0, u.tU);
-    if (any) kv(cv, t, l, box.y + 204 + e, box.w - 44, 'HEALTH · TEMP', ht);
+    const tv = u.T(key === 'hv' ? (v.temp && v.temp.avg) : v.temp), hasT = G.isNum(tv);
+    const ht = (G.isNum(v.soh) ? G.fmt(v.soh, 0) + ' %' : '--') + (hasT ? ' · ' + withUnit(tv, 0, u.tU) : '');
+    if (any) kv(cv, t, l, box.y + 204 + e, box.w - 44, hasT ? 'HEALTH · TEMP' : 'HEALTH', ht);
     else cv.text(opts.why(key), l, box.y + 204 + e, 18, t.dim);
 }
 
