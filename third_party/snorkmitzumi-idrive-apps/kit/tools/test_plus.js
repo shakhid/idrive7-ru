@@ -860,7 +860,7 @@ checks.push(
         assert.strictEqual(b.rates[b.rates.length - 1], 2, 'Batteries drawn twice a second');
         b.settings.set('tabBattery', false);
         const t2 = await b.draw();
-        assert(!t2.includes('BATTERIES') && t2.includes('GEAR · SHIFT AT'), 'switched off: gone, Driving shown: ' + t2.join(' | '));
+        assert(t2.filter((x) => x === 'BATTERIES').length === 1 && t2.includes('GEAR · SHIFT AT'), 'switched off: gone, Driving shown: ' + t2.join(' | '));
     }],
     ['3.2.0 the Batteries tab reads the high-voltage battery as eDrive: charge, health, pack voltage, current -> power; only while it shows', async () => {
         const r = await rig({ driving: true, hvTab: true });

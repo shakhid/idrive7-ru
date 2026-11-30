@@ -13,7 +13,7 @@
 const G = require('./kit/gauges');
 const { withAlpha } = require('./kit/canvas');
 
-const LEFT = 24, RIGHT = 1576, GAP = 24, HALF_GAP = 16;
+const LEFT = 24, RIGHT = 1576, GAP = 24, HALF_GAP = 16, HEAD = 30;   // HEAD: the strip with each column's name
 const COL_W = (RIGHT - LEFT - 3 * GAP) / 4;           // 370
 const GO = '#2fd27a';
 /** boostMax setting -> the boost bar's top in bar, in psi and in kPa (M Vitals' BOOST_MAX) */
@@ -29,7 +29,7 @@ const AWD = { _4WD_STANDARD: '4WD', _4WD_ALTERNATIV: '4WD Sport', _2WD: '2WD', A
  */
 function columns(ex) {
     const out = [];
-    for (let i = 0; i < 4; i++) out.push({ x: LEFT + i * (COL_W + GAP), y: G.TOP, w: COL_W, h: G.BOTTOM - G.TOP + (ex || 0), ex: ex || 0 });
+    for (let i = 0; i < 4; i++) out.push({ x: LEFT + i * (COL_W + GAP), y: G.TOP + HEAD, w: COL_W, h: G.BOTTOM - G.TOP - HEAD + (ex || 0), ex: ex || 0 });
     return out;
 }
 /** A column cut into a top and a bottom panel (16 px apart), as M Vitals' Engine speed over Boost. */
@@ -72,6 +72,10 @@ function render(cv, t, d, opts) {
     G.frame(cv, t, tabs, opts.sel || 0, [d.demo && { text: 'DEMO' }, tabs.length && opts.note && { text: opts.note, color: 'warn' }]);
     if (opts.note && !tabs.length) cv.text(opts.note, 800, 25, 20, t.warn, { align: 'center', font: 'bold', spacing: 1 });
     const [c1, c2, c3, c4] = columns(cv.extra || 0);
+    ['ENGINE', 'DYNAMICS', 'TEMPERATURES', 'BATTERIES'].forEach((n, i) => {
+        const c = [c1, c2, c3, c4][i];
+        cv.text(n, c.x + c.w / 2, G.TOP + 23, 20, t.dim, { align: 'center', font: 'bold', spacing: 3 });
+    });
     engineColumn(cv, t, d, u, pk, s, opts, c1);
     speedColumn(cv, t, d, u, pk, s, c2);
     tempsColumn(cv, t, d, u, pk, s, c3, opts.temps);
