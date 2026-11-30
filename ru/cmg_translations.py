@@ -287,6 +287,17 @@ AMBIENT = {
     'The car standing still (sequence)': 'Автомобиль стоит (последовательность)',
     'Stealth switched on in the settings': 'Скрытность включена в настройках',
     'The car standing still (Stealth)': 'Автомобиль стоит (скрытность)',
+    'Effect': 'Эффект',
+    'Effect: ': 'Эффект: ',
+    'Wig-Wag': 'Попеременно',
+    'Dual Flash': 'Двойная вспышка',
+    'Chase': 'Бегущий огонь',
+    'Knight Rider': 'Knight Rider',
+    'Front-Rear Wave': 'Волна спереди назад',
+    'All Flash': 'Все мигают',
+    'Alternating': 'Через один',
+    'Heartbeat': 'Сердцебиение',
+    'Sparkle': 'Искры',
 }
 
 # --- Fault Scanner ---
