@@ -21,14 +21,14 @@ PLUS_DESCRIPTION = ('Вкладки одного приложения: Движ�
                'ОЖ и КПП, пропуски зажигания по цилиндрам, топливные коррекции и угол зажигания) '
                'и цвета, анимации и режимы движения из Ambient config. Собрано из программ M Vitals, Virtual Dyno, '
                'Drag Timer и Ambient config (cauliflowermossgrape), сиденья и M View — свой код автора '
-               '(snorkmitzumi). Добавлена вкладка Батареи (высоковольтная батарея и 12 В: заряд, мощность, состояние, температура — чтения как в eDrive cauliflowermossgrape). '
+               '(snorkmitzumi). '
                'Cockpit + доработан shakhid на основе Cockpit snorkmitzumi, русский перевод.')
 
 # приложения: id -> версия русской сборки (x.y.z), название, строка NOTICE, описание.
-# cockpit_combo — оригинал snorkmitzumi с русским переводом; cockpit_plus — его доработка (вкладка «Батареи», температуры масла и ОЖ).
+# cockpit_combo — оригинал snorkmitzumi с русским переводом; cockpit_plus — его доработка (температуры масла и ОЖ, тяговая батарея гибрида на «Движении»).
 APPS = {
     'cockpit_combo': {'version': UPSTREAM_VERSION, 'title': 'Cockpit', 'notice': ORIG_NOTICE, 'description': ORIG_DESCRIPTION},
-    'cockpit_plus': {'version': '1.4.2', 'title': 'Cockpit +', 'notice': PLUS_NOTICE, 'description': PLUS_DESCRIPTION},
+    'cockpit_plus': {'version': '1.4.3', 'title': 'Cockpit +', 'notice': PLUS_NOTICE, 'description': PLUS_DESCRIPTION},
 }
 
 
@@ -41,8 +41,6 @@ SETTINGS = {
     'Tabs': 'Вкладки', 'Dyno & drag': 'Динамометр и разгон', 'Ambient light': 'Подсветка',
     'Screen': 'Экран', 'Units': 'Единицы',
     'Cockpit': 'Cockpit', 'Cockpit +': 'Cockpit +',
-    'Batteries: the high-voltage and the 12 V battery - charge, power, health, temperature (off: nothing read)': 'Батареи: высоковольтная и 12 В — заряд, мощность, состояние, температура (выкл.: ничего не читается)',
-    'High-voltage battery: size when new': 'Высоковольтная батарея: ёмкость новой',
     'MAIN': 'ГЛАВНАЯ',
     "Tabs of one app: Driving (engine, boost, power, xDrive, batteries in M Vitals' look), Performance (Virtual Dyno beside Drag Timer), Seats, M View (tyres, oil, coolant and gearbox temperatures, misfires per cylinder, fuel trims and timing) and Ambient config's colours, animations and driving modes": ORIG_DESCRIPTION,
     'Performance: Virtual Dyno and the drag timer': 'Динамика: виртуальный динамометр и таймер разгона',
