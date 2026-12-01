@@ -15,20 +15,11 @@ ORIG_DESCRIPTION = ('Вкладки одного приложения: Движ�
                'и цвета, анимации и режимы движения из Ambient config. Собрано из программ M Vitals, Virtual Dyno, '
                'Drag Timer и Ambient config (cauliflowermossgrape), сиденья и M View — свой код автора '
                '(snorkmitzumi). Русский перевод shakhid.')
-PLUS_NOTICE = 'Cockpit +: русский перевод и доработка shakhid (github.com/shakhid/idrive7-ru) на основе Cockpit snorkmitzumi'
-PLUS_DESCRIPTION = ('Вкладки одного приложения: Движение (двигатель, наддув, мощность, температуры масла и ОЖ, батареи в стиле M Vitals), '
-               'Динамика (виртуальный динамометр и таймер разгона), Сиденья, M View (шины, температуры масла, '
-               'ОЖ и КПП, пропуски зажигания по цилиндрам, топливные коррекции и угол зажигания) '
-               'и цвета, анимации и режимы движения из Ambient config. Собрано из программ M Vitals, Virtual Dyno, '
-               'Drag Timer и Ambient config (cauliflowermossgrape), сиденья и M View — свой код автора '
-               '(snorkmitzumi). '
-               'Cockpit + доработан shakhid на основе Cockpit snorkmitzumi, русский перевод.')
 
 # приложения: id -> версия русской сборки (x.y.z), название, строка NOTICE, описание.
-# cockpit_combo — оригинал snorkmitzumi с русским переводом; cockpit_plus — его доработка (температуры масла и ОЖ, тяговая батарея гибрида на «Движении»).
+# cockpit_combo — оригинал snorkmitzumi с русским переводом.
 APPS = {
     'cockpit_combo': {'version': UPSTREAM_VERSION, 'title': 'Cockpit', 'notice': ORIG_NOTICE, 'description': ORIG_DESCRIPTION},
-    'cockpit_plus': {'version': '1.4.4', 'title': 'Cockpit +', 'notice': PLUS_NOTICE, 'description': PLUS_DESCRIPTION},
 }
 
 
