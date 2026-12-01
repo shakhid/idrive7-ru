@@ -8,7 +8,6 @@
 |---|---|---|
 | **Cluster+** — приборка и HUD в стиле Stock+ | 0.9.3 | [chyiz/idrive7-cluster-plus](https://github.com/chyiz/idrive7-cluster-plus) 0.9.3 |
 | **Cockpit** — приборы, динамометр, сиденья, M View, поездки, подсветка (оригинал, русский перевод) | 3.1.7 | [snorkmitzumi/idrive-apps](https://github.com/snorkmitzumi/idrive-apps) 3.1.7 |
-| **Cockpit +** — тот же Cockpit, переделанный мной: температуры масла и ОЖ и тяговая батарея гибрида на «Движении» | 1.4.4 | Cockpit snorkmitzumi 3.1.7, доработка shakhid |
 | **System Monitor** — что занимает память и процессор головного устройства | 1.0.9 | [hexlay/idrive7-system-monitor](https://github.com/hexlay/idrive7-system-monitor) 1.0.9 |
 | **iDrive Monitor** — нагрузка процессора и памяти головного устройства и уведомление, когда ресурсов не хватает | 1.0.6 | [JustAnotherPU/mgu-apps](https://github.com/JustAnotherPU/mgu-apps) 1.0.6 |
 | **Side View** — камера со стороны поворотника на приборке | 0.5.4 | [M850i-amn/idrive7-apps](https://github.com/M850i-amn/idrive7-apps) 0.5.4 |
@@ -22,7 +21,7 @@
 ## Установка через MGU Store
 
 1. В MGU Store: **Settings → Add source**, ввести `shakhid/idrive7-ru`, канал **Releases**.
-2. Вкладка **Store** (или **Settings → Check now**), выбрать **Cluster+**, **Cockpit**, **Cockpit +**, **System Monitor**, **iDrive Monitor**, **Side View**, **Настройка подсветки**, **Диагностика ошибок**, **eDrive**, **Живые данные**, **Redline** или **Настройка двигателя**, **Install**.
+2. Вкладка **Store** (или **Settings → Check now**), выбрать **Cluster+**, **Cockpit**, **System Monitor**, **iDrive Monitor**, **Side View**, **Настройка подсветки**, **Диагностика ошибок**, **eDrive**, **Живые данные**, **Redline** или **Настройка двигателя**, **Install**.
 3. Для Cluster+ нужен `cluster-render` не ниже 0.4.0 (источник `robertnisipeanu/idrive-apps`). Ambient config, Fault Scanner, eDrive, Live Data, Redline и Engine Config требуют `idrive7-renderd` (2.1.15 или 2.1.18) и `mgu-inputgate` 1.1.0: их ставит источник cauliflowermossgrape, он должен быть добавлен в MGU Store. Приложения тех же авторов без перевода ставятся оттуда же, поэтому ставьте только одну версию каждого.
 
 Без интернета: файлы `catalog.json`, `cluster_metrics.png` (релиз `catalog`) и `cluster_metrics@<версия>.tgz` (релиз `cluster_metrics@<версия>`)
@@ -47,7 +46,7 @@
 apps/cluster_metrics/   исходники Cluster+ (русская версия chyiz)
 third_party/            копии оригиналов авторов (с их kit и лицензиями), из них собираются остальные приложения
   cauliflowermossgrape-idrive7-apps/   общий kit для Cluster+
-  snorkmitzumi-idrive-apps/            Cockpit и Cockpit +
+  snorkmitzumi-idrive-apps/            Cockpit
   hexlay-idrive7-system-monitor/       System Monitor
   justanotherpu-mgu-apps/              iDrive Monitor
   m850i-amn-idrive7-apps/              Side View и amn-sideview-cam
@@ -115,43 +114,6 @@ Cockpit (оригинал snorkmitzumi, мой русский перевод): �
 | ![Динамика](docs/screenshots/cockpit_ru_performance.jpg) | ![Сиденья](docs/screenshots/cockpit_ru_seats.jpg) |
 | ![M View](docs/screenshots/cockpit_ru_mview.jpg) | ![Подсветка](docs/screenshots/cockpit_ru_ambient.jpg) |
 
-## Cockpit +
-
-Cockpit + — отдельное приложение, **переделанное мной (shakhid)** из Cockpit snorkmitzumi (оригинал остаётся отдельным приложением «Cockpit», можно ставить любое). Вкладки те же: несколько программ в одной, по вкладкам (автор оригинала — snorkmitzumi; код взят из программ cauliflowermossgrape и собран на его наборе kit, MIT):
-
-Скриншоты (отрисованы кодом программы на демоданных, не фото из машины):
-
-| Движение |
-|:---:|
-| ![Движение](docs/screenshots/cockpit_plus_driving.jpg) |
-
-| Динамика | Сиденья |
-|:---:|:---:|
-| ![Динамика](docs/screenshots/cockpit_plus_performance.jpg) | ![Сиденья](docs/screenshots/cockpit_plus_seats.jpg) |
-
-| M View | Подсветка |
-|:---:|:---:|
-| ![M View](docs/screenshots/cockpit_plus_mview.jpg) | ![Подсветка](docs/screenshots/cockpit_plus_ambient.jpg) |
-
-В оригинальном Cockpit те же вкладки, кроме плитки температур масла и ОЖ на вкладке «Движение» (там вместо неё поездка).
-
-| Вкладка | Откуда |
-|---|---|
-| Движение (Driving) | M Vitals: обороты, наддув, скорость, мощность, момент, батареи 48 В и 12 В (на гибриде без 48 В вместо неё тяговая, высоковольтная батарея); третья колонка — температуры масла двигателя и охлаждающей жидкости (вместо поездки и xDrive; шины — на вкладке M View) |
-| Динамика (Performance) | Virtual Dyno (динамометр) и Drag Timer (таймер разгона) |
-| Сиденья (Seats) | свой код snorkmitzumi: положение сидений, память 1–3, облегчённый вход |
-| M View | свой код: температуры масла, ОЖ, коробки и впуска, топливные коррекции, угол зажигания, пропуски по цилиндрам |
-| Подсветка, Анимации, Режимы (Ambient, Animations, Modes) | Ambient config: цвета, анимации, режимы движения (без «Favourites» и стробоскопа) |
-
-Подсветка работает с запуска машины, даже когда приложение закрыто. Если стоит и Ambient config, подсветкой управляет та программа, что запустилась первой.
-
-* Что добавлено относительно оригинала (3.1.7): тяговая батарея гибрида на «Движении» вместо 48 В (чтения как в eDrive cauliflowermossgrape), плитка температур масла и ОЖ вместо карточки «Поездка», русские единицы. Вкладки «Поездки» и расчёт расхода/стоимости топлива убраны.
-* Исходники — `third_party/snorkmitzumi-idrive-apps/apps/cockpit_plus/` (из `apps/cockpit_combo` оригинала `snorkmitzumi/idrive-apps` 3.1.7, лицензия PolyForm Noncommercial: только некоммерческое использование).
-* Перевод — `ru/cockpit_translations.py`, наложение — `python3 ru/apply_cockpit.py` (`--check` проверяет).
-  Добавляет слова в `kit/runtime/locales/ru.json`, убирает суффикс `-ru.1` у версии, версия 1.1.0.
-* Сборка: `cd third_party/snorkmitzumi-idrive-apps && python3 kit/tools/build.py cockpit_plus --language ru --no-sdk`; тесты — `kit/tools/test_*.js`.
-* Релиз: тег `cockpit_plus@1.4.4`. Строки только для журнала и технические идентификаторы остаются английскими.
-
 ## System Monitor
 
 Монитор активности головного устройства: что занимает память и процессор. Обзор, нагрузка по ядрам и температура, а также все приложения и программы с их памятью и её приростом за последние 3 минуты (так легко заметить утечку). Автор оригинала — hexlay.
@@ -213,7 +175,7 @@ Cockpit + — отдельное приложение, **переделанно�
 
 ## Версия
 
-Версия Cluster+ совпадает с оригиналом (**0.9.3**), Cockpit — **3.1.7** (как у оригинала), Cockpit + — **1.4.4**. При новой версии оригинала меняется `UPSTREAM_VERSION`.
+Версия Cluster+ совпадает с оригиналом (**0.9.3**), Cockpit — **3.1.7** (как у оригинала). При новой версии оригинала меняется `UPSTREAM_VERSION`.
 
 ## Обновление до новой версии Cluster+
 
@@ -228,7 +190,7 @@ Cockpit + — отдельное приложение, **переделанно�
 | Что | Автор оригинала | Что сделал shakhid |
 |---|---|---|
 | Cluster+ | [chyiz](https://github.com/chyiz/idrive7-cluster-plus) | русский перевод |
-| Cockpit | [snorkmitzumi](https://github.com/snorkmitzumi/idrive-apps) (вкладки собраны из кода cauliflowermossgrape) | **переделал** в отдельное приложение Cockpit +: плитки температур масла и ОЖ вместо карточки «Поездка», тяговая батарея гибрида на «Движении», русский перевод |
+| Cockpit | [snorkmitzumi](https://github.com/snorkmitzumi/idrive-apps) (вкладки собраны из кода cauliflowermossgrape) | русский перевод |
 | System Monitor | [hexlay](https://github.com/hexlay/idrive7-system-monitor) (GPL-3.0-or-later; набор kit — cauliflowermossgrape, MIT) | русский перевод |
 | iDrive Monitor | [JustAnotherPU](https://github.com/JustAnotherPU/mgu-apps) (MIT) | русский перевод |
 | Side View и утилита Side View camera | [M850i-amn](https://github.com/M850i-amn/idrive7-apps) | русский перевод |
@@ -236,8 +198,7 @@ Cockpit + — отдельное приложение, **переделанно�
 | Автоматический выбор языка | [DarkMuse1](https://github.com/DarkMuse1/idrive7-apps-ru) (MIT) | подключён сборкой |
 | Утилиты `cluster-render`, `mgu-deploy` | [robertnisipeanu](https://github.com/robertnisipeanu/idrive-apps) | не входят, нужны для работы |
 
-Cockpit + доработан мной (shakhid) на основе Cockpit snorkmitzumi 3.1.7. Cockpit + не является продуктом snorkmitzumi, вопросы по нему — сюда, в `shakhid/idrive7-ru`.
 
 ## Лицензия
 
-GPL-3.0 (как у Cluster+). Автор Cluster+ — chyiz; набор и приложения cauliflowermossgrape — Ambient config, Fault Scanner, eDrive, Live Data, Redline, Engine Config (MIT); Cockpit — snorkmitzumi (PolyForm Noncommercial); System Monitor — hexlay (GPL-3.0-or-later); iDrive Monitor — JustAnotherPU (MIT); Side View — M850i-amn (MIT); русский перевод и доработка Cockpit + — shakhid. Подробнее — в разделе «Авторы» выше.
+GPL-3.0 (как у Cluster+). Автор Cluster+ — chyiz; набор и приложения cauliflowermossgrape — Ambient config, Fault Scanner, eDrive, Live Data, Redline, Engine Config (MIT); Cockpit — snorkmitzumi (PolyForm Noncommercial); System Monitor — hexlay (GPL-3.0-or-later); iDrive Monitor — JustAnotherPU (MIT); Side View — M850i-amn (MIT); русский перевод — shakhid. Подробнее — в разделе «Авторы» выше.

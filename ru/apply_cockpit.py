@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Накладывает русский перевод на Cockpit (snorkmitzumi/idrive-apps: cockpit_combo — оригинал, cockpit_plus — доработка).
+"""Накладывает русский перевод на Cockpit (snorkmitzumi/idrive-apps: cockpit_combo).
 
     python3 ru/apply_cockpit.py            # наложить (повторный запуск безопасен)
     python3 ru/apply_cockpit.py --check    # только проверить, что всё уже наложено
@@ -111,7 +111,7 @@ def patch_app_json():
         if a['notice'] not in text:
             changed.append('%s/NOTICE: строка о переводе' % app_id)
             lines = text.split('\n')
-            lines = [l for l in lines if not l.startswith('Русский перевод:') and not l.startswith('Cockpit +: русский перевод')]
+            lines = [l for l in lines if not l.startswith('Русский перевод:')]
             write(notice, lines[0] + '\n' + a['notice'] + '\n' + '\n'.join(lines[1:]))
 
 
