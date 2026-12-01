@@ -2309,5 +2309,13 @@
   "TEMPERATURES": "ТЕМПЕРАТУРЫ",
   "BATTERIES": "БАТАРЕИ",
   "SOURCE": "ИСТОЧНИК",
-  "Coolant temp": "Температура ОЖ"
+  "Coolant temp": "Температура ОЖ",
+  "Cockpit Plus": "Cockpit Plus",
+  "car": "автомобиль",
+  "demo": "ДЕМО",
+  "reading…": "чтение…",
+  "no 48 V battery": "нет батареи 48 В",
+  "HV battery": "ВВ-батарея",
+  "Tabs of one app: Driving (engine speed, boost, speed, power, torque, engine oil and coolant temperatures, the high-voltage battery of a plug-in hybrid or the 48 V battery, and the 12 V battery, in M Vitals' look), Performance (Virtual Dyno beside Drag Timer), Seats, M View (tyres, oil, coolant and gearbox temperatures, misfires per cylinder, fuel trims and timing), Trips and Ambient config's colours, animations and driving modes. Cockpit Plus: reworked by shakhid from Cockpit by snorkmitzumi.": "Вкладки одного приложения: Движение (обороты, наддув, скорость, мощность, момент, температуры масла и ОЖ, высоковольтная батарея гибрида или батарея 48 В и батарея 12 В в стиле M Vitals), Динамика (виртуальный динамометр и таймер разгона), Сиденья, M View (шины, температуры масла, ОЖ и КПП, пропуски зажигания по цилиндрам, топливные коррекции и угол зажигания), Поездки и цвета, анимации и режимы движения из Ambient config. Cockpit Plus доработан shakhid на основе Cockpit snorkmitzumi.",
+  "Tabs of one app: Driving (engine speed, boost, speed, power, torque, engine oil and coolant temperatures, the high-voltage battery of a plug-in hybrid or the 48 V battery, and the 12 V battery, in M Vitals\\' look), Performance (Virtual Dyno beside Drag Timer), Seats, M View (tyres, oil, coolant and gearbox temperatures, misfires per cylinder, fuel trims and timing), Trips and Ambient config\\'s colours, animations and driving modes. Cockpit Plus: reworked by shakhid from Cockpit by snorkmitzumi.": "Вкладки одного приложения: Движение (обороты, наддув, скорость, мощность, момент, температуры масла и ОЖ, высоковольтная батарея гибрида или батарея 48 В и батарея 12 В в стиле M Vitals), Динамика (виртуальный динамометр и таймер разгона), Сиденья, M View (шины, температуры масла, ОЖ и КПП, пропуски зажигания по цилиндрам, топливные коррекции и угол зажигания), Поездки и цвета, анимации и режимы движения из Ambient config. Cockpit Plus доработан shakhid на основе Cockpit snorkmitzumi."
 }
