@@ -14,10 +14,10 @@
 | **Side View** — камера со стороны поворотника на приборке | 0.5.4 | [M850i-amn/idrive7-apps](https://github.com/M850i-amn/idrive7-apps) 0.5.4 |
 | **Настройка подсветки** (Ambient config) — любой цвет подсветки салона, анимации, свой вид для каждого режима движения | 2.8.7 | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) 2.8.7 |
 | **Диагностика ошибок** (Fault Scanner) — чтение и сброс ошибок всех блоков, сообщения Check Control | 2.15.6 | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) 2.15.6 |
-| **eDrive** — запас хода на электротяге, батарея, зарядки, виджет главного экрана | 2.11.14 | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) 2.11.14 |
-| **Живые данные** (Live Data) — живые данные блоков, бортовой компьютер, свои экраны, виджет | 1.2.6 | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) 1.2.6 |
-| **Redline** — тахометр, индикаторы переключения, HUD | 2.1.7 | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) 2.1.7 |
-| **Настройка двигателя** (Engine Config) — заслонка выхлопа, карты двигателя BM3 / MHD | 0.9.20 | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) 0.9.20 |
+| **eDrive** — запас хода на электротяге, батарея, зарядки, виджет главного экрана | 2.11.15 | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) 2.11.15 |
+| **Живые данные** (Live Data) — живые данные блоков, бортовой компьютер, свои экраны, виджет | 1.2.8 | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) 1.2.8 |
+| **Redline** — тахометр, индикаторы переключения, HUD | 2.1.8 | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) 2.1.8 |
+| **Настройка двигателя** (Engine Config) — заслонка выхлопа, карты двигателя BM3 / MHD | 0.9.21 | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) 0.9.21 |
 
 ## Установка через MGU Store
 
@@ -194,7 +194,7 @@ Cockpit Plus — моя доработка Cockpit snorkmitzumi (версия о
 * Оригинал — [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps), лицензия MIT; версии те же, что у автора (коммит в `third_party/cauliflowermossgrape-apps/UPSTREAM_COMMIT`).
 * В оригинале уже есть русский словарь и база кодов ошибок для Fault Scanner (перевод Ивана, GitHub Fieldistor, его подпись остаётся в русской версии). Здесь добавлено около 640 недостающих строк (названия зон подсветки, настройки Redline, сообщения Fault Scanner, Live Data, Engine Config) и сделана двуязычная сборка: русский, если язык головного устройства русский, иначе английский.
 * Названия в Магазине русские, как у DarkMuse1/idrive7-apps-ru: Настройка подсветки, Диагностика ошибок, eDrive, Живые данные, Redline, Настройка двигателя; описания тоже русские. Идентификаторы пакетов те же, что у автора.
-* Исходники — `third_party/cauliflowermossgrape-apps/` (нужные части оригинала), доработка — `ru/apply_cmg.py` и `ru/cmg_translations.py`. Сборка: `python3 ru/build_auto.py third_party/cauliflowermossgrape-apps <id> --no-sdk`. Релиз: теги `ambient_config@2.8.7`, `dtc_scanner@2.15.6`, `edrive@2.11.14`, `live_data@1.2.6`, `redline@2.1.7`, `live_adjustments@0.9.20` (идентификаторы такие же, как у автора).
+* Исходники — `third_party/cauliflowermossgrape-apps/` (нужные части оригинала), доработка — `ru/apply_cmg.py` и `ru/cmg_translations.py`. Сборка: `python3 ru/build_auto.py third_party/cauliflowermossgrape-apps <id> --no-sdk`. Релиз: теги `ambient_config@2.8.7`, `dtc_scanner@2.15.6`, `edrive@2.11.15`, `live_data@1.2.8`, `redline@2.1.8`, `live_adjustments@0.9.21` (идентификаторы такие же, как у автора).
 * Ambient config и Engine Config пишут в блоки автомобиля, Fault Scanner умеет сбрасывать ошибки: пользуйтесь осознанно, как и с оригиналом.
 
 ## Версия
