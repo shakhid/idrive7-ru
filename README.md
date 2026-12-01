@@ -8,6 +8,7 @@
 |---|---|---|
 | **Cluster+** — приборка и HUD в стиле Stock+ | 0.9.3 | [chyiz/idrive7-cluster-plus](https://github.com/chyiz/idrive7-cluster-plus) 0.9.3 |
 | **Cockpit** — приборы, динамометр, сиденья, M View, поездки, подсветка (оригинал, русский перевод) | 3.1.7 | [snorkmitzumi/idrive-apps](https://github.com/snorkmitzumi/idrive-apps) 3.1.7 |
+| **Cockpit Plus** — Cockpit, доработанный мной: на «Движении» температуры масла и ОЖ вместо xDrive, ВВ-батарея (высоковольтная) гибрида вместо 48 В | 1.5.0 | [snorkmitzumi/idrive-apps](https://github.com/snorkmitzumi/idrive-apps) 3.1.7 |
 | **System Monitor** — что занимает память и процессор головного устройства | 1.0.9 | [hexlay/idrive7-system-monitor](https://github.com/hexlay/idrive7-system-monitor) 1.0.9 |
 | **iDrive Monitor** — нагрузка процессора и памяти головного устройства и уведомление, когда ресурсов не хватает | 1.0.6 | [JustAnotherPU/mgu-apps](https://github.com/JustAnotherPU/mgu-apps) 1.0.6 |
 | **Side View** — камера со стороны поворотника на приборке | 0.5.4 | [M850i-amn/idrive7-apps](https://github.com/M850i-amn/idrive7-apps) 0.5.4 |
@@ -21,7 +22,7 @@
 ## Установка через MGU Store
 
 1. В MGU Store: **Settings → Add source**, ввести `shakhid/idrive7-ru`, канал **Releases**.
-2. Вкладка **Store** (или **Settings → Check now**), выбрать **Cluster+**, **Cockpit**, **System Monitor**, **iDrive Monitor**, **Side View**, **Настройка подсветки**, **Диагностика ошибок**, **eDrive**, **Живые данные**, **Redline** или **Настройка двигателя**, **Install**.
+2. Вкладка **Store** (или **Settings → Check now**), выбрать **Cluster+**, **Cockpit**, **Cockpit Plus**, **System Monitor**, **iDrive Monitor**, **Side View**, **Настройка подсветки**, **Диагностика ошибок**, **eDrive**, **Живые данные**, **Redline** или **Настройка двигателя**, **Install**.
 3. Для Cluster+ нужен `cluster-render` не ниже 0.4.0 (источник `robertnisipeanu/idrive-apps`). Ambient config, Fault Scanner, eDrive, Live Data, Redline и Engine Config требуют `idrive7-renderd` (2.1.15 или 2.1.18) и `mgu-inputgate` 1.1.0: их ставит источник cauliflowermossgrape, он должен быть добавлен в MGU Store. Приложения тех же авторов без перевода ставятся оттуда же, поэтому ставьте только одну версию каждого.
 
 Без интернета: файлы `catalog.json`, `cluster_metrics.png` (релиз `catalog`) и `cluster_metrics@<версия>.tgz` (релиз `cluster_metrics@<версия>`)
@@ -113,6 +114,29 @@ Cockpit (оригинал snorkmitzumi, мой русский перевод): �
 | ![Движение](docs/screenshots/cockpit_ru_driving.jpg) | ![Поездки](docs/screenshots/cockpit_ru_trips.jpg) |
 | ![Динамика](docs/screenshots/cockpit_ru_performance.jpg) | ![Сиденья](docs/screenshots/cockpit_ru_seats.jpg) |
 | ![M View](docs/screenshots/cockpit_ru_mview.jpg) | ![Подсветка](docs/screenshots/cockpit_ru_ambient.jpg) |
+
+## Cockpit Plus
+
+Cockpit Plus — моя доработка Cockpit snorkmitzumi (версия оригинала 3.1.7) для гибрида вроде 530e. Автор оригинала — snorkmitzumi;
+его код взят из программ cauliflowermossgrape (M Vitals, Virtual Dyno, Drag Timer, Ambient config, MIT), высоковольтная батарея читается
+так же, как в eDrive (cauliflowermossgrape). Отдельное приложение (id `cockpit_plus`), ставится рядом с обычным Cockpit.
+
+Чем отличается от оригинала (остальное как в Cockpit 3.1.7; вкладка «Поездки» есть, но по умолчанию выключена):
+
+| Вкладка «Движение» | Cockpit | Cockpit Plus |
+|---|---|---|
+| 3-я колонка | xDrive (распределение момента, шины) | Масло двигателя и Температура ОЖ: значение, пик, источник, шкала с зонами (данные машины, как в M View) |
+| 4-я колонка | батарея 48 В и 12 В | на гибриде — ВВ-батарея, высоковольтная (заряд, напряжение, мощность, состояние, температура) и 12 В; на машине с 48 В — как в оригинале |
+| Настройки | есть «xDrive card» | настройки xDrive нет, xDrive не опрашивается |
+
+* Язык как у остальных: русский, если язык машины русский, иначе английский.
+* Вкладка «Поездки» по умолчанию выключена (включается в Настройки → Вкладки). Пока она выключена, поездки не записываются и файлы `trips.json` и `localtime.json` не создаются (в оригинале при заправке и смене часового пояса они всё равно писались).
+* Исходники — `third_party/snorkmitzumi-idrive-apps/apps/cockpit_plus/`, перевод — в `ru/cockpit_translations.py` (общий с Cockpit).
+* Сборка: `python3 ru/build_auto.py third_party/snorkmitzumi-idrive-apps cockpit_plus --no-sdk`. Релиз: тег `cockpit_plus@1.5.0`.
+* Тесты: `node third_party/snorkmitzumi-idrive-apps/kit/tools/test_cockpit_plus.js` (тесты Cockpit, изменённые под масло, ОЖ и тяговую батарею);
+  3 года работы: `node --expose-gc third_party/snorkmitzumi-idrive-apps/kit/tools/sim_plus_3y.js`.
+
+![Cockpit Plus: Движение](docs/screenshots/cockpit_plus_driving.jpg)
 
 ## System Monitor
 

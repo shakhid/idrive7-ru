@@ -17,9 +17,20 @@ ORIG_DESCRIPTION = ('Вкладки одного приложения: Движ�
                '(snorkmitzumi). Русский перевод shakhid.')
 
 # приложения: id -> версия русской сборки (x.y.z), название, строка NOTICE, описание.
-# cockpit_combo — оригинал snorkmitzumi с русским переводом.
+PLUS_VERSION = '1.5.0'               # Cockpit Plus — своя версия (старый Cockpit + дошёл до 1.4.4)
+PLUS_NOTICE = 'Cockpit Plus: русский перевод и доработка shakhid (github.com/shakhid/idrive7-ru) на основе Cockpit snorkmitzumi'
+PLUS_DESCRIPTION = ('Вкладки одного приложения: Движение (обороты, наддув, скорость, мощность, момент, температуры масла '
+               'и ОЖ, высоковольтная батарея гибрида или батарея 48 В и батарея 12 В в стиле M Vitals), Динамика (виртуальный '
+               'динамометр и таймер разгона), Сиденья, M View (шины, температуры масла, ОЖ и КПП, пропуски зажигания '
+               'по цилиндрам, топливные коррекции и угол зажигания), Поездки и цвета, анимации и режимы движения '
+               'из Ambient config. Cockpit Plus доработан shakhid на основе Cockpit snorkmitzumi.')
+PLUS_DESCRIPTION_EN = "Tabs of one app: Driving (engine speed, boost, speed, power, torque, engine oil and coolant temperatures, the high-voltage battery of a plug-in hybrid or the 48 V battery, and the 12 V battery, in M Vitals' look), Performance (Virtual Dyno beside Drag Timer), Seats, M View (tyres, oil, coolant and gearbox temperatures, misfires per cylinder, fuel trims and timing), Trips and Ambient config's colours, animations and driving modes. Cockpit Plus: reworked by shakhid from Cockpit by snorkmitzumi."
+
+# cockpit_combo — оригинал snorkmitzumi с русским переводом; cockpit_plus — доработка (масло и ОЖ вместо xDrive,
+# высоковольтная (ВВ) батарея гибрида на «Движении», без настройки xDrive).
 APPS = {
     'cockpit_combo': {'version': UPSTREAM_VERSION, 'title': 'Cockpit', 'notice': ORIG_NOTICE, 'description': ORIG_DESCRIPTION},
+    'cockpit_plus': {'version': PLUS_VERSION, 'title': 'Cockpit Plus', 'notice': PLUS_NOTICE, 'description': PLUS_DESCRIPTION},
 }
 
 
@@ -32,6 +43,9 @@ SETTINGS = {
     'Tabs': 'Вкладки', 'Dyno & drag': 'Динамометр и разгон', 'Ambient light': 'Подсветка',
     'Screen': 'Экран', 'Units': 'Единицы',
     'Cockpit': 'Cockpit', 'Cockpit +': 'Cockpit +',
+    'Cockpit Plus': 'Cockpit Plus', PLUS_DESCRIPTION_EN: PLUS_DESCRIPTION,
+    # Cockpit Plus: источник значения на плитках масла и ОЖ, состояние батареи
+    'car': 'автомобиль', 'HV battery': 'ВВ-батарея', 'demo': 'ДЕМО', 'reading…': 'чтение…', 'no 48 V battery': 'нет батареи 48 В',
     'MAIN': 'ГЛАВНАЯ',
     "Tabs of one app: Driving (engine, boost, power, xDrive, batteries in M Vitals' look), Performance (Virtual Dyno beside Drag Timer), Seats, M View (tyres, oil, coolant and gearbox temperatures, misfires per cylinder, fuel trims and timing) and Ambient config's colours, animations and driving modes": ORIG_DESCRIPTION,
     'Performance: Virtual Dyno and the drag timer': 'Динамика: виртуальный динамометр и таймер разгона',
