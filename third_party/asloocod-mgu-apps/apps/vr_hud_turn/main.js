@@ -2,8 +2,8 @@
 /*
  * vr_hud_turn - the iDrive screen of the HUD arrows: where they stand (higher / lower, Sport's own height, the pair left / right,
  * the gap between the arrows, size) as kit settings, saved in this app's data/settings.json, where the vr-hud-turn service reads them.
- * Every change, "Показать стрелки" and "Сбросить" ask the service to light both arrows for 15 s (standing only),
- * so the new place is seen at once. "Начать / Остановить запись лога" and "Отдать лог на телефон": a recording of
+ * Every change, "Show arrows" and "Reset" ask the service to light both arrows for 15 s (standing only),
+ * so the new place is seen at once. "Start / Stop log recording" and "Send log to phone": a recording of
  * everything the service sees, taken to a phone on the car's hotspot (a page the service opens for 10 minutes).
  */
 const net = require('net');

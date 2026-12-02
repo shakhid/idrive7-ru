@@ -33,28 +33,41 @@ function request(line, connect, timeoutMs) {
     });
 }
 
+/* the car's language: Russian text when the head unit is in Russian, English otherwise (auto-language switches it at run time) */
+function tr(en, ru) {
+    let lang = 'en';
+    try { lang = require('./kit/i18n').getLanguage(); } catch (e) { /* no kit (tests): English */ }
+    return lang === 'ru' ? ru : en;
+}
+
 const TEXT = {
-    'ok normal': 'Стрелки горят 15 с',
-    'ok sport': 'Стрелки горят 15 с на высоте Sport',
-    moving: 'Сохранено. Стрелки показываются только на стоянке',
-    nosocket: 'Сервис vr-hud-turn не установлен или не запущен',
-    denied: 'Сервис ещё не видит приложение, попробуйте через минуту',
-    timeout: 'Сервис не ответил',
+    'ok normal': () => tr('The arrows are lit for 15 s', 'Стрелки горят 15 с'),
+    'ok sport': () => tr('The arrows are lit for 15 s at Sport height', 'Стрелки горят 15 с на высоте Sport'),
+    moving: () => tr('Saved. The arrows are shown only when parked', 'Сохранено. Стрелки показываются только на стоянке'),
+    nosocket: () => tr('The vr-hud-turn service is not installed or not running', 'Сервис vr-hud-turn не установлен или не запущен'),
+    denied: () => tr('The service does not see the app yet, try again in a minute', 'Сервис ещё не видит приложение, попробуйте через минуту'),
+    timeout: () => tr('The service did not answer', 'Сервис не ответил'),
 };
 
 /* the status line for an answer */
 function statusText(reply) {
-    if (Object.prototype.hasOwnProperty.call(TEXT, reply)) return TEXT[reply];
+    if (Object.prototype.hasOwnProperty.call(TEXT, reply)) return TEXT[reply]();
     const on = /^rec on (\d+) \d+$/.exec(reply);
-    if (on) return 'Идёт запись лога, ' + Math.floor(Number(on[1]) / 60) + ' мин. Покатайтесь с поворотниками, потом остановите';
+    if (on) {
+        const min = Math.floor(Number(on[1]) / 60);
+        return tr('Recording the log, ' + min + ' min. Drive with the turn signals on, then stop it',
+            'Идёт запись лога, ' + min + ' мин. Покатайтесь с поворотниками, потом остановите');
+    }
     const off = /^rec off \d+ (\d+)$/.exec(reply);
     if (off) {
         const kb = Math.max(1, Math.round(Number(off[1]) / 1024));
-        return Number(off[1]) > 0 ? 'Лог записан, ' + kb + ' КБ. Нажмите «Отдать лог на телефон»' : 'Запись лога не идёт';
+        return Number(off[1]) > 0
+            ? tr('Log recorded, ' + kb + ' KB. Press "Send log to phone"', 'Лог записан, ' + kb + ' КБ. Нажмите «Отдать лог на телефон»')
+            : tr('No recording is running', 'Запись лога не идёт');
     }
-    if (/^share \S+$/.test(reply)) return 'Подключите телефон к точке доступа машины и откройте адрес ниже. Он работает 10 минут';
-    if (reply === 'error no hotspot') return 'Точка доступа машины выключена. Включите её и подключите телефон';
-    return 'Ошибка: ' + String(reply).replace(/^error /, '');
+    if (/^share \S+$/.test(reply)) return tr('Connect your phone to the car\'s hotspot and open the address below. It works for 10 minutes', 'Подключите телефон к точке доступа машины и откройте адрес ниже. Он работает 10 минут');
+    if (reply === 'error no hotspot') return tr('The car\'s hotspot is off. Turn it on and connect your phone', 'Точка доступа машины выключена. Включите её и подключите телефон');
+    return tr('Error: ', 'Ошибка: ') + String(reply).replace(/^error /, '');
 }
 
 /* the address line: the log page's address, or nothing */

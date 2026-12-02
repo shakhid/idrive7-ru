@@ -15,3 +15,5 @@ MGU App Kit от cauliflowermossgrape и переводчика).
 Автору эти изменения не отправлены. Cluster renderer и Store — Robert Nisipeanu, как установлены.
 
 Изменение kit: `kit/tools/build.py` получил режим `--no-sdk` (пакет без BMW oap-sdk), как в kit cauliflowermossgrape.
+
+Английский интерфейс добавил shakhid: исходник `app.json` и сообщения приложения теперь английские, русский текст остаётся в словаре сборки (`ru/app_words.py`, `vr_hud_turn`) и выбирается по языку машины.
