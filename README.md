@@ -82,56 +82,19 @@ The other apps in this repository (Cluster+, Cockpit, System Monitor, iDrive Mon
 [DarkMuse1/idrive7-apps-ru](https://github.com/DarkMuse1/idrive7-apps-ru) (`ru/auto_language/`, MIT) и подключается сборкой `ru/build_auto.py`.
 Сборка из канала `main` (`mgu-repo.json`) остаётся только русской.
 
-## Выпуск версии
-
-Тег `cluster_metrics@<x.y.z>` (например `cluster_metrics@0.9.3`) запускает GitHub Actions «Publish MGU Store Release»:
-собирает пакет без `oap-sdk`, публикует его в релиз с тем же именем и обновляет общий релиз `catalog`.
-Версия в теге должна совпадать с версией в `app.json`. Локально: `node release/build_catalog.js` (результат в `out/`).
-
-## Структура репозитория
-
-```
-apps/cluster_metrics/   исходники Cluster+ (русская версия chyiz)
-third_party/            копии оригиналов авторов (с их kit и лицензиями), из них собираются остальные приложения
-  cauliflowermossgrape-idrive7-apps/   общий kit для Cluster+
-  snorkmitzumi-idrive-apps/            Cockpit
-  hexlay-idrive7-system-monitor/       System Monitor
-  justanotherpu-mgu-apps/              iDrive Monitor
-  m850i-amn-idrive7-apps/              Side View и amn-sideview-cam
-  cauliflowermossgrape-apps/           Ambient config, Fault Scanner, eDrive, Live Data, Redline, Engine Config
-  asloocod-mgu-apps/                   Поворотники на HUD (vr_hud_turn и сервис vr-hud-turn)
-ru/                     скрипты перевода (apply_*.py) и сборка с автоматическим языком
-release/                сборка каталога MGU Store
-docs/                   скриншоты
-test/ unreleased/ shared/ scripts/ bench/   тесты и вспомогательное
-```
-
-## Как устроен перевод
-
-* Перевод лежит в `ru/translations.py` (словарь EN → RU, единицы, версия).
-* `ru/apply_ru.py` накладывает его на исходники. Повторный запуск безопасен; `--check` только проверяет.
-  Скрипт добавляет слова в `kit/runtime/locales/ru.json`, кладёт кириллический атлас в `kit/runtime/fonts/cyrillic.json`,
-  правит версию, описание и ссылку в `app.json`, ставит сборку `--language ru` в `mgu-repo.json` и правит ожидания автотестов.
-* Перевод: приборка, HUD, предупреждения, меню и настройки; единицы км, км/ч, кВт, кВт·ч/100км, л/100км, об/мин, бар.
-  Диагностика («Live Telemetry & Diagnostics») оставлена на английском. Названия треков, исполнители и названия дорог не переводятся.
-* Набор `third_party/cauliflowermossgrape-idrive7-apps` — форк chyiz (коммит 83977e4) без `docs/third_party` и лишних программ.
-  `node_modules/jpeg-js` закоммичен: он нужен при сборке на головном устройстве.
-
 ## Cluster+
 
 Приборка и HUD в стиле Stock+: показывает данные машины на экране приборной панели и на проекции. Автор оригинала — chyiz.
 
 * Перевод: приборка, HUD, предупреждения, меню и настройки. Текст на самой приборке (подписи на наложении) тоже русский. Названия треков, исполнители и дороги не переводятся, диагностика остаётся на английском.
 * Нужна утилита `cluster-render` (не ниже 0.4.0): Магазин ставит её вместе с приложением.
-* Как устроен перевод — в разделе выше; обновление до новой версии оригинала — в разделе «Обновление до новой версии Cluster+».
+* Как устроен перевод и обновление до новой версии оригинала — в [docs/MAINTAINING.md](docs/MAINTAINING.md).
 
 Скриншоты chyiz, на которых английский текст заменён русским (подписи в рамках и надписи на приборке; правка картинок, не снимки из машины). Английские оригиналы — в репозитории chyiz:
 
 | | |
 |---|---|
-| ![Движение](docs/screenshots/cluster_plus_driving.jpg) | ![Предупреждения](docs/screenshots/cluster_plus_alerts.jpg) |
-| ![Зарядка](docs/screenshots/cluster_plus_charging.jpg) | ![HUD: подсказки](docs/screenshots/cluster_plus_hud_guide.jpg) |
-| ![HUD: навигация](docs/screenshots/cluster_plus_hud_navigation.jpg) | |
+| ![Движение](docs/screenshots/cluster_plus_driving.jpg) | ![Зарядка](docs/screenshots/cluster_plus_charging.jpg) |
 
 ## Cockpit
 
@@ -159,9 +122,7 @@ Cockpit (оригинал snorkmitzumi, мой русский перевод): �
 
 | | |
 |---|---|
-| ![Движение](docs/screenshots/cockpit_ru_driving.jpg) | ![Поездки](docs/screenshots/cockpit_ru_trips.jpg) |
-| ![Динамика](docs/screenshots/cockpit_ru_performance.jpg) | ![Сиденья](docs/screenshots/cockpit_ru_seats.jpg) |
-| ![M View](docs/screenshots/cockpit_ru_mview.jpg) | ![Подсветка](docs/screenshots/cockpit_ru_ambient.jpg) |
+| ![Движение](docs/screenshots/cockpit_ru_driving.jpg) | ![Подсветка](docs/screenshots/cockpit_ru_ambient.jpg) |
 
 ## Поворотники на HUD
 
@@ -211,10 +172,6 @@ Cockpit Plus — моя доработка Cockpit snorkmitzumi (версия о
 |:---:|:---:|
 | ![Обзор](docs/screenshots/sys_monitor_overview.jpg) | ![Процессор](docs/screenshots/sys_monitor_processor.jpg) |
 
-| Процессы | Сведения о приложении |
-|:---:|:---:|
-| ![Процессы](docs/screenshots/sys_monitor_processes.jpg) | ![Сведения](docs/screenshots/sys_monitor_details.jpg) |
-
 * Исходники — `third_party/hexlay-idrive7-system-monitor/` (копия нужных частей `hexlay/idrive7-system-monitor` 1.0.9, лицензия GPL-3.0-or-later; набор kit cauliflowermossgrape — MIT, `LICENSE.MIT`).
 * Читает только `/proc` и `/sys`: ничего не останавливает и не меняет, без интернета и без сигналов машины. Работает, только пока открыто на экране.
 * Нужны утилиты `idrive7-renderd` и `mgu-inputgate` (источник `cauliflowermossgrape/idrive7-apps`).
@@ -231,8 +188,6 @@ Cockpit Plus — моя доработка Cockpit snorkmitzumi (версия о
 | Ресурсов хватает | Не хватает ресурсов |
 |:---:|:---:|
 | ![Ресурсов хватает](docs/screenshots/jap_sysmon_quiet.jpg) | ![Не хватает ресурсов](docs/screenshots/jap_sysmon_short.jpg) |
-
-![Тема Night Amber](docs/screenshots/jap_sysmon_amber.jpg)
 
 * Исходники — `third_party/justanotherpu-mgu-apps/` (копия нужных частей `JustAnotherPU/mgu-apps` 1.0.6, лицензия MIT; набор kit cauliflowermossgrape — MIT, `kit/LICENSE`). Утилиты `wireproxy` и Node.js 22 из того репозитория не входят.
 * Читает три небольших системных файла каждые 10 секунд, ничего не меняет. Пороги заданы автором и подобраны на одной машине (X5 xDrive45e G05): на 530e они могут оказаться неудачными.
@@ -260,15 +215,9 @@ Cockpit Plus — моя доработка Cockpit snorkmitzumi (версия о
 * Исходники — `third_party/cauliflowermossgrape-apps/` (нужные части оригинала), доработка — `ru/apply_cmg.py` и `ru/cmg_translations.py`. Сборка: `python3 ru/build_auto.py third_party/cauliflowermossgrape-apps <id> --no-sdk`. Релиз: теги `ambient_config@2.8.7`, `dtc_scanner@2.15.6`, `edrive@2.11.16`, `live_data@1.2.9`, `redline@2.1.9`, `live_adjustments@0.9.21` (идентификаторы такие же, как у автора).
 * Ambient config и Engine Config пишут в блоки автомобиля, Fault Scanner умеет сбрасывать ошибки: пользуйтесь осознанно, как и с оригиналом.
 
-## Версия
+## Для разработчика
 
-Версия Cluster+ совпадает с оригиналом (**0.9.3**), Cockpit — **3.1.7** (как у оригинала). При новой версии оригинала меняется `UPSTREAM_VERSION`.
-
-## Обновление до новой версии Cluster+
-
-1. Заменить `apps/cluster_metrics` и при необходимости `third_party/cauliflowermossgrape-idrive7-apps` свежими файлами chyiz.
-2. `python3 ru/apply_ru.py`  (если upstream изменил строки кода, скрипт скажет, какой фрагмент не найден)
-3. `npm ci && npm test && npm run build` — пакет появится в `dist/`.
+Структура репозитория, как устроен перевод, выпуск версий и обновление Cluster+ — в [docs/MAINTAINING.md](docs/MAINTAINING.md).
 
 ## Авторы и кто что сделал
 
