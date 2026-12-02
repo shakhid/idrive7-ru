@@ -18,7 +18,7 @@
 | **Живые данные** (Live Data) — живые данные блоков, бортовой компьютер, свои экраны, виджет | 1.2.9 | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) 1.2.9 |
 | **Redline** — тахометр, индикаторы переключения, HUD | 2.1.9 | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) 2.1.9 |
 | **Настройка двигателя** (Engine Config) — заслонка выхлопа, карты двигателя BM3 / MHD | 0.9.21 | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) 0.9.21 |
-| **Поворотники на HUD** (тестовая сборка) — стрелки поворотников на проекции; я добавил сдвиг пары влево и вправо и расстояние между стрелками | 0.2.2, сервис 0.3.1 | [asloocod/bmw-mgu-apps-public](https://github.com/asloocod/bmw-mgu-apps-public) (автор asloocod), приложение 0.1.2, сервис 0.2.3 |
+| **Поворотники на HUD** (тестовая сборка) — стрелки поворотников на проекции; я добавил сдвиг пары влево и вправо и расстояние между стрелками | 0.1.2, сервис 0.2.3 | [asloocod/bmw-mgu-apps-public](https://github.com/asloocod/bmw-mgu-apps-public) (автор asloocod) 0.1.2, сервис 0.2.3, номера версий оставлены как в оригинале |
 
 ## Установка через MGU Store
 
@@ -121,14 +121,14 @@ Cockpit (оригинал snorkmitzumi, мой русский перевод): �
 
 Стрелки поворотников на проекционном дисплее мигают в такт реле, при аварийке горят обе. Автор оригинала — **asloocod**
 ([asloocod/bmw-mgu-apps-public](https://github.com/asloocod/bmw-mgu-apps-public), MIT), версии оригинала: приложение 0.1.2, сервис 0.2.3.
-Это моя доработанная тестовая сборка, автору изменения не отправлялись. Что добавлено:
+Это тестовая сборка с моими доработками (функцию «Влево / вправо» добавил я), автору изменения не отправлялись. Номера версий оставлены как в оригинале. Что добавлено:
 
 * **Влево / вправо, px** (−250…+250): обе стрелки двигаются вместе;
 * **Шире / уже, px** (10…340) теперь задаёт расстояние между стрелками: больше значит шире; старые сохранённые значения работают;
 * **Выше / ниже** до +150, чтобы можно было поставить пару в верхний угол HUD.
 
 Ставится парой: приложение «Поворотники на HUD (тест)» тянет за собой сервис `vr-hud-turn` (нужен Cluster renderer 0.4.1).
-Сборка: `python3 ru/build_auto.py third_party/asloocod-mgu-apps vr_hud_turn --no-sdk`. Релиз: теги `vr-hud-turn@0.3.1`, затем `vr_hud_turn@0.2.2`.
+Сборка: `python3 ru/build_auto.py third_party/asloocod-mgu-apps vr_hud_turn --no-sdk`. Релиз: теги `vr-hud-turn@0.2.3`, затем `vr_hud_turn@0.1.2`.
 
 ## Cockpit Plus
 
