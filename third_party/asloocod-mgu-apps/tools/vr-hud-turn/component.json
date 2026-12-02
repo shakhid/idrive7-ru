@@ -2,8 +2,8 @@
   "id": "vr-hud-turn",
   "kind": "tool",
   "version": "0.2.3",
-  "title": "Поворотники на HUD (сервис)",
-  "description": "Стрелки поворотников на проекционном дисплее: мигают в такт, при аварийке обе. В Sport у стрелок своя высота, чтобы не задевать тахометр. Положение, цвет и яркость меняются в приложении «Поворотники на HUD». Рисует через Cluster renderer, машину только читает. Автор оригинала: asloocod. Функцию «Влево / вправо» (сдвиг пары стрелок) добавил shakhid.",
+  "title": "Turn signals on HUD, service (Поворотники на HUD, сервис)",
+  "description": "English: Turn signal arrows on the head-up display: they flash in time, both on hazard lights. Sport has its own arrow height so the arrows stay clear of the rev counter. Position, colour and brightness are set in the Turn signals on HUD app. Draws through Cluster renderer, only reads the car. Original author: asloocod; the Left / right function was added by shakhid. English and Russian interface. Русский: Стрелки поворотников на проекционном дисплее: мигают в такт, при аварийке обе. В Sport у стрелок своя высота, чтобы не задевать тахометр. Положение, цвет и яркость меняются в приложении «Поворотники на HUD». Рисует через Cluster renderer, машину только читает. Автор оригинала: asloocod; функцию «Влево / вправо» добавил shakhid. Интерфейс на русском и английском.",
   "mguHmi": [
     "ID7"
   ],

@@ -181,12 +181,13 @@
       "id": "vr-hud-turn",
       "kind": "tool",
       "path": "third_party/asloocod-mgu-apps/tools/vr-hud-turn",
-      "title": "Поворотники на HUD, сервис"
+      "title": "Turn signals on HUD, service (Поворотники на HUD, сервис)",
+      "description": "English: Turn signal arrows on the head-up display: they flash in time, both on hazard lights. Sport has its own arrow height so the arrows stay clear of the rev counter. Position, colour and brightness are set in the Turn signals on HUD app. Draws through Cluster renderer, only reads the car. Original author: asloocod; the Left / right function was added by shakhid. English and Russian interface. Русский: Стрелки поворотников на проекционном дисплее: мигают в такт, при аварийке обе. В Sport у стрелок своя высота, чтобы не задевать тахометр. Положение, цвет и яркость меняются в приложении «Поворотники на HUD». Рисует через Cluster renderer, машину только читает. Автор оригинала: asloocod; функцию «Влево / вправо» добавил shakhid. Интерфейс на русском и английском."
     },
     {
       "id": "vr_hud_turn",
       "path": "third_party/asloocod-mgu-apps/apps/vr_hud_turn",
-      "title": "Поворотники на HUD",
+      "title": "Turn signals on HUD (Поворотники на HUD)",
       "requires": {
         "vr-hud-turn": "0.2.3"
       },
@@ -198,7 +199,8 @@
           "{id}"
         ],
         "output": "third_party/asloocod-mgu-apps/dist/{id}@{version}.tgz"
-      }
+      },
+      "description": "English: Turn signal arrows on the head-up display: higher or lower, own height for Sport, the pair left or right, Wider / narrower (the gap between the arrows), size, colour and brightness. Log recording and sending it to a phone. Drawn by the vr-hud-turn service. Original author: asloocod; the Left / right function (shifting the pair of arrows) was added by shakhid. English and Russian interface (follows the head unit's language). Русский: Стрелки поворотников на проекции: выше или ниже, своя высота для Sport, сдвиг пары влево или вправо, «Шире / уже» (расстояние между стрелками), размер, цвет и яркость. Запись лога и передача его на телефон. Рисует сервис vr-hud-turn. Автор оригинала: asloocod; функцию «Влево / вправо» (сдвиг пары стрелок) добавил shakhid. Интерфейс на русском и английском (по языку головного устройства)."
     }
   ],
   "removed": [

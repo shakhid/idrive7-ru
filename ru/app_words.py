@@ -35,4 +35,28 @@ HUD_SIGNALS = {
 # В Ambient config «Steering wheel» — с какой стороны руль (Слева / Справа); в общем словаре это подогрев руля.
 AMBIENT_CONFIG = {'Steering wheel': 'Расположение руля'}
 
-APP_WORDS = {'hud_signals': HUD_SIGNALS, 'ambient_config': AMBIENT_CONFIG}
+VR_HUD_TURN = {
+    'Turn signals on HUD': 'Поворотники на HUD',
+    'Show arrows': 'Показать стрелки',
+    'Reset': 'Сбросить',
+    'Start log recording': 'Начать запись лога',
+    'Stop log recording': 'Остановить запись лога',
+    'Send log to phone': 'Отдать лог на телефон',
+    'Higher / lower, px': 'Выше / ниже, px',
+    '0, as now': '0, как сейчас',
+    'Higher / lower in Sport, px': 'Выше / ниже в Sport, px',
+    'Left / right, px': 'Влево / вправо, px',
+    'Wider / narrower, px': 'Шире / уже, px',
+    'Size, %': 'Размер, %',
+    '100, as now': '100, как сейчас',
+    'Colour': 'Цвет',
+    'Green, as now': 'Зелёный, как сейчас',
+    'White': 'Белый',
+    'Yellow': 'Жёлтый',
+    'Orange': 'Оранжевый',
+    'Light blue': 'Голубой',
+    'Brightness, %': 'Яркость, %',
+    "Turn signal arrows on the head-up display: higher or lower, own height for Sport, the pair left or right, Wider / narrower (the gap between the arrows), size, colour and brightness. Log recording and sending it to a phone. Drawn by the vr-hud-turn service. Original author: asloocod. The Left / right function (shifting the pair of arrows) was added by shakhid. The interface is in English and Russian (follows the head unit's language).": 'Стрелки поворотников на проекции: выше или ниже, своя высота для Sport, сдвиг пары влево или вправо, «Шире / уже» (расстояние между стрелками), размер, цвет и яркость. Запись лога и передача его на телефон. Рисует сервис vr-hud-turn. Автор оригинала: asloocod. Функцию «Влево / вправо» (сдвиг пары стрелок) добавил shakhid.',
+}
+
+APP_WORDS = {'hud_signals': HUD_SIGNALS, 'ambient_config': AMBIENT_CONFIG, 'vr_hud_turn': VR_HUD_TURN}

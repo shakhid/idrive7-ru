@@ -1,4 +1,46 @@
-# idrive7-ru
+# idrive7-ru: iDrive 7 apps in English and Russian
+
+*Русская версия ниже (Russian version below).*
+
+An [MGU Store](https://github.com/robertnisipeanu/mgu-store) source with apps for the BMW iDrive 7 head unit (MGU). The apps switch language by themselves: **Russian when the head unit is set to Russian, English otherwise** (live, no restart).
+
+## My two modified apps
+
+### Cockpit Plus 1.5.1
+
+Cockpit Plus is my modification of [Cockpit 3.1.7 by snorkmitzumi](https://github.com/snorkmitzumi/idrive-apps) for plug-in hybrids such as the 530e (id `cockpit_plus`, installs beside the original Cockpit). Everything else is as in Cockpit.
+
+| | Cockpit | Cockpit Plus |
+|---|---|---|
+| Driving tab, 3rd column | xDrive (torque split, tyres) | Engine oil temperature and coolant temperature |
+| Driving tab, 4th column | 48 V and 12 V batteries | On a hybrid: the high-voltage battery (charge, voltage, power, health, temperature) and the 12 V battery |
+| xDrive | settings card, transfer case polled | removed, the transfer case is not polled |
+| Trips tab | on | off by default (Settings → Tabs), nothing is written while it is off |
+| Ambient light, driving modes | Sport Individual is in Sport | Sport Individual is in Adaptive (Sport: Sport, Sport+, XtraBoost; Hybrid: Hybrid, Hybrid Eco Pro, Hybrid Comfort; Electric: Electric, Electric Individual; Adaptive: Adaptive, Sport Individual); every mode still has its own Colour button |
+
+### Turn signals on HUD (app 0.1.2 + service 0.2.3)
+
+Turn signal arrows on the head-up display, flashing in time with the car; both arrows on hazard lights; Sport has its own height so the arrows stay clear of the rev counter. Original by [asloocod](https://github.com/asloocod/bmw-mgu-apps-public) (MIT); I added:
+
+* **Left / right**: moves both arrows together (−250 to +250 px);
+* **Wider / narrower**: sets the gap between the two arrows (10 to 340 px), so they can stand close together;
+* **Higher / lower**: up to +150 px, enough to put the pair in the top corner of the HUD;
+* an **English interface** (the original is Russian only), including the log page for your phone.
+
+The app (`vr_hud_turn`) installs the service (`vr-hud-turn`) with it; the service needs Cluster renderer 0.4.1 (`robertnisipeanu/idrive-apps`). Use "Show arrows" in the app to place the arrows: they light for 15 s when the car is parked.
+
+## Install
+
+1. In MGU Store: **Settings → Add source**, enter `shakhid/idrive7-ru`, channel **Releases**.
+2. Open the **Store** tab (or **Settings → Check now**), pick **Cockpit Plus** or **Turn signals on HUD**, **Install**.
+
+The other apps in this repository (Cluster+, Cockpit, System Monitor, iDrive Monitor, Side View, Ambient config, Fault Scanner, eDrive, Live Data, Redline, Engine Config) are original apps by other authors with a Russian translation added; they are English when the head unit is not in Russian. Authors and licences are in the notices of each folder in `third_party/`. The Cockpit code is PolyForm Noncommercial 1.0.0 (noncommercial use only).
+
+---
+
+# idrive7-ru: русские версии
+
+*English version above.*
 
 Русские версии приложений для BMW iDrive 7 (MGU Store). Источник в Магазине: `shakhid/idrive7-ru`.
 
@@ -126,6 +168,7 @@ Cockpit (оригинал snorkmitzumi, мой русский перевод): �
 * **Влево / вправо, px** (−250…+250): обе стрелки двигаются вместе;
 * **Шире / уже, px** (10…340) теперь задаёт расстояние между стрелками: больше значит шире; старые сохранённые значения работают;
 * **Выше / ниже** до +150, чтобы можно было поставить пару в верхний угол HUD.
+* **Английский интерфейс** (у автора только русский): надписи приложения, сообщения и страница лога на телефоне; язык выбирается по языку машины, как в остальных приложениях.
 
 Ставится парой: приложение «Поворотники на HUD» тянет за собой сервис `vr-hud-turn` (нужен Cluster renderer 0.4.1).
 Сборка: `python3 ru/build_auto.py third_party/asloocod-mgu-apps vr_hud_turn --no-sdk`. Релиз: теги `vr-hud-turn@0.2.3`, затем `vr_hud_turn@0.1.2`.
