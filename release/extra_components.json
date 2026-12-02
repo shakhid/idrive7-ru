@@ -188,7 +188,7 @@
       "path": "third_party/asloocod-mgu-apps/apps/vr_hud_turn",
       "title": "Поворотники на HUD (тест)",
       "requires": {
-        "vr-hud-turn": "0.3.1"
+        "vr-hud-turn": "0.2.3"
       },
       "build": {
         "python": "ru/build_auto.py",
