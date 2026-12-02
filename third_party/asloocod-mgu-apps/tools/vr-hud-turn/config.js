@@ -78,7 +78,7 @@ function placement(cfg, mode, app) {
     const len = Math.round(size * 0.55) + Math.round(size * 0.5);
     const W = 800;
     const gapSet = offset(app, 'gap', 0);
-    const base = W - 2 * (cfg.margin + len) - 2 * offset(app, 'wide', 0);
+    const base = W - 2 * (cfg.margin + len) + 2 * offset(app, 'wide', 0);
     const gap = clamp(gapSet > 0 ? gapSet : base, 0, Math.max(0, W - 2 * len));
     const half = gap / 2 + len;
     const cx = clamp(W / 2 + offset(app, 'shift', 0), Math.min(half, W / 2), Math.max(W - half, W / 2));
