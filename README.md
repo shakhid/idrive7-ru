@@ -20,9 +20,9 @@ Cockpit Plus is my modification of [Cockpit 3.1.7 by snorkmitzumi](https://githu
 
 ### Turn signals on HUD (app 0.1.2 + service 0.2.3)
 
-Turn signal arrows on the head-up display, flashing in time with the car; both arrows on hazard lights; Sport has its own height so the arrows stay clear of the rev counter. Original by [asloocod](https://github.com/asloocod/bmw-mgu-apps-public) (MIT); I added:
+Turn signal arrows on the head-up display, flashing in time with the car; both arrows on hazard lights; Sport has its own height so the arrows stay clear of the rev counter. **You can move the arrows to any place on the projection and choose their colour: green, white, yellow, orange or light blue** (plus brightness and size). Original by [asloocod](https://github.com/asloocod/bmw-mgu-apps-public) (MIT); I added:
 
-* **Left / right**: moves both arrows together (−250 to +250 px);
+* **Left / right**: moves both arrows together (−250 to +250 px), so the pair can go to either side;
 * **Wider / narrower**: sets the gap between the two arrows (10 to 340 px), so they can stand close together;
 * **Higher / lower**: up to +150 px, enough to put the pair in the top corner of the HUD;
 * an **English interface** (the original is Russian only), including the log page for your phone.
