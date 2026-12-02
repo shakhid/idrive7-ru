@@ -17,7 +17,7 @@ ORIG_DESCRIPTION = ('Вкладки одного приложения: Движ�
                '(snorkmitzumi). Русский перевод shakhid.')
 
 # приложения: id -> версия русской сборки (x.y.z), название, строка NOTICE, описание.
-PLUS_VERSION = '1.5.0'               # Cockpit Plus — своя версия (старый Cockpit + дошёл до 1.4.4)
+PLUS_VERSION = '1.5.1'               # Cockpit Plus — своя версия (старый Cockpit + дошёл до 1.4.4)
 PLUS_NOTICE = 'Cockpit Plus: русский перевод и доработка shakhid (github.com/shakhid/idrive7-ru) на основе Cockpit snorkmitzumi'
 PLUS_DESCRIPTION = ('Вкладки одного приложения: Движение (обороты, наддув, скорость, мощность, момент, температуры масла '
                'и ОЖ, высоковольтная батарея гибрида или батарея 48 В и батарея 12 В в стиле M Vitals), Динамика (виртуальный '

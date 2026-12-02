@@ -54,6 +54,8 @@ const VARIANTS = ['sport', 'sportPlus', 'sportInd', 'boost', 'comfort', 'comfort
     'electric', 'electricInd', 'eco', 'ecoPlus', 'ecoInd', 'adaptive'];
 const MAX_SHOWN = 10;                // rows on the Driving modes tab (two columns of five)
 const groupOf = (v) => GROUP[v] || v;
+/** An app taking a variant into another group (Cockpit Plus: Sport Individual with Adaptive). The other apps do not call it: their groups stay as above. */
+const setGroup = (variant, group) => { if (VARIANTS.includes(variant) && MODES.includes(group)) GROUP[variant] = group; };
 const PHEV = [15, 16, 17, 18, 19, 20, 21, 22, 23];
 
 /* actualValueModeDrivingExperience: a name or its wire number -> { mode (its group, one of MODES, or null), variant, phev },
@@ -216,4 +218,4 @@ class Ambient extends EventEmitter {
     stop() { clearTimeout(this._timer); this._timer = null; }
 }
 
-module.exports = { Ambient, modeOf, slotOf, request, groupOf, MODES, VARIANTS, KIND_MODES, SLOTS, MIN_GAP_MS, MAX_SHOWN };
+module.exports = { Ambient, modeOf, slotOf, request, groupOf, setGroup, MODES, VARIANTS, KIND_MODES, SLOTS, MIN_GAP_MS, MAX_SHOWN };
