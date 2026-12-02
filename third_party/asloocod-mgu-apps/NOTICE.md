@@ -1,0 +1,17 @@
+# Notice
+
+«Поворотники на HUD» (`vr_hud_turn` 0.2.0 и сервис `vr-hud-turn` 0.3.0) — **ТЕСТОВАЯ СБОРКА**.
+
+Автор оригинала: **asloocod** ([asloocod/bmw-mgu-apps-public](https://github.com/asloocod/bmw-mgu-apps-public),
+коммит из `UPSTREAM_COMMIT`). Исходный код под MIT (`tools/vr-hud-turn/LICENSE.idrive7-apps`, `kit/LICENSE.idrive7-apps`:
+MGU App Kit от cauliflowermossgrape и переводчика).
+
+Изменения shakhid относительно оригинала (0.2.3 сервис / 0.1.2 приложение):
+- «Влево / вправо, px»: обе стрелки сдвигаются вместе (шейдер: параметр `u_cx`, правая стрелка зеркалит левую
+  относительно центра пары);
+- «Расстояние между стрелками, px» вместо «Шире / уже» (старые сохранённые значения работают);
+- «Выше / ниже» до +150.
+
+Автору эти изменения не отправлены. Cluster renderer и Store — Robert Nisipeanu, как установлены.
+
+Изменение kit: `kit/tools/build.py` получил режим `--no-sdk` (пакет без BMW oap-sdk), как в kit cauliflowermossgrape.

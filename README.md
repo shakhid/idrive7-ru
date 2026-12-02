@@ -18,11 +18,12 @@
 | **Живые данные** (Live Data) — живые данные блоков, бортовой компьютер, свои экраны, виджет | 1.2.9 | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) 1.2.9 |
 | **Redline** — тахометр, индикаторы переключения, HUD | 2.1.9 | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) 2.1.9 |
 | **Настройка двигателя** (Engine Config) — заслонка выхлопа, карты двигателя BM3 / MHD | 0.9.21 | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) 0.9.21 |
+| **Поворотники на HUD** (тестовая сборка) — стрелки поворотников на проекции; я добавил сдвиг пары влево и вправо и расстояние между стрелками | 0.2.0, сервис 0.3.0 | [asloocod/bmw-mgu-apps-public](https://github.com/asloocod/bmw-mgu-apps-public) (автор asloocod), приложение 0.1.2, сервис 0.2.3 |
 
 ## Установка через MGU Store
 
 1. В MGU Store: **Settings → Add source**, ввести `shakhid/idrive7-ru`, канал **Releases**.
-2. Вкладка **Store** (или **Settings → Check now**), выбрать **Cluster+**, **Cockpit**, **Cockpit Plus**, **System Monitor**, **iDrive Monitor**, **Side View**, **Настройка подсветки**, **Диагностика ошибок**, **eDrive**, **Живые данные**, **Redline** или **Настройка двигателя**, **Install**.
+2. Вкладка **Store** (или **Settings → Check now**), выбрать **Cluster+**, **Cockpit**, **Cockpit Plus**, **System Monitor**, **iDrive Monitor**, **Side View**, **Настройка подсветки**, **Диагностика ошибок**, **eDrive**, **Живые данные**, **Redline**, **Настройка двигателя** или **Поворотники на HUD (тест)**, **Install**.
 3. Для Cluster+ нужен `cluster-render` не ниже 0.4.0 (источник `robertnisipeanu/idrive-apps`). Ambient config, Fault Scanner, eDrive, Live Data, Redline и Engine Config требуют `idrive7-renderd` (2.1.15 или 2.1.18) и `mgu-inputgate` 1.1.0: их ставит источник cauliflowermossgrape, он должен быть добавлен в MGU Store. Приложения тех же авторов без перевода ставятся оттуда же, поэтому ставьте только одну версию каждого.
 
 Без интернета: файлы `catalog.json`, `cluster_metrics.png` (релиз `catalog`) и `cluster_metrics@<версия>.tgz` (релиз `cluster_metrics@<версия>`)
@@ -52,6 +53,7 @@ third_party/            копии оригиналов авторов (с их 
   justanotherpu-mgu-apps/              iDrive Monitor
   m850i-amn-idrive7-apps/              Side View и amn-sideview-cam
   cauliflowermossgrape-apps/           Ambient config, Fault Scanner, eDrive, Live Data, Redline, Engine Config
+  asloocod-mgu-apps/                   Поворотники на HUD (vr_hud_turn и сервис vr-hud-turn)
 ru/                     скрипты перевода (apply_*.py) и сборка с автоматическим языком
 release/                сборка каталога MGU Store
 docs/                   скриншоты
@@ -114,6 +116,19 @@ Cockpit (оригинал snorkmitzumi, мой русский перевод): �
 | ![Движение](docs/screenshots/cockpit_ru_driving.jpg) | ![Поездки](docs/screenshots/cockpit_ru_trips.jpg) |
 | ![Динамика](docs/screenshots/cockpit_ru_performance.jpg) | ![Сиденья](docs/screenshots/cockpit_ru_seats.jpg) |
 | ![M View](docs/screenshots/cockpit_ru_mview.jpg) | ![Подсветка](docs/screenshots/cockpit_ru_ambient.jpg) |
+
+## Поворотники на HUD (тестовая сборка)
+
+Стрелки поворотников на проекционном дисплее мигают в такт реле, при аварийке горят обе. Автор оригинала — **asloocod**
+([asloocod/bmw-mgu-apps-public](https://github.com/asloocod/bmw-mgu-apps-public), MIT), версии оригинала: приложение 0.1.2, сервис 0.2.3.
+Это моя доработанная тестовая сборка, автору изменения не отправлялись. Что добавлено:
+
+* **Влево / вправо, px** (−250…+250): обе стрелки двигаются вместе;
+* **Расстояние между стрелками, px** (10…340) вместо «Шире / уже»; старые сохранённые значения работают;
+* **Выше / ниже** до +150, чтобы можно было поставить пару в верхний угол HUD.
+
+Ставится парой: приложение «Поворотники на HUD (тест)» тянет за собой сервис `vr-hud-turn` (нужен Cluster renderer 0.4.1).
+Сборка: `python3 ru/build_auto.py third_party/asloocod-mgu-apps vr_hud_turn --no-sdk`. Релиз: теги `vr-hud-turn@0.3.0`, затем `vr_hud_turn@0.2.0`.
 
 ## Cockpit Plus
 
