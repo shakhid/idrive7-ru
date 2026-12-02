@@ -2412,6 +2412,9 @@ checks.push(
     }],
 );
 
+/* the car's clock = now in UTC (a local time further than 14 h from UTC is not taken, so a fixed date would stop passing the next day) */
+const carNow = () => { const d = new Date(); return { date: { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() }, time: { hour: d.getUTCHours(), minute: d.getUTCMinutes(), second: d.getUTCSeconds() } }; };
+
 checks.push(
     ['P. Trips tab off: nothing recorded, no file written (a refuel, the odometer and the local time come in too)', async () => {
         const dir = tmp('plus-tripsoff'), st = {};
@@ -2423,7 +2426,7 @@ checks.push(
         st.KombiIF.statusRangeTankStatus({ fluidLevelFuelTank: 55, mileageKilometre: 50001 });      // refuelled
         st.LSCDataSink.mileageRange({ fluidLevelFuelTank: 55 });
         st.SecureMileage.mileage({ currentMileage: 50002 });
-        st.AutoTime.current({ date: { year: 2026, month: 12, day: 1 }, time: { hour: 15, minute: 0, second: 0 } });
+        st.AutoTime.current(carNow());
         await new Promise((res) => setTimeout(res, 1500));      // the app's 1 s tick runs
         process.emit('exit');
         const files = fs.readdirSync(dir).filter((f) => /trips|localtime/.test(f));
@@ -2436,7 +2439,7 @@ checks.push(
         await b.draw();
         st.KombiIF.statusRangeTankStatus({ fluidLevelFuelTank: 12, mileageKilometre: 50000 });
         st.KombiIF.statusRangeTankStatus({ fluidLevelFuelTank: 55, mileageKilometre: 50001 });
-        st.AutoTime.current({ date: { year: 2026, month: 12, day: 1 }, time: { hour: 15, minute: 0, second: 0 } });
+        st.AutoTime.current(carNow());
         const files = fs.readdirSync(dir).filter((f) => /trips|localtime/.test(f)).sort();
         assert.deepStrictEqual(files, ['localtime.json', 'trips.json'], files.join(', '));
     }],
