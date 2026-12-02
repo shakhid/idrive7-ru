@@ -6,6 +6,8 @@ An [MGU Store](https://github.com/robertnisipeanu/mgu-store) source with apps fo
 
 ## My two modified apps
 
+I modified these two apps (Cockpit Plus and Turn signals on HUD) for my own car, a BMW 530e, and I share them in English and Russian for anyone who wants them.
+
 ### Cockpit Plus 1.5.1
 
 Cockpit Plus is my modification of [Cockpit 3.1.7 by snorkmitzumi](https://github.com/snorkmitzumi/idrive-apps) for plug-in hybrids such as the 530e (id `cockpit_plus`, installs beside the original Cockpit). Everything else is as in Cockpit.
@@ -43,6 +45,8 @@ The other apps in this repository (Cluster+, Cockpit, System Monitor, iDrive Mon
 *English version above.*
 
 Русские версии приложений для BMW iDrive 7 (MGU Store). Источник в Магазине: `shakhid/idrive7-ru`.
+
+Два переделанных приложения (Cockpit Plus и «Поворотники на HUD») я переделал для себя, под свою BMW 530e, и выкладываю на английском и русском для всех, кому они пригодятся.
 
 ## Приложения
 
