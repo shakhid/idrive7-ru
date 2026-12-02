@@ -93,6 +93,24 @@ const tick = () => new Promise((res) => setImmediate(res));
     ok(r8.every((r) => r.w === r8[0].w) && r8[5].x + r8[5].w <= 1560, 'columns of the same width, inside the panel');
     ok(rows(['sport', 'comfort', 'eco', 'adaptive']).length === 4 && rows(new Array(12).fill('sport')).length === MAX_SHOWN, 'four groups; never more than ten');
 
+    // setGroup (Cockpit Plus: Sport Individual with Adaptive): only for an app that asks; the others keep it with Sport
+    {
+        const f = path.join(APP, 'ambient.js');
+        delete require.cache[f];
+        const A = require(f);
+        ok(A.groupOf('sportInd') === 'sport' && A.modeOf(16).mode === 'sport', 'by default Sport Individual is in Sport');
+        A.setGroup('sportInd', 'adaptive');
+        const s3 = A.modeOf(3), s16 = A.modeOf(16);
+        ok(A.groupOf('sportInd') === 'adaptive' && s3.mode === 'adaptive' && s3.variant === 'sportInd' && s16.mode === 'adaptive' && s16.variant === 'sportInd' && s16.phev === true,
+            'Sport Individual (3 and the plug-in hybrid\'s 16) in Adaptive, still its own variant, the hybrid still known');
+        ok(A.groupOf('sportPlus') === 'sport' && A.groupOf('boost') === 'sport' && A.modeOf('PHEV_SPORT_PLUS').mode === 'sport' && A.modeOf(28).mode === 'sport' && A.modeOf(1).mode === 'sport',
+            'Sport, Sport+, XtraBoost stay in Sport');
+        A.setGroup('nonsense', 'adaptive'); A.setGroup('sport', 'nonsense');
+        ok(A.groupOf('sport') === 'sport' && A.groupOf('nonsense') === 'nonsense', 'an unknown variant or group changes nothing');
+        delete require.cache[f];
+        ok(require(f).groupOf('sportInd') === 'sport', 'a fresh load is as the author made it');
+    }
+
     console.log('ambient modes: ' + checks + ' checks, ' + fails + ' failed');
     process.exit(fails ? 1 : 0);
 })().catch((e) => { console.log('FAIL ' + (e && e.stack || e)); process.exit(1); });

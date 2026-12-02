@@ -34,7 +34,7 @@ class FakeLink extends EventEmitter {
 // Ambient config's tabs (shared/ambient_config/ambient_page.js, taken at build time): a stand-in that records what the
 // app asks of it; test_ambient_*.js check the real one
 const fakeAmb = {
-    calls: [], page: 0,
+    calls: [], groups: [], page: 0,
     tabs: () => ['Ambient', 'Animations', 'Modes'],
     draw(cv, t) { cv.text('AMBIENT TAB ' + this.page, 100, 100, 20, t.text); },
     select(i) { this.page = i; this.calls.push('select ' + i); }, tap(x, y) { this.calls.push('tap ' + x + ',' + y); },
@@ -48,6 +48,7 @@ const fakeParts = () => ({
 });
 const stubs = {
     './kit/mgu': { run(a) { app = a; } },
+    './ambient': { setGroup: (v, g) => { fakeAmb.groups.push(v + '>' + g); } },
     './ambient_page': { background: async (bg, o) => { fakeAmb.calls.push('background ' + JSON.stringify(o)); return fakeParts(); },
         mount: (ctx, parts, o) => { fakeAmb.calls.push('mount ' + JSON.stringify({ strobe: o.strobe, names: o.names })); fakeAmb.page = 0; return fakeAmb; } },
     './kit/readonly-diag': { ReadOnlyDiag: FakeLink, MAX_DIDS: 8, seatMotors: (l) => (target, motor, action, pwm) => l.physical(target, 0x2E, [0xD7, 0x08, motor, action, pwm]) },
@@ -2414,6 +2415,14 @@ checks.push(
 
 /* the car's clock = now in UTC (a local time further than 14 h from UTC is not taken, so a fixed date would stop passing the next day) */
 const carNow = () => { const d = new Date(); return { date: { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() }, time: { hour: d.getUTCHours(), minute: d.getUTCMinutes(), second: d.getUTCSeconds() } }; };
+
+checks.push(
+    ['P. Sport Individual goes with Adaptive in the ambient light\'s driving modes (Cockpit Plus only)', async () => {
+        fakeAmb.groups.length = 0;
+        await boot(tmp('plus-sportind'));
+        assert(fakeAmb.groups.indexOf('sportInd>adaptive') >= 0, 'setGroup not asked: ' + fakeAmb.groups.join(' | '));
+    }],
+);
 
 checks.push(
     ['P. Trips tab off: nothing recorded, no file written (a refuel, the odometer and the local time come in too)', async () => {

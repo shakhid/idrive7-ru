@@ -42,6 +42,8 @@ const { MView } = require('./mview');
 const { Trips } = require('./trips');
 const { LocalTime } = require('./kit/localtime');
 const ambientPage = require('./ambient_page');
+// Sport Individual takes Adaptive's look unless it has a colour of its own (its Colour button on the Modes tab); in Cockpit and Ambient config it stays with Sport
+require('./ambient').setGroup('sportInd', 'adaptive');
 
 const W = 1600, H = 520;
 const TABS = ['Driving', 'Performance', 'Seats', 'M View', 'Ambient', 'Trips'];      // by id (Ambient's own names: AMBIENT_TABS)
