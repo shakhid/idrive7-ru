@@ -181,12 +181,12 @@
       "id": "vr-hud-turn",
       "kind": "tool",
       "path": "third_party/asloocod-mgu-apps/tools/vr-hud-turn",
-      "title": "Поворотники на HUD, сервис (тест)"
+      "title": "Поворотники на HUD, сервис"
     },
     {
       "id": "vr_hud_turn",
       "path": "third_party/asloocod-mgu-apps/apps/vr_hud_turn",
-      "title": "Поворотники на HUD (тест)",
+      "title": "Поворотники на HUD",
       "requires": {
         "vr-hud-turn": "0.2.3"
       },

@@ -1,6 +1,6 @@
 # Notice
 
-«Поворотники на HUD» (`vr_hud_turn` 0.1.2 и сервис `vr-hud-turn` 0.2.3 (номера версий как в оригинале)) — **ТЕСТОВАЯ СБОРКА**.
+«Поворотники на HUD» (`vr_hud_turn` 0.1.2 и сервис `vr-hud-turn` 0.2.3).
 
 Автор оригинала: **asloocod** ([asloocod/bmw-mgu-apps-public](https://github.com/asloocod/bmw-mgu-apps-public),
 коммит из `UPSTREAM_COMMIT`). Исходный код под MIT (`tools/vr-hud-turn/LICENSE.idrive7-apps`, `kit/LICENSE.idrive7-apps`:
