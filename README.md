@@ -94,7 +94,9 @@ The other apps in this repository (Cluster+, Cockpit, System Monitor, iDrive Mon
 
 | | |
 |---|---|
-| ![Движение](docs/screenshots/cluster_plus_driving.jpg) | ![Зарядка](docs/screenshots/cluster_plus_charging.jpg) |
+| ![Движение](docs/screenshots/cluster_plus_driving.jpg) | ![Предупреждения](docs/screenshots/cluster_plus_alerts.jpg) |
+| ![Зарядка](docs/screenshots/cluster_plus_charging.jpg) | ![HUD: подсказки](docs/screenshots/cluster_plus_hud_guide.jpg) |
+| ![HUD: навигация](docs/screenshots/cluster_plus_hud_navigation.jpg) | |
 
 ## Cockpit
 
