@@ -44,3 +44,7 @@ test/ unreleased/ shared/ scripts/ bench/   тесты и вспомогател
 1. Заменить `apps/cluster_metrics` и при необходимости `third_party/cauliflowermossgrape-idrive7-apps` свежими файлами chyiz.
 2. `python3 ru/apply_ru.py`  (если upstream изменил строки кода, скрипт скажет, какой фрагмент не найден)
 3. `npm ci && npm test && npm run build` — пакет появится в `dist/`.
+
+## Ambient config: Sport Individual вместе с Adaptive
+
+Эта правка обязательна для каждой версии: она лежит в `ru/apply_cmg.py` и накладывается после копирования оригинала. Если оригинал изменил строки, `apply_cmg.py --check` в CI упадёт и скажет, какой фрагмент не найден; тогда правку нужно перенести заново. Тест — `test/ambient_sport_individual_test.js`. Версия приложения всегда как у оригинала.
