@@ -16,7 +16,7 @@ third_party/            копии оригиналов авторов (с их 
   hexlay-idrive7-system-monitor/       System Monitor
   justanotherpu-mgu-apps/              iDrive Monitor
   m850i-amn-idrive7-apps/              Side View и amn-sideview-cam
-  cauliflowermossgrape-apps/           Ambient config, Fault Scanner, eDrive, Live Data, Redline, Engine Config
+  cauliflowermossgrape-apps/           Ambient config, Live Data, Redline, Engine Config
   asloocod-mgu-apps/                   Поворотники на HUD (vr_hud_turn и сервис vr-hud-turn)
 ru/                     скрипты перевода (apply_*.py) и сборка с автоматическим языком
 release/                сборка каталога MGU Store
@@ -91,6 +91,6 @@ test/ unreleased/ shared/ scripts/ bench/   тесты и вспомогател
 * Перевод — `ru/sideview_translations.py`, наложение — `python3 ru/apply_sideview.py` (`--check` проверяет). У Side View свой старый набор kit без русского: скрипт добавляет словарь, кириллический шрифт и выбор языка. Служебные строки («Проверка авто», журнал) остаются английскими.
 * Сборка: `python3 ru/build_auto.py third_party/m850i-amn-idrive7-apps amn_sideview --no-sdk`. Релиз: теги `amn_sideview@0.5.4` и `amn-sideview-cam@0.2.0` (оба нужны каталогу). Утилита пакуется `release/pack_tool.py` так же, как `deploy/hu artifact` из `robertnisipeanu/mgu-store`.
 
-## Ambient config, Fault Scanner, eDrive, Live Data, Redline, Engine Config
+## Ambient config, Live Data, Redline, Engine Config
 
-* Исходники — `third_party/cauliflowermossgrape-apps/` (нужные части оригинала), доработка — `ru/apply_cmg.py` и `ru/cmg_translations.py`. Сборка: `python3 ru/build_auto.py third_party/cauliflowermossgrape-apps <id> --no-sdk`. Релиз: теги вида `<id>@<версия оригинала>` (например `ambient_config@2.8.10`, `dtc_scanner@2.15.8`, `edrive@2.11.19`, `live_data@1.2.11`, `redline@2.1.10`, `live_adjustments@0.9.23`); идентификаторы такие же, как у автора.
+* Исходники — `third_party/cauliflowermossgrape-apps/` (нужные части оригинала), доработка — `ru/apply_cmg.py` и `ru/cmg_translations.py`. Сборка: `python3 ru/build_auto.py third_party/cauliflowermossgrape-apps <id> --no-sdk`. Релиз: теги вида `<id>@<версия оригинала>` (например `ambient_config@2.8.10`, `live_data@1.2.11`, `redline@2.1.10`, `live_adjustments@0.9.23`); идентификаторы такие же, как у автора.

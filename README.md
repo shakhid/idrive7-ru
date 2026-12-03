@@ -42,7 +42,7 @@ Screenshots from the app's demo mode (not photos from the car):
 1. In MGU Store: **Settings → Add source**, enter `shakhid/idrive7-ru`, channel **Releases**.
 2. Open the **Store** tab (or **Settings → Check now**), pick **Turn signals on HUD** or **Cockpit Plus**, **Install**.
 
-The other apps in this repository (Cluster+, Cockpit, System Monitor, iDrive Monitor, Side View, Ambient config, Fault Scanner, eDrive, Live Data, Redline, Engine Config) are original apps by other authors with a Russian translation added; they are English when the head unit is not in Russian. Authors and licences are in the notices of each folder in `third_party/`. The Cockpit code is PolyForm Noncommercial 1.0.0 (noncommercial use only).
+The other apps in this repository (Cluster+, Cockpit, System Monitor, iDrive Monitor, Side View, Ambient config, Live Data, Redline, Engine Config) are original apps by other authors with a Russian translation added; they are English when the head unit is not in Russian. Authors and licences are in the notices of each folder in `third_party/`. The Cockpit code is PolyForm Noncommercial 1.0.0 (noncommercial use only).
 
 ---
 
@@ -65,8 +65,6 @@ The other apps in this repository (Cluster+, Cockpit, System Monitor, iDrive Mon
 | **iDrive Monitor** — нагрузка процессора и памяти головного устройства и уведомление, когда ресурсов не хватает | 1.0.6 | [JustAnotherPU/mgu-apps](https://github.com/JustAnotherPU/mgu-apps) 1.0.6 |
 | **Side View** — камера со стороны поворотника на приборке | 0.5.4 | [M850i-amn/idrive7-apps](https://github.com/M850i-amn/idrive7-apps) 0.5.4 |
 | **Настройка подсветки** (Ambient config) — любой цвет подсветки салона, анимации, свой вид для каждого режима движения | 2.8.10 | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) 2.8.10 |
-| **Диагностика ошибок** (Fault Scanner) — чтение и сброс ошибок всех блоков, сообщения Check Control | 2.15.8 | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) 2.15.8 |
-| **eDrive** — запас хода на электротяге, батарея, зарядки, виджет главного экрана | 2.11.19 | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) 2.11.19 |
 | **Живые данные** (Live Data) — живые данные блоков, бортовой компьютер, свои экраны, виджет | 1.2.11 | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) 1.2.11 |
 | **Redline** — тахометр, индикаторы переключения, HUD | 2.1.10 | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) 2.1.10 |
 | **Настройка двигателя** (Engine Config) — заслонка выхлопа, карты двигателя BM3 / MHD | 0.9.23 | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) 0.9.23 |
@@ -76,7 +74,7 @@ The other apps in this repository (Cluster+, Cockpit, System Monitor, iDrive Mon
 
 1. В MGU Store: **Settings → Add source**, ввести `shakhid/idrive7-ru`, канал **Releases**.
 2. Вкладка **Store** (или **Settings → Check now**), выбрать приложение, **Install**.
-3. Нужные утилиты ставятся вместе с приложением: для Cluster+ и Side View это `cluster-render` (источник `robertnisipeanu/idrive-apps`), для Ambient config, Fault Scanner, eDrive, Live Data, Redline, Engine Config, System Monitor и iDrive Monitor — `idrive7-renderd` и `mgu-inputgate` (источник `cauliflowermossgrape/idrive7-apps`, он должен быть добавлен в MGU Store). Не ставьте одно приложение из двух источников сразу.
+3. Нужные утилиты ставятся вместе с приложением: для Cluster+ и Side View это `cluster-render` (источник `robertnisipeanu/idrive-apps`), для Ambient config, Live Data, Redline, Engine Config, System Monitor и iDrive Monitor — `idrive7-renderd` и `mgu-inputgate` (источник `cauliflowermossgrape/idrive7-apps`, он должен быть добавлен в MGU Store). Не ставьте одно приложение из двух источников сразу.
 
 Без интернета: `catalog.json` и `cluster_metrics.png` (релиз `catalog`) и нужный `<id>@<версия>.tgz` положить на USB в папку `mgu-repo/idrive7-ru/` и ставить из **MGU Store → USB**.
 
@@ -149,12 +147,12 @@ The other apps in this repository (Cluster+, Cockpit, System Monitor, iDrive Mon
 
 Камера со стороны включённого поворотника в центре приборки (без поворотника — передняя). Автор оригинала — M850i-amn. Нужны камеры 360° (Surround View), `cluster-render` не ниже 0.5.3 и `mgu-deploy`; утилита Side View camera (GPL-3.0-or-later) ставится вместе с приложением.
 
-## Ambient config, Fault Scanner, eDrive, Live Data, Redline, Engine Config
+## Ambient config, Live Data, Redline, Engine Config
 
-Авторы — cauliflowermossgrape (MIT), версии как у автора. Русский словарь и база кодов Fault Scanner в оригинале уже есть (перевод Ивана, GitHub Fieldistor); добавлено около 640 недостающих строк. Названия в Магазине русские: Настройка подсветки, Диагностика ошибок, eDrive, Живые данные, Redline, Настройка двигателя.
+Авторы — cauliflowermossgrape (MIT), версии как у автора. Русский словарь в оригинале уже есть (перевод Ивана, GitHub Fieldistor); добавлены недостающие строки. Названия в Магазине русские: Настройка подсветки, Живые данные, Redline, Настройка двигателя.
 
 * **Ambient config:** единственное отличие от оригинала, кроме перевода, — на гибридах Sport Individual входит в группу Adaptive и делит с ним цвет и анимацию (добавил я).
-* Ambient config и Engine Config пишут в блоки автомобиля, Fault Scanner умеет сбрасывать ошибки: пользуйтесь осознанно, как и с оригиналом.
+* Ambient config и Engine Config пишут в блоки автомобиля: пользуйтесь осознанно, как и с оригиналом.
 
 ## Для разработчика
 
@@ -173,10 +171,10 @@ The other apps in this repository (Cluster+, Cockpit, System Monitor, iDrive Mon
 | iDrive Monitor | [JustAnotherPU](https://github.com/JustAnotherPU/mgu-apps) (MIT) | русский перевод |
 | Поворотники на HUD | [asloocod](https://github.com/asloocod/bmw-mgu-apps-public) (MIT) | сдвиг пары влево и вправо, расстояние между стрелками, английский интерфейс |
 | Side View и утилита Side View camera | [M850i-amn](https://github.com/M850i-amn/idrive7-apps) | русский перевод |
-| Набор kit, Ambient config, Fault Scanner, eDrive, Live Data, Redline, Engine Config, M Vitals, Virtual Dyno, Drag Timer | [cauliflowermossgrape](https://github.com/cauliflowermossgrape/idrive7-apps) (MIT) | для шести приложений: русские версии (недостающие строки, двуязычная сборка); остальные использованы как основа |
+| Набор kit, Ambient config, Live Data, Redline, Engine Config | [cauliflowermossgrape](https://github.com/cauliflowermossgrape/idrive7-apps) (MIT) | русские версии (недостающие строки, двуязычная сборка); Ambient config: Sport Individual с Adaptive. Код оттуда же использован в Cockpit (M Vitals, Virtual Dyno, Drag Timer, подсветка), как указано у Cockpit |
 | Автоматический выбор языка | [DarkMuse1](https://github.com/DarkMuse1/idrive7-apps-ru) (MIT) | подключён сборкой |
 | Утилиты `cluster-render`, `mgu-deploy` | [robertnisipeanu](https://github.com/robertnisipeanu/idrive-apps) | не входят, нужны для работы |
 
 ## Лицензия
 
-GPL-3.0 (как у Cluster+). Автор Cluster+ — chyiz; набор и приложения cauliflowermossgrape — Ambient config, Fault Scanner, eDrive, Live Data, Redline, Engine Config (MIT); Cockpit — snorkmitzumi (PolyForm Noncommercial); System Monitor — hexlay (GPL-3.0-or-later); iDrive Monitor — JustAnotherPU (MIT); Side View — M850i-amn (MIT); русский перевод — shakhid. Подробнее — в разделе «Авторы» выше.
+GPL-3.0 (как у Cluster+). Автор Cluster+ — chyiz; набор и приложения cauliflowermossgrape — Ambient config, Live Data, Redline, Engine Config (MIT); Cockpit — snorkmitzumi (PolyForm Noncommercial); System Monitor — hexlay (GPL-3.0-or-later); iDrive Monitor — JustAnotherPU (MIT); Side View — M850i-amn (MIT); русский перевод — shakhid. Подробнее — в разделе «Авторы» выше.

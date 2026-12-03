@@ -108,34 +108,6 @@
       "title": "Настройка подсветки"
     },
     {
-      "id": "dtc_scanner",
-      "path": "third_party/cauliflowermossgrape-apps/apps/dtc_scanner",
-      "build": {
-        "python": "ru/build_auto.py",
-        "sdkFlag": "--no-sdk",
-        "args": [
-          "third_party/cauliflowermossgrape-apps",
-          "{id}"
-        ],
-        "output": "third_party/cauliflowermossgrape-apps/dist/{id}@{version}.tgz"
-      },
-      "title": "Диагностика ошибок"
-    },
-    {
-      "id": "edrive",
-      "path": "third_party/cauliflowermossgrape-apps/apps/edrive",
-      "build": {
-        "python": "ru/build_auto.py",
-        "sdkFlag": "--no-sdk",
-        "args": [
-          "third_party/cauliflowermossgrape-apps",
-          "{id}"
-        ],
-        "output": "third_party/cauliflowermossgrape-apps/dist/{id}@{version}.tgz"
-      },
-      "title": "eDrive"
-    },
-    {
       "id": "live_data",
       "path": "third_party/cauliflowermossgrape-apps/apps/live_data",
       "build": {
