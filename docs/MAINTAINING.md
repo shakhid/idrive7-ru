@@ -48,3 +48,49 @@ test/ unreleased/ shared/ scripts/ bench/   тесты и вспомогател
 ## Ambient config: Sport Individual вместе с Adaptive
 
 Эта правка обязательна для каждой версии: она лежит в `ru/apply_cmg.py` и накладывается после копирования оригинала. Если оригинал изменил строки, `apply_cmg.py --check` в CI упадёт и скажет, какой фрагмент не найден; тогда правку нужно перенести заново. Тест — `test/ambient_sport_individual_test.js`. Версия приложения всегда как у оригинала.
+
+# Сборка, перевод и тесты по приложениям
+
+## Cockpit
+
+* Исходники — `third_party/snorkmitzumi-idrive-apps/` (копия `snorkmitzumi/idrive-apps` 3.1.7, лицензия PolyForm Noncommercial: только некоммерческое использование).
+* Перевод — `ru/cockpit_translations.py`, наложение — `python3 ru/apply_cockpit.py` (`--check` проверяет).
+  Добавляет слова в `kit/runtime/locales/ru.json`, убирает суффикс `-ru.1` у версии, версия как у оригинала (**3.1.7**), при новой версии оригинала меняется `UPSTREAM_VERSION`.
+* Сборка: `cd third_party/snorkmitzumi-idrive-apps && python3 kit/tools/build.py cockpit_combo --language ru --no-sdk`; тесты — `kit/tools/test_*.js`.
+* Релиз: тег `cockpit_combo@3.1.7`. Строки только для журнала и технические идентификаторы остаются английскими.
+
+## Поворотники на HUD
+
+Сборка: `python3 ru/build_auto.py third_party/asloocod-mgu-apps vr_hud_turn --no-sdk`. Релиз: теги `vr-hud-turn@0.2.3`, затем `vr_hud_turn@0.1.2`.
+
+## Cockpit Plus
+
+* Исходники — `third_party/snorkmitzumi-idrive-apps/apps/cockpit_plus/`, перевод — в `ru/cockpit_translations.py` (общий с Cockpit).
+* Сборка: `python3 ru/build_auto.py third_party/snorkmitzumi-idrive-apps cockpit_plus --no-sdk`. Релиз: тег `cockpit_plus@1.5.1`.
+* Тесты: `node third_party/snorkmitzumi-idrive-apps/kit/tools/test_cockpit_plus.js` (тесты Cockpit, изменённые под масло, ОЖ и тяговую батарею);
+  3 года работы: `node --expose-gc third_party/snorkmitzumi-idrive-apps/kit/tools/sim_plus_3y.js`.
+
+## System Monitor
+
+* Исходники — `third_party/hexlay-idrive7-system-monitor/` (копия нужных частей `hexlay/idrive7-system-monitor` 1.0.9, лицензия GPL-3.0-or-later; набор kit cauliflowermossgrape — MIT, `LICENSE.MIT`).
+* Нужны утилиты `idrive7-renderd` и `mgu-inputgate` (источник `cauliflowermossgrape/idrive7-apps`).
+* Перевод — `ru/sysmonitor_translations.py`, наложение — `python3 ru/apply_sysmonitor.py` (`--check` проверяет). Скрипт добавляет словарь и кириллический шрифт, формы по числу («1 процесс, 2 процесса, 5 процессов»), единицы МБ, ГБ, ГГц, ч, мин. Имена процессов и команды не переводятся.
+* Сборка: `python3 ru/build_auto.py third_party/hexlay-idrive7-system-monitor sys_monitor --no-sdk`. Релиз: тег `sys_monitor@1.0.9`. Проверка отрисовки: `node third_party/hexlay-idrive7-system-monitor/kit/tools/test_sys_monitor_layout.js <папка>` (сохраняет все страницы в PNG).
+
+## iDrive Monitor
+
+* Исходники — `third_party/justanotherpu-mgu-apps/` (копия нужных частей `JustAnotherPU/mgu-apps` 1.0.6, лицензия MIT; набор kit cauliflowermossgrape — MIT, `kit/LICENSE`). Утилиты `wireproxy` и Node.js 22 из того репозитория не входят.
+* Нужны утилиты `mgu-render` и `mgu-inputgate` (из источников Магазина).
+* Перевод — `ru/japsysmon_translations.py`, наложение — `python3 ru/apply_japsysmon.py` (`--check` проверяет). Скрипт добавляет словарь и кириллический шрифт, единицы МБ и МГц, переводит тексты уведомления, собираемые в коде из кусков.
+* Сборка: `python3 ru/build_auto.py third_party/justanotherpu-mgu-apps jap_sysmon --no-sdk`. Релиз: тег `jap_sysmon@1.0.6`. Тест оригинала: `node third_party/justanotherpu-mgu-apps/kit/tools/test_sysmon.js`.
+
+## Side View
+
+* Исходники — `third_party/m850i-amn-idrive7-apps/` (копия нужных частей `M850i-amn/idrive7-apps` 0.5.4; приложение и набор kit — MIT).
+* **Утилита.** Оригинал ставит вместе с собой утилиту **Side View camera** (`amn-sideview-cam` 0.2.0): она принимает видео камер, декодирует его на GPU и рисует в центре приборки. Здесь она тоже выпускается и ставится вместе с приложением (`requires` в `app.json`), отдельно ничего добавлять не нужно. Лицензия утилиты — GPL-3.0-or-later (это `waze-on-cluster` Роберта Нисипяну с ночным видом от M850i-amn), её исходники лежат рядом: `third_party/m850i-amn-idrive7-apps/native/amn-sideview-cam/vendor`; бинарник тот же, что у автора (sha256 в `amn-sideview-cam.sha256`).
+* Перевод — `ru/sideview_translations.py`, наложение — `python3 ru/apply_sideview.py` (`--check` проверяет). У Side View свой старый набор kit без русского: скрипт добавляет словарь, кириллический шрифт и выбор языка. Служебные строки («Проверка авто», журнал) остаются английскими.
+* Сборка: `python3 ru/build_auto.py third_party/m850i-amn-idrive7-apps amn_sideview --no-sdk`. Релиз: теги `amn_sideview@0.5.4` и `amn-sideview-cam@0.2.0` (оба нужны каталогу). Утилита пакуется `release/pack_tool.py` так же, как `deploy/hu artifact` из `robertnisipeanu/mgu-store`.
+
+## Ambient config, Fault Scanner, eDrive, Live Data, Redline, Engine Config
+
+* Исходники — `third_party/cauliflowermossgrape-apps/` (нужные части оригинала), доработка — `ru/apply_cmg.py` и `ru/cmg_translations.py`. Сборка: `python3 ru/build_auto.py third_party/cauliflowermossgrape-apps <id> --no-sdk`. Релиз: теги вида `<id>@<версия оригинала>` (например `ambient_config@2.8.10`, `dtc_scanner@2.15.8`, `edrive@2.11.19`, `live_data@1.2.11`, `redline@2.1.10`, `live_adjustments@0.9.23`); идентификаторы такие же, как у автора.
