@@ -209,7 +209,7 @@ AMBIENT = {
     'Colour rolling from side to side': 'Цвет перекатывается из стороны в сторону',
     'Turn glow': 'Свечение поворотов',
     'Door red': 'Красная дверь',
-    'Open door red': 'Красный при открытой двери',
+    'Open door red': 'Дверь красным',
     'Choose colour': 'Выберите цвет',
     'Sport pulse': 'Пульс Sport',
     'Redline shift flash': 'Вспышка при отсечке',

@@ -137,9 +137,14 @@ def main():
     patch(amb / 'ambient.js', "const mode = /ADAPTIV/.test(w) ? 'adaptive'", "const mode = /ADAPTIV|PHEV.*SPORT.*INDIVIDUAL/.test(w) ? 'adaptive'",
           'неизвестное имя PHEV Sport Individual — тоже Adaptive')
     mp = amb / 'main.js'
-    patch(mp, "    const ambient = new Ambient({ settings, signals, log });\n",
-          "    const ambient = new Ambient({ settings, signals, log });\n"
-          "    const modeTitle = (m) => (m === 'adaptive' && ambient.modes().indexOf('hybrid') >= 0 ? 'Adaptive / Sport Ind.' : MODE_NAMES[m]);\n",
+    # modeTitle живёт там же, где интерфейс (ambient из ctx.background), а не в background()
+    old_line = "\n    const modeTitle = (m) => (m === 'adaptive' && ambient.modes().indexOf('hybrid') >= 0 ? 'Adaptive / Sport Ind.' : MODE_NAMES[m]);"
+    if old_line in read(mp):
+        changed.append('main.js: modeTitle перенесён в область интерфейса')
+        write(mp, read(mp).replace(old_line, ''))
+    patch(mp, "        const { ambient, lights, control, active, others, strobe, checks, lookAgain } = ctx.background || await background(ctx);\n",
+          "        const { ambient, lights, control, active, others, strobe, checks, lookAgain } = ctx.background || await background(ctx);\n"
+          "        const modeTitle = (m) => (m === 'adaptive' && ambient.modes().indexOf('hybrid') >= 0 ? 'Adaptive / Sport Ind.' : MODE_NAMES[m]);\n",
           'modeTitle: Adaptive / Sport Ind. в заголовках')
     if read(mp).count('MODE_NAMES[editing]'):
         changed.append('main.js: заголовки панелей через modeTitle')

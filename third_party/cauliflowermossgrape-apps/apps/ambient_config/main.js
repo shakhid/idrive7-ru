@@ -82,7 +82,6 @@ function strobeOptions(settings, strobe) {
 async function background(bg) {
     const { settings, signals, log } = bg;
     const ambient = new Ambient({ settings, signals, log });
-    const modeTitle = (m) => (m === 'adaptive' && ambient.modes().indexOf('hybrid') >= 0 ? 'Adaptive / Sport Ind.' : MODE_NAMES[m]);
     await ambient.start();
     const diag = await new Diag(signals, log).init();
     diag.quiet = true; diag.busyLog = false;
@@ -278,6 +277,7 @@ mgu.run({
     async start(ctx) {
         const { ui, settings, log } = ctx;
         const { ambient, lights, control, active, others, strobe, checks, lookAgain } = ctx.background || await background(ctx);
+        const modeTitle = (m) => (m === 'adaptive' && ambient.modes().indexOf('hybrid') >= 0 ? 'Adaptive / Sport Ind.' : MODE_NAMES[m]);
         // the Strobe tab only with its experimental setting on
         // and Sequencer with it; Stealth only with its own setting as well
         const tabs = () => TABS.concat(settings.get('strobe') === true ? ['Strobe', 'Sequencer'].concat(settings.get('stealth') === true ? ['Stealth'] : []) : []);

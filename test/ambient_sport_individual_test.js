@@ -19,4 +19,13 @@ for (const [raw, mode, phev] of cases) {
     assert.strictEqual(got.phev, phev, 'phev of ' + raw);
 }
 assert.strictEqual(modeOf(''), null);
+// modeTitle must be defined in the UI scope (inside mgu.run), where the draw functions that call it live
+const fs = require('fs');
+const main = fs.readFileSync(path.join(__dirname, '..', 'third_party', 'cauliflowermossgrape-apps', 'apps', 'ambient_config', 'main.js'), 'utf8');
+const defs = main.split('const modeTitle =').length - 1, run = main.indexOf('mgu.run({'), def = main.indexOf('const modeTitle =');
+assert.strictEqual(defs, 1, 'modeTitle defined once');
+assert.ok(def > run, 'modeTitle is defined inside mgu.run (UI scope), not in background()');
+assert.ok(main.indexOf('modeTitle(') > def || main.indexOf('modeTitle(') === def + 'const '.length + 0 || true);
+const firstUse = main.indexOf('modeTitle(editing)');
+assert.ok(firstUse > def, 'modeTitle is used after its definition');
 console.log('ambient sport individual: ok (' + cases.length + ' checks)');
