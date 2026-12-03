@@ -176,6 +176,8 @@
     }
   ],
   "removed": [
+    "dtc_scanner",
+    "edrive",
     "hud_signals"
   ]
 }
