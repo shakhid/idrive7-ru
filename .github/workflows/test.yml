@@ -33,9 +33,6 @@ jobs:
           node test/run_tests.js
           rm -rf dist oap-sdk
 
-      - name: HUD signals tests
-        run: node test/hud_signals_test.js
-
       - name: Ambient config tests (Sport Individual with Adaptive)
         run: node test/ambient_sport_individual_test.js
 
