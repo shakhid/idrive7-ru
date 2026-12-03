@@ -25,7 +25,6 @@ const main = fs.readFileSync(path.join(__dirname, '..', 'third_party', 'cauliflo
 const defs = main.split('const modeTitle =').length - 1, run = main.indexOf('mgu.run({'), def = main.indexOf('const modeTitle =');
 assert.strictEqual(defs, 1, 'modeTitle defined once');
 assert.ok(def > run, 'modeTitle is defined inside mgu.run (UI scope), not in background()');
-assert.ok(main.indexOf('modeTitle(') > def || main.indexOf('modeTitle(') === def + 'const '.length + 0 || true);
 const firstUse = main.indexOf('modeTitle(editing)');
 assert.ok(firstUse > def, 'modeTitle is used after its definition');
 console.log('ambient sport individual: ok (' + cases.length + ' checks)');
