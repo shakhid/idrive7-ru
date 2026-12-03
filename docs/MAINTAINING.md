@@ -21,7 +21,7 @@ third_party/            копии оригиналов авторов (с их 
 ru/                     скрипты перевода (apply_*.py) и сборка с автоматическим языком
 release/                сборка каталога MGU Store
 docs/                   скриншоты
-test/ unreleased/ shared/ scripts/ bench/   тесты и вспомогательное
+test/ shared/ scripts/ bench/   тесты и вспомогательное
 ```
 
 ## Как устроен перевод
