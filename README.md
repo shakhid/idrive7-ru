@@ -75,28 +75,45 @@ The other apps in this repository (Cluster+, Cockpit, System Monitor, iDrive Mon
 ## Установка через MGU Store
 
 1. В MGU Store: **Settings → Add source**, ввести `shakhid/idrive7-ru`, канал **Releases**.
-2. Вкладка **Store** (или **Settings → Check now**), выбрать **Cluster+**, **Cockpit**, **Cockpit Plus**, **System Monitor**, **iDrive Monitor**, **Side View**, **Настройка подсветки**, **Диагностика ошибок**, **eDrive**, **Живые данные**, **Redline**, **Настройка двигателя** или **Поворотники на HUD**, **Install**.
-3. Для Cluster+ нужен `cluster-render` не ниже 0.4.0 (источник `robertnisipeanu/idrive-apps`). Ambient config, Fault Scanner, eDrive, Live Data, Redline и Engine Config требуют `idrive7-renderd` (2.1.15 или 2.1.18) и `mgu-inputgate` 1.1.0: их ставит источник cauliflowermossgrape, он должен быть добавлен в MGU Store. Приложения тех же авторов без перевода ставятся оттуда же, поэтому ставьте только одну версию каждого.
+2. Вкладка **Store** (или **Settings → Check now**), выбрать приложение, **Install**.
+3. Нужные утилиты ставятся вместе с приложением: для Cluster+ и Side View это `cluster-render` (источник `robertnisipeanu/idrive-apps`), для Ambient config, Fault Scanner, eDrive, Live Data, Redline, Engine Config, System Monitor и iDrive Monitor — `idrive7-renderd` и `mgu-inputgate` (источник `cauliflowermossgrape/idrive7-apps`, он должен быть добавлен в MGU Store). Не ставьте одно приложение из двух источников сразу.
 
-Без интернета: файлы `catalog.json`, `cluster_metrics.png` (релиз `catalog`) и `cluster_metrics@<версия>.tgz` (релиз `cluster_metrics@<версия>`)
-положить на USB в папку `mgu-repo/idrive7-ru/` и ставить из **MGU Store → USB**.
+Без интернета: `catalog.json` и `cluster_metrics.png` (релиз `catalog`) и нужный `<id>@<версия>.tgz` положить на USB в папку `mgu-repo/idrive7-ru/` и ставить из **MGU Store → USB**.
 
-## Язык
+**Язык.** Пакеты двуязычные: русский интерфейс включается, когда язык головного устройства русский, иначе английский (на лету, без перезапуска). Механизм взят у [DarkMuse1/idrive7-apps-ru](https://github.com/DarkMuse1/idrive7-apps-ru) (MIT).
 
-Пакеты из Releases двуязычные: русский интерфейс включается, когда язык головного устройства — русский, при любом другом
-остаётся английский (HMI-сигнал `currentDisplayLanguage`, переключение на лету). Механизм взят у
-[DarkMuse1/idrive7-apps-ru](https://github.com/DarkMuse1/idrive7-apps-ru) (`ru/auto_language/`, MIT) и подключается сборкой `ru/build_auto.py`.
-Сборка из канала `main` (`mgu-repo.json`) остаётся только русской.
+## Поворотники на HUD
+
+Стрелки поворотников на проекции мигают в такт, при аварийке горят обе. Автор оригинала — **asloocod** ([asloocod/bmw-mgu-apps-public](https://github.com/asloocod/bmw-mgu-apps-public), MIT). Это моя доработка, автору изменения не отправлялись.
+
+* **Влево / вправо** (−250…+250 px): обе стрелки двигаются вместе (добавил я).
+* **Шире / уже** (10…340 px): расстояние между стрелками, старые значения работают.
+* **Выше / ниже** до +150: пару можно поставить в верхний угол HUD.
+* Цвет на выбор (зелёный, белый, жёлтый, оранжевый, голубой), яркость, размер, своя высота для Sport.
+* **Английский интерфейс** (у автора только русский), в том числе страница лога на телефоне.
+
+Приложение тянет за собой сервис `vr-hud-turn` (нужен Cluster renderer 0.4.1). Версии как у оригинала: приложение 0.1.2, сервис 0.2.3.
+
+## Cockpit Plus
+
+Моя доработка Cockpit snorkmitzumi (версия оригинала 3.1.7) для гибрида вроде 530e. Отдельное приложение, ставится рядом с обычным Cockpit. Остальное как в Cockpit.
+
+| Вкладка «Движение» | Cockpit | Cockpit Plus |
+|---|---|---|
+| 3-я колонка | xDrive (распределение момента, шины) | Масло двигателя и температура ОЖ: значение, пик, шкала с зонами |
+| 4-я колонка | батареи 48 В и 12 В | на гибриде: высоковольтная батарея (заряд, напряжение, мощность, состояние, температура) и 12 В |
+| Настройки | есть xDrive card | xDrive не опрашивается |
+
+* Подсветка по режимам: Sport Individual входит в группу Adaptive (в оригинале он в Sport): Sport, Sport Plus, XtraBoost; Hybrid, Hybrid Eco Pro, Hybrid Comfort; Electric, Electric Individual; Adaptive, Sport Individual.
+* Вкладка «Поездки» по умолчанию выключена (Настройки → Вкладки): пока она выключена, файлы поездок не пишутся.
+
+![Cockpit Plus: Движение](docs/screenshots/cockpit_plus_driving.jpg)
 
 ## Cluster+
 
-Приборка и HUD в стиле Stock+: показывает данные машины на экране приборной панели и на проекции. Автор оригинала — chyiz.
+Приборка и HUD в стиле Stock+ (оригинал — chyiz). Русский перевод: приборка, HUD, предупреждения, меню и настройки. Названия треков и дорог не переводятся, диагностика остаётся на английском. Нужна утилита `cluster-render` не ниже 0.4.0: Магазин ставит её вместе с приложением.
 
-* Перевод: приборка, HUD, предупреждения, меню и настройки. Текст на самой приборке (подписи на наложении) тоже русский. Названия треков, исполнители и дороги не переводятся, диагностика остаётся на английском.
-* Нужна утилита `cluster-render` (не ниже 0.4.0): Магазин ставит её вместе с приложением.
-* Как устроен перевод и обновление до новой версии оригинала — в [docs/MAINTAINING.md](docs/MAINTAINING.md).
-
-Скриншоты chyiz, на которых английский текст заменён русским (подписи в рамках и надписи на приборке; правка картинок, не снимки из машины). Английские оригиналы — в репозитории chyiz:
+Скриншоты chyiz с русским текстом (правка картинок, не снимки из машины):
 
 | | |
 |---|---|
@@ -106,127 +123,42 @@ The other apps in this repository (Cluster+, Cockpit, System Monitor, iDrive Mon
 
 ## Cockpit
 
-Cockpit (оригинал snorkmitzumi, мой русский перевод): несколько программ в одной, по вкладкам (автор оригинала — snorkmitzumi; код взят из программ cauliflowermossgrape и собран на его наборе kit, MIT):
-
-| Вкладка | Откуда |
-|---|---|
-| Движение (Driving) | M Vitals: обороты, наддув, скорость, мощность, момент, xDrive, батареи 48 В и 12 В |
-| Динамика (Performance) | Virtual Dyno (динамометр) и Drag Timer (таймер разгона) |
-| Сиденья (Seats) | свой код snorkmitzumi: положение сидений, память 1–3, облегчённый вход |
-| M View | свой код: температуры масла, ОЖ, коробки и впуска, топливные коррекции, угол зажигания, пропуски по цилиндрам |
-| Поездки (Trips) | журнал поездок и итоги за месяц |
-| Батареи (Batteries) | свой код snorkmitzumi (по образцу eDrive): высоковольтная тяговая батарея (заряд %, энергия кВт·ч, мощность, напряжение, состояние, температура) и батарея 12 В (заряд, напряжение, ток, состояние, температура). Истории зарядов нет. Вторая 12 В батарея (вспомогательная) пока не читается: eDrive её тоже не показывает. Ёмкость новой батареи — настройка «Высоковольтная батарея: ёмкость новой» (12 кВт·ч по умолчанию); вкладку можно выключить |
-| Подсветка, Анимации, Режимы (Ambient, Animations, Modes) | Ambient config: цвета, анимации, режимы движения (без «Favourites» и стробоскопа) |
-
-Подсветка работает с запуска машины, даже когда приложение закрыто. Если стоит и Ambient config, подсветкой управляет та программа, что запустилась первой.
-
-* Исходники — `third_party/snorkmitzumi-idrive-apps/` (копия `snorkmitzumi/idrive-apps` 3.1.7, лицензия PolyForm Noncommercial: только некоммерческое использование).
-* Перевод — `ru/cockpit_translations.py`, наложение — `python3 ru/apply_cockpit.py` (`--check` проверяет).
-  Добавляет слова в `kit/runtime/locales/ru.json`, убирает суффикс `-ru.1` у версии, версия как у оригинала (**3.1.7**), при новой версии оригинала меняется `UPSTREAM_VERSION`.
-* Сборка: `cd third_party/snorkmitzumi-idrive-apps && python3 kit/tools/build.py cockpit_combo --language ru --no-sdk`; тесты — `kit/tools/test_*.js`.
-* Релиз: тег `cockpit_combo@3.1.7`. Строки только для журнала и технические идентификаторы остаются английскими.
-
-Скриншоты с русским переводом (оригинальные кадры snorkmitzumi, отрисованные заново по-русски на тех же демо-данных; не из машины). Английские оригиналы — в репозитории snorkmitzumi.
+Оригинал snorkmitzumi, русский перевод. Несколько программ в одной, по вкладкам: Движение (обороты, наддув, скорость, мощность, момент, xDrive, батареи), Динамика (динамометр, таймер разгона), Сиденья, M View (температуры, топливные коррекции, пропуски), Поездки, Батареи, Подсветка/Анимации/Режимы (из Ambient config). Подсветка работает с запуска машины, даже когда приложение закрыто. Если стоит и Ambient config, подсветкой управляет та программа, что запустилась первой. Лицензия Cockpit PolyForm Noncommercial: только некоммерческое использование.
 
 | | |
 |---|---|
 | ![Движение](docs/screenshots/cockpit_ru_driving.jpg) | ![Подсветка](docs/screenshots/cockpit_ru_ambient.jpg) |
 
-## Поворотники на HUD
-
-Стрелки поворотников на проекционном дисплее мигают в такт реле, при аварийке горят обе. Автор оригинала — **asloocod**
-([asloocod/bmw-mgu-apps-public](https://github.com/asloocod/bmw-mgu-apps-public), MIT), версии оригинала: приложение 0.1.2, сервис 0.2.3.
-Это моя доработка (функцию «Влево / вправо» добавил я), автору изменения не отправлялись. Что добавлено:
-
-* **Влево / вправо, px** (−250…+250): обе стрелки двигаются вместе;
-* **Шире / уже, px** (10…340) теперь задаёт расстояние между стрелками: больше значит шире; старые сохранённые значения работают;
-* **Выше / ниже** до +150, чтобы можно было поставить пару в верхний угол HUD.
-* **Английский интерфейс** (у автора только русский): надписи приложения, сообщения и страница лога на телефоне; язык выбирается по языку машины, как в остальных приложениях.
-
-Ставится парой: приложение «Поворотники на HUD» тянет за собой сервис `vr-hud-turn` (нужен Cluster renderer 0.4.1).
-Сборка: `python3 ru/build_auto.py third_party/asloocod-mgu-apps vr_hud_turn --no-sdk`. Релиз: теги `vr-hud-turn@0.2.3`, затем `vr_hud_turn@0.1.2`.
-
-## Cockpit Plus
-
-Cockpit Plus — моя доработка Cockpit snorkmitzumi (версия оригинала 3.1.7) для гибрида вроде 530e. Автор оригинала — snorkmitzumi;
-его код взят из программ cauliflowermossgrape (M Vitals, Virtual Dyno, Drag Timer, Ambient config, MIT), высоковольтная батарея читается
-так же, как в eDrive (cauliflowermossgrape). Отдельное приложение (id `cockpit_plus`), ставится рядом с обычным Cockpit.
-
-Чем отличается от оригинала (остальное как в Cockpit 3.1.7; вкладка «Поездки» есть, но по умолчанию выключена):
-
-| Вкладка «Движение» | Cockpit | Cockpit Plus |
-|---|---|---|
-| 3-я колонка | xDrive (распределение момента, шины) | Масло двигателя и Температура ОЖ: значение, пик, источник, шкала с зонами (данные машины, как в M View) |
-| 4-я колонка | батарея 48 В и 12 В | на гибриде — ВВ-батарея, высоковольтная (заряд, напряжение, мощность, состояние, температура) и 12 В; на машине с 48 В — как в оригинале |
-| Настройки | есть «xDrive card» | настройки xDrive нет, xDrive не опрашивается |
-
-* Язык как у остальных: русский, если язык машины русский, иначе английский.
-* Подсветка по режимам: Sport Individual входит в группу Adaptive (в оригинале Cockpit он в Sport). Sport: Sport, Sport Plus, XtraBoost; Hybrid: Hybrid, Hybrid Eco Pro, Hybrid Comfort; Electric: Electric, Electric Individual; Adaptive: Adaptive, Sport Individual. У каждого режима своя кнопка «Цвет»: цвет Sport Individual можно задать отдельно, пока он не задан, берётся цвет Adaptive.
-* Вкладка «Поездки» по умолчанию выключена (включается в Настройки → Вкладки). Пока она выключена, поездки не записываются и файлы `trips.json` и `localtime.json` не создаются (в оригинале при заправке и смене часового пояса они всё равно писались).
-* Исходники — `third_party/snorkmitzumi-idrive-apps/apps/cockpit_plus/`, перевод — в `ru/cockpit_translations.py` (общий с Cockpit).
-* Сборка: `python3 ru/build_auto.py third_party/snorkmitzumi-idrive-apps cockpit_plus --no-sdk`. Релиз: тег `cockpit_plus@1.5.1`.
-* Тесты: `node third_party/snorkmitzumi-idrive-apps/kit/tools/test_cockpit_plus.js` (тесты Cockpit, изменённые под масло, ОЖ и тяговую батарею);
-  3 года работы: `node --expose-gc third_party/snorkmitzumi-idrive-apps/kit/tools/sim_plus_3y.js`.
-
-![Cockpit Plus: Движение](docs/screenshots/cockpit_plus_driving.jpg)
-
 ## System Monitor
 
-Монитор активности головного устройства: что занимает память и процессор. Обзор, нагрузка по ядрам и температура, а также все приложения и программы с их памятью и её приростом за последние 3 минуты (так легко заметить утечку). Автор оригинала — hexlay.
-
-Скриншоты (отрисованы кодом программы на демоданных, не фото из машины):
+Что занимает память и процессор головного устройства: обзор, нагрузка по ядрам, температура, все приложения с их памятью и приростом за 3 минуты (видна утечка). Автор оригинала — hexlay. Читает только `/proc` и `/sys`, ничего не меняет, работает пока открыто на экране.
 
 | Обзор | Процессор |
 |:---:|:---:|
 | ![Обзор](docs/screenshots/sys_monitor_overview.jpg) | ![Процессор](docs/screenshots/sys_monitor_processor.jpg) |
 
-* Исходники — `third_party/hexlay-idrive7-system-monitor/` (копия нужных частей `hexlay/idrive7-system-monitor` 1.0.9, лицензия GPL-3.0-or-later; набор kit cauliflowermossgrape — MIT, `LICENSE.MIT`).
-* Читает только `/proc` и `/sys`: ничего не останавливает и не меняет, без интернета и без сигналов машины. Работает, только пока открыто на экране.
-* Нужны утилиты `idrive7-renderd` и `mgu-inputgate` (источник `cauliflowermossgrape/idrive7-apps`).
-* Перевод — `ru/sysmonitor_translations.py`, наложение — `python3 ru/apply_sysmonitor.py` (`--check` проверяет). Скрипт добавляет словарь и кириллический шрифт, формы по числу («1 процесс, 2 процесса, 5 процессов»), единицы МБ, ГБ, ГГц, ч, мин. Имена процессов и команды не переводятся.
-* Язык выбирается автоматически: русский при русском языке машины, иначе английский. Версия как у оригинала (**1.0.9**).
-* Сборка: `python3 ru/build_auto.py third_party/hexlay-idrive7-system-monitor sys_monitor --no-sdk`. Релиз: тег `sys_monitor@1.0.9`. Проверка отрисовки: `node third_party/hexlay-idrive7-system-monitor/kit/tools/test_sys_monitor_layout.js <папка>` (сохраняет все страницы в PNG).
-
 ## iDrive Monitor
 
-Короткий монитор нагрузки головного устройства: процессор, свободная память, память приложений относительно лимита, своп и частота графики на одной странице. Когда iDrive не хватает ресурсов (процессор 90 % и выше 30 секунд, меньше 500 МБ свободно, приложения упёрлись в лимит памяти), показывает короткое уведомление, не чаще раза в 10 минут и не при движении задним ходом. Запускается вместе с головным устройством. Автор оригинала — JustAnotherPU.
-
-Скриншоты (страница приложения, отрисована кодом программы на демоданных, не фото из машины; без рамки экрана головного устройства):
+Короткий монитор нагрузки: процессор, память, своп, частота графики. Если ресурсов не хватает, показывает уведомление (не чаще раза в 10 минут). Автор оригинала — JustAnotherPU. Пороги подобраны автором на X5 xDrive45e: на 530e могут быть неудачными.
 
 | Ресурсов хватает | Не хватает ресурсов |
 |:---:|:---:|
 | ![Ресурсов хватает](docs/screenshots/jap_sysmon_quiet.jpg) | ![Не хватает ресурсов](docs/screenshots/jap_sysmon_short.jpg) |
 
-* Исходники — `third_party/justanotherpu-mgu-apps/` (копия нужных частей `JustAnotherPU/mgu-apps` 1.0.6, лицензия MIT; набор kit cauliflowermossgrape — MIT, `kit/LICENSE`). Утилиты `wireproxy` и Node.js 22 из того репозитория не входят.
-* Читает три небольших системных файла каждые 10 секунд, ничего не меняет. Пороги заданы автором и подобраны на одной машине (X5 xDrive45e G05): на 530e они могут оказаться неудачными.
-* Нужны утилиты `mgu-render` и `mgu-inputgate` (из источников Магазина).
-* Перевод — `ru/japsysmon_translations.py`, наложение — `python3 ru/apply_japsysmon.py` (`--check` проверяет). Скрипт добавляет словарь и кириллический шрифт, единицы МБ и МГц, переводит тексты уведомления, собираемые в коде из кусков.
-* Язык выбирается автоматически: русский при русском языке машины, иначе английский. Версия как у оригинала (**1.0.6**).
-* Сборка: `python3 ru/build_auto.py third_party/justanotherpu-mgu-apps jap_sysmon --no-sdk`. Релиз: тег `jap_sysmon@1.0.6`. Тест оригинала: `node third_party/justanotherpu-mgu-apps/kit/tools/test_sysmon.js`.
-
 ## Side View
 
-Камера со стороны включённого поворотника показывается в центре приборки (левый поворотник — левая камера, правый — правая, без поворотника — передняя). Автор оригинала — M850i-amn.
-
-* Исходники — `third_party/m850i-amn-idrive7-apps/` (копия нужных частей `M850i-amn/idrive7-apps` 0.5.4; приложение и набор kit — MIT).
-* **Утилита.** Оригинал ставит вместе с собой утилиту **Side View camera** (`amn-sideview-cam` 0.2.0): она принимает видео камер, декодирует его на GPU и рисует в центре приборки. Здесь она тоже выпускается и ставится вместе с приложением (`requires` в `app.json`), отдельно ничего добавлять не нужно. Лицензия утилиты — GPL-3.0-or-later (это `waze-on-cluster` Роберта Нисипяну с ночным видом от M850i-amn), её исходники лежат рядом: `third_party/m850i-amn-idrive7-apps/native/amn-sideview-cam/vendor`; бинарник тот же, что у автора (sha256 в `amn-sideview-cam.sha256`).
-* Нужны: машина с камерами 360° (Surround View), утилиты `cluster-render` (не ниже 0.5.3) и `mgu-deploy` (источник `robertnisipeanu/idrive-apps`).
-* Перевод — `ru/sideview_translations.py`, наложение — `python3 ru/apply_sideview.py` (`--check` проверяет). У Side View свой старый набор kit без русского: скрипт добавляет словарь, кириллический шрифт и выбор языка. Служебные строки («Проверка авто», журнал) остаются английскими.
-* Язык выбирается автоматически: русский при русском языке машины, иначе английский. Панель на приборке рисуется при включении поворотника; если язык сменился уже после этого, надпись обновится при следующем включении.
-* Сборка: `python3 ru/build_auto.py third_party/m850i-amn-idrive7-apps amn_sideview --no-sdk`. Релиз: теги `amn_sideview@0.5.4` и `amn-sideview-cam@0.2.0` (оба нужны каталогу). Утилита пакуется `release/pack_tool.py` так же, как `deploy/hu artifact` из `robertnisipeanu/mgu-store`.
+Камера со стороны включённого поворотника в центре приборки (без поворотника — передняя). Автор оригинала — M850i-amn. Нужны камеры 360° (Surround View), `cluster-render` не ниже 0.5.3 и `mgu-deploy`; утилита Side View camera (GPL-3.0-or-later) ставится вместе с приложением.
 
 ## Ambient config, Fault Scanner, eDrive, Live Data, Redline, Engine Config
 
-* Оригинал — [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps), лицензия MIT; версии те же, что у автора (коммит в `third_party/cauliflowermossgrape-apps/UPSTREAM_COMMIT`).
-* В оригинале уже есть русский словарь и база кодов ошибок для Fault Scanner (перевод Ивана, GitHub Fieldistor, его подпись остаётся в русской версии). Здесь добавлено около 640 недостающих строк (названия зон подсветки, настройки Redline, сообщения Fault Scanner, Live Data, Engine Config) и сделана двуязычная сборка: русский, если язык головного устройства русский, иначе английский.
-* Названия в Магазине русские, как у DarkMuse1/idrive7-apps-ru: Настройка подсветки, Диагностика ошибок, eDrive, Живые данные, Redline, Настройка двигателя; описания тоже русские. Идентификаторы пакетов те же, что у автора.
-* Исходники — `third_party/cauliflowermossgrape-apps/` (нужные части оригинала), доработка — `ru/apply_cmg.py` и `ru/cmg_translations.py`. Сборка: `python3 ru/build_auto.py third_party/cauliflowermossgrape-apps <id> --no-sdk`. Релиз: теги `ambient_config@2.8.7`, `dtc_scanner@2.15.6`, `edrive@2.11.16`, `live_data@1.2.9`, `redline@2.1.9`, `live_adjustments@0.9.21` (идентификаторы такие же, как у автора).
-* Ambient config: единственное отличие от оригинала, кроме перевода, — на гибридах (например 530e) Sport Individual входит в группу Adaptive и делит с ним цвет и анимацию; остальные режимы без изменений. Это добавил shakhid (правка в `ru/apply_cmg.py`, проверка — `test/ambient_sport_individual_test.js`).
+Авторы — cauliflowermossgrape (MIT), версии как у автора. Русский словарь и база кодов Fault Scanner в оригинале уже есть (перевод Ивана, GitHub Fieldistor); добавлено около 640 недостающих строк. Названия в Магазине русские: Настройка подсветки, Диагностика ошибок, eDrive, Живые данные, Redline, Настройка двигателя.
+
+* **Ambient config:** единственное отличие от оригинала, кроме перевода, — на гибридах Sport Individual входит в группу Adaptive и делит с ним цвет и анимацию (добавил я).
 * Ambient config и Engine Config пишут в блоки автомобиля, Fault Scanner умеет сбрасывать ошибки: пользуйтесь осознанно, как и с оригиналом.
 
 ## Для разработчика
 
-Структура репозитория, как устроен перевод, выпуск версий и обновление Cluster+ — в [docs/MAINTAINING.md](docs/MAINTAINING.md).
+Структура репозитория, сборка, перевод, тесты и выпуск версий — в [docs/MAINTAINING.md](docs/MAINTAINING.md).
 
 ## Авторы и кто что сделал
 
@@ -235,14 +167,15 @@ Cockpit Plus — моя доработка Cockpit snorkmitzumi (версия о
 | Что | Автор оригинала | Что сделал shakhid |
 |---|---|---|
 | Cluster+ | [chyiz](https://github.com/chyiz/idrive7-cluster-plus) | русский перевод |
+| Cockpit Plus | [snorkmitzumi](https://github.com/snorkmitzumi/idrive-apps) | доработка для гибридов (масло, ОЖ, высоковольтная батарея, Sport Individual с Adaptive) |
 | Cockpit | [snorkmitzumi](https://github.com/snorkmitzumi/idrive-apps) (вкладки собраны из кода cauliflowermossgrape) | русский перевод |
 | System Monitor | [hexlay](https://github.com/hexlay/idrive7-system-monitor) (GPL-3.0-or-later; набор kit — cauliflowermossgrape, MIT) | русский перевод |
 | iDrive Monitor | [JustAnotherPU](https://github.com/JustAnotherPU/mgu-apps) (MIT) | русский перевод |
+| Поворотники на HUD | [asloocod](https://github.com/asloocod/bmw-mgu-apps-public) (MIT) | сдвиг пары влево и вправо, расстояние между стрелками, английский интерфейс |
 | Side View и утилита Side View camera | [M850i-amn](https://github.com/M850i-amn/idrive7-apps) | русский перевод |
 | Набор kit, Ambient config, Fault Scanner, eDrive, Live Data, Redline, Engine Config, M Vitals, Virtual Dyno, Drag Timer | [cauliflowermossgrape](https://github.com/cauliflowermossgrape/idrive7-apps) (MIT) | для шести приложений: русские версии (недостающие строки, двуязычная сборка); остальные использованы как основа |
 | Автоматический выбор языка | [DarkMuse1](https://github.com/DarkMuse1/idrive7-apps-ru) (MIT) | подключён сборкой |
 | Утилиты `cluster-render`, `mgu-deploy` | [robertnisipeanu](https://github.com/robertnisipeanu/idrive-apps) | не входят, нужны для работы |
-
 
 ## Лицензия
 
