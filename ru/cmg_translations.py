@@ -302,78 +302,8 @@ AMBIENT = {
 }
 
 # --- Fault Scanner ---
-DTC = {
-    'Failing at this moment': 'Неисправно сейчас',
-    'Failed this drive': 'Неисправность в этой поездке',
-    'Pending': 'Ожидает подтверждения',
-    'Confirmed': 'Подтверждено',
-    'Not tested since cleared': 'Не проверялось после сброса',
-    'Failed since cleared': 'Неисправно после сброса',
-    'Not tested this drive': 'Не проверялось в этой поездке',
-    'Warning lamp asked for': 'Запрошена контрольная лампа',
-    'Charging not possible': 'Зарядка невозможна',
-    'Brake system': 'Тормозная система',
-    'Steering malfunction': 'Неисправность рулевого управления',
-    'Air conditioning restricted': 'Кондиционер ограничен',
-    'Transmission': 'Трансмиссия',
-    'Low washer fluid': 'Мало жидкости омывателя',
-    'No scan yet: scan first, then open this again.': 'Сканирования ещё не было: сначала просканируйте, затем откройте снова.',
-    'Demo data: nothing was read from a car.': 'Демо-данные: из автомобиля ничего не считано.',
-    'Clearing all control units...': 'Сброс ошибок во всех блоках...',
-    'Fault Scanner: no scan yet': 'Сканер ошибок: сканирования ещё не было',
-    'Health report as QR': 'Отчёт о состоянии в виде QR',
-    'Health report': 'Отчёт о состоянии',
-    'Fault Scanner page for a minute first,': 'Сначала на минуту откройте страницу сканера ошибок,',
-    'Faults as QR': 'Ошибки в виде QR',
-    'The last scan, for a phone camera': 'Последнее сканирование, для камеры телефона',
-    'Point the phone camera at the code:': 'Наведите камеру телефона на код:',
-    'Several pages: one photo each.': 'Несколько страниц: по одному снимку на каждую.',
-    'Developer report as QR': 'Отчёт для разработчика в виде QR',
-    'Developer report': 'Отчёт для разработчика',
-    'Plausibility': 'Правдоподобие',
-    'All units': 'Все блоки',
-    'No text for this code in the database': 'В базе нет текста для этого кода',
-    'Snapshot records': 'Записи снимков',
-    'The unit does not give snapshots (': 'Блок не отдаёт снимки (',
-    'No snapshot list': 'Нет списка снимков',
-    'No snapshot stored for this fault': 'Для этой ошибки снимок не сохранён',
-    'Extended data': 'Расширенные данные',
-    'Not given (': 'Не передано (',
-    'Counters and mileage live here on': 'Счётчики и пробег здесь',
-    'How fast each unit answers us': 'Как быстро отвечает каждый блок',
-    'No answers timed yet.': 'Времени ответов пока не измеряли.',
-    'Each scan, fault detail or name lookup is timed:': 'Измеряется каждое сканирование, просмотр ошибки и запрос имени:',
-    'Our requests a second': 'Наших запросов в секунду',
-    'What this shows': 'Что здесь показано',
-    'Nothing here sends anything by itself.': 'Здесь ничего не отправляется само.',
-    'No faults to show': 'Нет ошибок для показа',
-    'Speed against rpm': 'Скорость и обороты',
-    'Oil against coolant': 'Масло и охлаждающая жидкость',
-    'Signals on time': 'Сигналы вовремя',
-    'Waiting for the car': 'Ожидание автомобиля',
-    'Shifting': 'Переключение',
-    'Waiting for oil and coolant': 'Ожидание масла и охлаждающей жидкости',
-    'Waiting for forward g': 'Ожидание продольного ускорения',
-    'Compared above 20 km/h': 'Сравнивается выше 20 км/ч',
-    'Waiting for the outside temperature': 'Ожидание температуры снаружи',
-    'Checked while driving': 'Проверяется в движении',
-    'No data yet': 'Данных пока нет',
-    'Every pair of values that has to agree does.': 'Все пары значений, которые должны совпадать, совпадают.',
-    'When a check disagreed: the last 30 minutes': 'Когда проверка не сошлась: последние 30 минут',
-    'Found (': 'Найдено (',
-    'Nothing found yet: every pair has agreed so far.': 'Пока ничего не найдено: все пары совпадали.',
-    'How the Plausibility tab works': 'Как работает вкладка «Правдоподобие»',
-    'It compares values that have to agree.': 'Она сравнивает значения, которые должны совпадать.',
-    'It cannot say which one is wrong.': 'Она не может сказать, какое из них неверно.',
-    'It learns your car first.': 'Сначала она изучает ваш автомобиль.',
-    'Fault details': 'Сведения об ошибке',
-}
 
 # --- eDrive ---
-EDRIVE = {
-    'Voltage': 'Напряжение',
-    'Fully electric': 'Полностью электрический',
-}
 
 # --- Live Data ---
 LIVE_DATA = {
@@ -713,15 +643,13 @@ def numeric_words(strings):
 
 def all_words():
     merged = {}
-    for table in (WORDS, AMBIENT, DTC, EDRIVE, LIVE_DATA, REDLINE, ENGINE, SETTINGS, WHOLE):
+    for table in (WORDS, AMBIENT, LIVE_DATA, REDLINE, ENGINE, SETTINGS, WHOLE):
         merged.update(table)
     return merged
 
 # Описания для каталога MGU Store (названия приложений остаются оригинальными)
 DESCRIPTIONS = {
     'ambient_config': 'Любой цвет подсветки салона, анимации и свой вид для каждого режима движения. На гибридах Sport Individual делит цвет с Adaptive (это изменение добавил shakhid).',
-    'dtc_scanner': 'Чтение и сброс памяти ошибок всех блоков управления, что блок сохранил об ошибке, как быстро блоки отвечают, а также активные сообщения Check Control и значения, которые не сходятся или приходят с опозданием.',
-    'edrive': 'Реальный запас хода на электротяге (подключаемые гибриды и полностью электрические автомобили, например iX3), мощность батареи, ячейки и мощность климата, состояние (SOH) и энергия высоковольтной батареи, последняя зарядка и журнал зарядок, 12-вольтовая батарея (заряд, напряжение, что она делает, рекуперация, история) и виджет главного экрана; на мягком гибриде 48 В его батарея и преобразователь DC/DC.',
     'live_data': 'Живые данные автомобиля и его блоков только для чтения, бортовой компьютер со стоимостью топлива и собственные экраны со шкалами, один из них как виджет главного экрана.',
     'redline': 'Полноэкранный тахометр с индикаторами переключения, передачей, оценкой переключений и защитой холодного двигателя от высоких оборотов; время переключений, тяга на каждой передаче и kickdown; HUD от @biscotit.',
     'live_adjustments': 'Engine Config для BMW MGU ID7. Заслонка выхлопа: OEM, ОТКРЫТО и ЗАКРЫТО по штатной диагностической связи или по режиму движения (Sport открыта, Eco Pro закрыта); удерживается против таймаута DME, закрытие возвращается автомобилю выше заданных оборотов. Если в настройках выбран BM3 или MHD: переключение карт двигателя, хлопки, ASD и Max Cooling. Экспериментально: xDrive выключен до следующего цикла зажигания (DSC LMV_FUNKTION), под отдельной настройкой.',
@@ -733,8 +661,6 @@ NOTICE_LINE = ('Русский перевод: словарь интерфейс
 # Русские названия, как у DarkMuse1/idrive7-apps-ru (список приложений в Магазине и плитка при русском языке)
 TITLES = {
     'ambient_config': 'Настройка подсветки',
-    'dtc_scanner': 'Диагностика ошибок',
-    'edrive': 'eDrive',
     'live_data': 'Живые данные',
     'redline': 'Redline',
     'live_adjustments': 'Настройка двигателя',

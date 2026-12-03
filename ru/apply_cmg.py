@@ -4,8 +4,8 @@
     python3 ru/apply_cmg.py            # наложить (повторный запуск безопасен)
     python3 ru/apply_cmg.py --check    # только проверить, что всё уже наложено
 
-Набор — копия нужных частей cauliflowermossgrape/idrive7-apps (MIT): Ambient config, Fault Scanner,
-eDrive, Live Data, Redline, Engine Config. Русский словарь и база кодов ошибок в нём уже есть
+Набор — копия нужных частей cauliflowermossgrape/idrive7-apps (MIT): Ambient config, Live Data,
+Redline, Engine Config. Русский словарь и база кодов ошибок в нём уже есть
 (перевод Ивана, GitHub Fieldistor); здесь скрипт (идемпотентно):
   1. kit/runtime/locales/ru.json: к словарю оригинала добавляет слова из ru/cmg_translations.py;
   2. kit/tools/localize.py: версия пакета ru без суффикса (Магазин принимает только x.y.z);
@@ -87,7 +87,7 @@ def apply_words():
     return merged
 
 
-NOTICE_HEAD = ('# Notice\n\nAmbient config, Fault Scanner, eDrive, Live Data, Redline, Engine Config: '
+NOTICE_HEAD = ('# Notice\n\nAmbient config, Live Data, Redline, Engine Config: '
                'cauliflowermossgrape/idrive7-apps (MIT, `LICENSE`). The Store is by Robert Nisipeanu.\n')
 
 
