@@ -39,7 +39,7 @@ const BY_NAME = {
     PHEV_SPORT_PLUS: 23, BOOST: 28,
 };
 const BY_NUMBER = { 1: 'sport', 2: 'sport', 3: 'sport', 4: 'comfort', 5: 'comfort', 6: 'comfort', 7: 'eco', 8: 'eco', 9: 'eco', 10: 'adaptive',
-    15: 'sport', 16: 'sport', 23: 'sport', 28: 'sport', 17: 'hybrid', 18: 'hybrid', 19: 'hybrid', 20: 'electric', 21: 'electric' };
+    15: 'sport', 16: 'adaptive', 23: 'sport', 28: 'sport', 17: 'hybrid', 18: 'hybrid', 19: 'hybrid', 20: 'electric', 21: 'electric' };
 const PHEV = [15, 16, 17, 18, 19, 20, 21, 22, 23];
 
 /* actualValueModeDrivingExperience: a name or its wire number -> { mode (one of MODES or null), phev }, or null. */
@@ -49,7 +49,7 @@ function modeOf(raw) {
     // a name not in the table (another software level): by its words
     if (n === undefined) {
         const w = String(raw).toUpperCase();
-        const mode = /ADAPTIV/.test(w) ? 'adaptive' : /ELECTRIC|ELEKTR/.test(w) ? 'electric' : /HYBRID/.test(w) ? 'hybrid' : /SPORT|BOOST/.test(w) ? 'sport'
+        const mode = /ADAPTIV|PHEV.*SPORT.*INDIVIDUAL/.test(w) ? 'adaptive' : /ELECTRIC|ELEKTR/.test(w) ? 'electric' : /HYBRID/.test(w) ? 'hybrid' : /SPORT|BOOST/.test(w) ? 'sport'
             : /COMFORT/.test(w) ? 'comfort' : /ECO/.test(w) ? 'eco' : null;
         return mode ? { mode, phev: /PHEV|HYBRID|ELECTRIC/.test(w) } : null;
     }
