@@ -155,7 +155,7 @@ Cockpit Plus — моя доработка Cockpit snorkmitzumi (версия о
 | Настройки | есть «xDrive card» | настройки xDrive нет, xDrive не опрашивается |
 
 * Язык как у остальных: русский, если язык машины русский, иначе английский.
-* Подсветка по режимам: Sport Individual входит в группу Adaptive (в Cockpit и Ambient config он в Sport). Sport: Sport, Sport Plus, XtraBoost; Hybrid: Hybrid, Hybrid Eco Pro, Hybrid Comfort; Electric: Electric, Electric Individual; Adaptive: Adaptive, Sport Individual. У каждого режима своя кнопка «Цвет»: цвет Sport Individual можно задать отдельно, пока он не задан, берётся цвет Adaptive.
+* Подсветка по режимам: Sport Individual входит в группу Adaptive (в оригинале Cockpit он в Sport). Sport: Sport, Sport Plus, XtraBoost; Hybrid: Hybrid, Hybrid Eco Pro, Hybrid Comfort; Electric: Electric, Electric Individual; Adaptive: Adaptive, Sport Individual. У каждого режима своя кнопка «Цвет»: цвет Sport Individual можно задать отдельно, пока он не задан, берётся цвет Adaptive.
 * Вкладка «Поездки» по умолчанию выключена (включается в Настройки → Вкладки). Пока она выключена, поездки не записываются и файлы `trips.json` и `localtime.json` не создаются (в оригинале при заправке и смене часового пояса они всё равно писались).
 * Исходники — `third_party/snorkmitzumi-idrive-apps/apps/cockpit_plus/`, перевод — в `ru/cockpit_translations.py` (общий с Cockpit).
 * Сборка: `python3 ru/build_auto.py third_party/snorkmitzumi-idrive-apps cockpit_plus --no-sdk`. Релиз: тег `cockpit_plus@1.5.1`.
@@ -215,6 +215,7 @@ Cockpit Plus — моя доработка Cockpit snorkmitzumi (версия о
 * В оригинале уже есть русский словарь и база кодов ошибок для Fault Scanner (перевод Ивана, GitHub Fieldistor, его подпись остаётся в русской версии). Здесь добавлено около 640 недостающих строк (названия зон подсветки, настройки Redline, сообщения Fault Scanner, Live Data, Engine Config) и сделана двуязычная сборка: русский, если язык головного устройства русский, иначе английский.
 * Названия в Магазине русские, как у DarkMuse1/idrive7-apps-ru: Настройка подсветки, Диагностика ошибок, eDrive, Живые данные, Redline, Настройка двигателя; описания тоже русские. Идентификаторы пакетов те же, что у автора.
 * Исходники — `third_party/cauliflowermossgrape-apps/` (нужные части оригинала), доработка — `ru/apply_cmg.py` и `ru/cmg_translations.py`. Сборка: `python3 ru/build_auto.py third_party/cauliflowermossgrape-apps <id> --no-sdk`. Релиз: теги `ambient_config@2.8.7`, `dtc_scanner@2.15.6`, `edrive@2.11.16`, `live_data@1.2.9`, `redline@2.1.9`, `live_adjustments@0.9.21` (идентификаторы такие же, как у автора).
+* Ambient config: единственное отличие от оригинала, кроме перевода, — на гибридах (например 530e) Sport Individual входит в группу Adaptive и делит с ним цвет и анимацию; остальные режимы без изменений. Это добавил shakhid (правка в `ru/apply_cmg.py`, проверка — `test/ambient_sport_individual_test.js`).
 * Ambient config и Engine Config пишут в блоки автомобиля, Fault Scanner умеет сбрасывать ошибки: пользуйтесь осознанно, как и с оригиналом.
 
 ## Для разработчика

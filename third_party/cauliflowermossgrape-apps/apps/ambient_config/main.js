@@ -82,6 +82,7 @@ function strobeOptions(settings, strobe) {
 async function background(bg) {
     const { settings, signals, log } = bg;
     const ambient = new Ambient({ settings, signals, log });
+    const modeTitle = (m) => (m === 'adaptive' && ambient.modes().indexOf('hybrid') >= 0 ? 'Adaptive / Sport Ind.' : MODE_NAMES[m]);
     await ambient.start();
     const diag = await new Diag(signals, log).init();
     diag.quiet = true; diag.busyLog = false;
@@ -350,7 +351,7 @@ mgu.run({
 
         function drawColour(cv, t) {
             const l = look(), c = partColour(l), sel = nearest(c.rgb);
-            G.panel(cv, t, 24, 44, 736, 468, editing ? 'Colour for ' + MODE_NAMES[editing] : 'Colour');
+            G.panel(cv, t, 24, 44, 736, 468, editing ? 'Colour for ' + modeTitle(editing) : 'Colour');
             cv.arc(RING.cx, RING.cy, RING.r, RING.R, 0, 360, '#ff0000', { ramp: ['#ff0000', '#ffff00', '#00ff00', '#00ffff', '#0000ff', '#ff00ff', '#ff0000'], rampFrom: 0, rampTo: 360 });
             const h = S.hueOf(c.rgb), a = (90 - h) * Math.PI / 180, rm = (RING.R + RING.r) / 2;
             const kx = RING.cx + Math.cos(a) * rm, ky = RING.cy - Math.sin(a) * rm;
@@ -375,7 +376,7 @@ mgu.run({
             G.button(cv, t, 580, 464, 64, 44, '-', () => setBright(c.bright - 10), { key: 'b-' });
             G.button(cv, t, 666, 464, 64, 44, '+', () => setBright(c.bright + 10), { key: 'b+' });
 
-            G.panel(cv, t, 776, 44, 800, 468, editing ? MODE_NAMES[editing] + ' will look' : 'In the car');
+            G.panel(cv, t, 776, 44, 800, 468, editing ? modeTitle(editing) + ' will look' : 'In the car');
             if (lights.state === 'none' && !editing) return drawBmwColours(cv, t);
             drawCarView(cv, t, CAR_BOX[0], shown(), pictureOf(carNow, l), Object.assign({ rhd: rhd() }, carView));
             const x = 1150;
@@ -397,8 +398,8 @@ mgu.run({
         }
         // changing a driving mode's look: which mode, and Done back to the Driving modes tab
         function editBar(cv, t, x) {
-            cv.text('Changing ' + MODE_NAMES[editing] + '\'s look', x, 222, 22, t.text, { font: 'bold' });
-            cv.text('It shows whenever ' + MODE_NAMES[editing] + ' is on.', x, 250, 18, t.dim);
+            cv.text('Changing ' + modeTitle(editing) + '\'s look', x, 222, 22, t.text, { font: 'bold' });
+            cv.text('It shows whenever ' + modeTitle(editing) + ' is on.', x, 250, 18, t.dim);
             G.button(cv, t, x, 280, 268, 48, 'Done', done, { primary: true, key: 'done' });
         }
 
@@ -418,7 +419,7 @@ mgu.run({
 
         function drawAnimations(cv, t) {
             const l = look();
-            G.panel(cv, t, 24, 44, 640, 468, editing ? 'Animation for ' + MODE_NAMES[editing] : 'Animation');
+            G.panel(cv, t, 24, 44, 640, 468, editing ? 'Animation for ' + modeTitle(editing) : 'Animation');
             const kinds = [['solid', 'No animation, a steady colour'], ['breathing', 'Slowly brighter and dimmer'], ['rainbow', 'Every colour in turn'],
                 ['fade', 'Upper colour to lower colour and back'], ['wave', 'Colour rolling from side to side']];
             kinds.forEach(([k, d], i) => {
@@ -430,7 +431,7 @@ mgu.run({
             G.segment(cv, t, 120, 440, 436, 48, [[1, 'Slow'], [2, 'Normal'], [3, 'Fast']]
                 .map(([v, n]) => ({ label: n, run: () => { setLook({ speed: v }); return redraw(); }, on: (l.speed || 2) === v, key: 'sp-' + v })));
 
-            G.panel(cv, t, 678, 44, 898, 468, editing ? MODE_NAMES[editing] + ' will look' : 'In the car');
+            G.panel(cv, t, 678, 44, 898, 468, editing ? modeTitle(editing) + ' will look' : 'In the car');
             // the picture shows the animation picked even before the car has answered
             const preview = (x) => (lights.scene ? lights.at(x) : control.on() ? S.lightAt(l, x, Date.now() - T0) : null);
             drawCarView(cv, t, CAR_BOX[1], shown(), pictureOf(preview, l), Object.assign({ rhd: rhd() }, carView));
