@@ -6,7 +6,18 @@ An [MGU Store](https://github.com/robertnisipeanu/mgu-store) source with apps fo
 
 ## My two modified apps
 
-I modified these two apps (Cockpit Plus and Turn signals on HUD) for my own car, a BMW 530e, and I share them in English and Russian for anyone who wants them.
+I modified these two apps (Turn signals on HUD and Cockpit Plus) for my own car, a BMW 530e, and I share them in English and Russian for anyone who wants them.
+
+### Turn signals on HUD (app 0.1.2 + service 0.2.3)
+
+Turn signal arrows on the head-up display, flashing in time with the car; both arrows on hazard lights; Sport has its own height so the arrows stay clear of the rev counter. **You can move the arrows to any place on the projection and choose their colour: green, white, yellow, orange or light blue** (plus brightness and size). Original by [asloocod](https://github.com/asloocod/bmw-mgu-apps-public) (MIT); I added:
+
+* **Left / right**: moves both arrows together (−250 to +250 px), so the pair can go to either side;
+* **Wider / narrower**: sets the gap between the two arrows (10 to 340 px), so they can stand close together;
+* **Higher / lower**: up to +150 px, enough to put the pair in the top corner of the HUD;
+* an **English interface** (the original is Russian only), including the log page for your phone.
+
+The app (`vr_hud_turn`) installs the service (`vr-hud-turn`) with it; the service needs Cluster renderer 0.4.1 (`robertnisipeanu/idrive-apps`). Use "Show arrows" in the app to place the arrows: they light for 15 s when the car is parked.
 
 ### Cockpit Plus 1.5.1
 
@@ -20,21 +31,16 @@ Cockpit Plus is my modification of [Cockpit 3.1.7 by snorkmitzumi](https://githu
 | Trips tab | on | off by default (Settings → Tabs), nothing is written while it is off |
 | Ambient light, driving modes | Sport Individual is in Sport | Sport Individual is in Adaptive (Sport: Sport, Sport+, XtraBoost; Hybrid: Hybrid, Hybrid Eco Pro, Hybrid Comfort; Electric: Electric, Electric Individual; Adaptive: Adaptive, Sport Individual); every mode still has its own Colour button |
 
-### Turn signals on HUD (app 0.1.2 + service 0.2.3)
+Screenshots from the app's demo mode (not photos from the car):
 
-Turn signal arrows on the head-up display, flashing in time with the car; both arrows on hazard lights; Sport has its own height so the arrows stay clear of the rev counter. **You can move the arrows to any place on the projection and choose their colour: green, white, yellow, orange or light blue** (plus brightness and size). Original by [asloocod](https://github.com/asloocod/bmw-mgu-apps-public) (MIT); I added:
-
-* **Left / right**: moves both arrows together (−250 to +250 px), so the pair can go to either side;
-* **Wider / narrower**: sets the gap between the two arrows (10 to 340 px), so they can stand close together;
-* **Higher / lower**: up to +150 px, enough to put the pair in the top corner of the HUD;
-* an **English interface** (the original is Russian only), including the log page for your phone.
-
-The app (`vr_hud_turn`) installs the service (`vr-hud-turn`) with it; the service needs Cluster renderer 0.4.1 (`robertnisipeanu/idrive-apps`). Use "Show arrows" in the app to place the arrows: they light for 15 s when the car is parked.
+| | |
+|---|---|
+| ![Cockpit Plus: Driving](docs/screenshots/cockpit_plus_driving_en.jpg) | ![Cockpit Plus: M View](docs/screenshots/cockpit_plus_mview_en.jpg) |
 
 ## Install
 
 1. In MGU Store: **Settings → Add source**, enter `shakhid/idrive7-ru`, channel **Releases**.
-2. Open the **Store** tab (or **Settings → Check now**), pick **Cockpit Plus** or **Turn signals on HUD**, **Install**.
+2. Open the **Store** tab (or **Settings → Check now**), pick **Turn signals on HUD** or **Cockpit Plus**, **Install**.
 
 The other apps in this repository (Cluster+, Cockpit, System Monitor, iDrive Monitor, Side View, Ambient config, Fault Scanner, eDrive, Live Data, Redline, Engine Config) are original apps by other authors with a Russian translation added; they are English when the head unit is not in Russian. Authors and licences are in the notices of each folder in `third_party/`. The Cockpit code is PolyForm Noncommercial 1.0.0 (noncommercial use only).
 
