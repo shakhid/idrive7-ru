@@ -1,0 +1,609 @@
+{
+  "id": "temp_bar",
+  "title": "Temp Bar",
+  "description": "Engine oil, coolant, gearbox and cabin temperatures (and optionally intake air, high-voltage battery, outside temperature and live fuel flow) on the instrument cluster, in the blank space of the bottom strip, or as an island at the top. Choose which values show and in what order; colours as in Redline (cold blue, hot red, oil yellow while warming up). Based on ETA Bar by aref. Needs the Cluster renderer tool from the Store.",
+  "version": "1.0.0",
+  "vendor": "shakhid",
+  "loggingId": "TMPB",
+  "mguAppStartType": "autostart",
+  "repoCredit": false,
+  "signals": {
+    "de.bmw.infotainment.vehicle.CDS": {
+      "_optional": "oil and coolant temperature",
+      "statusEngineTemperature": "rs"
+    },
+    "de.bmw.infotainment.KombiInterface_2": {
+      "_optional": "hiding Temp Bar while BMW shows a Check Control message",
+      "newCCMessage": "rs"
+    },
+    "de.bmw.infotainment.drivingexcitement.FES": {
+      "_optional": "the drive mode: Temp Bar steps aside at once in a mode where another app's cluster theme shows",
+      "statusFESVehicleDynamicSwitchHMI": "rs"
+    },
+    "de.bmw.infrastructure.analytics.BasicDataSet": {
+      "_optional": "gearbox oil temperature",
+      "basicDataSet": "rs"
+    },
+    "de.bmw.infotainment.climate.Climate2": {
+      "_optional": "cabin temperature",
+      "statusTemperatureInside": "rs"
+    },
+    "de.bmw.infrastructure.EnvironmentalInformation": {
+      "_optional": "outside temperature",
+      "ExteriorTemperature": "rs"
+    },
+    "de.bmw.infotainment.drivingexcitement.Efficiencytainment2": {
+      "_optional": "high-voltage battery temperature",
+      "statusBatteryTemperature": "rs"
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "Temp Bar",
+      "buttons": [
+        [
+          "BTN_TOGGLE",
+          "Turn Temp Bar off"
+        ],
+        [
+          "BTN_PREVIEW",
+          "Preview"
+        ],
+        [
+          "BTN_UP",
+          "Up"
+        ],
+        [
+          "BTN_DOWN",
+          "Down"
+        ],
+        [
+          "BTN_LEFT",
+          "Left"
+        ],
+        [
+          "BTN_RIGHT",
+          "Right"
+        ],
+        [
+          "BTN_BIGGER",
+          "Bigger"
+        ],
+        [
+          "BTN_SMALLER",
+          "Smaller"
+        ],
+        [
+          "BTN_RESET",
+          "Reset"
+        ],
+        [
+          "BTN_SETTINGS",
+          "Settings"
+        ]
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "key": "show_oil",
+      "label": "Show: Engine oil",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "show_coolant",
+      "label": "Show: Coolant",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "show_gearbox",
+      "label": "Show: Gearbox oil",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "show_cabin",
+      "label": "Show: Cabin",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "show_intake",
+      "label": "Show: Intake air",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "show_hv",
+      "label": "Show: High-voltage battery",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "show_outside",
+      "label": "Show: Outside",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "show_fuel",
+      "label": "Show: Fuel flow (live)",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "pos1",
+      "label": "Order: position 1",
+      "type": "choice",
+      "default": "oil",
+      "options": [
+        [
+          "oil",
+          "Engine oil"
+        ],
+        [
+          "coolant",
+          "Coolant"
+        ],
+        [
+          "gearbox",
+          "Gearbox oil"
+        ],
+        [
+          "cabin",
+          "Cabin"
+        ],
+        [
+          "intake",
+          "Intake air"
+        ],
+        [
+          "hv",
+          "High-voltage battery"
+        ],
+        [
+          "outside",
+          "Outside"
+        ],
+        [
+          "fuel",
+          "Fuel flow (live)"
+        ]
+      ]
+    },
+    {
+      "key": "pos2",
+      "label": "Order: position 2",
+      "type": "choice",
+      "default": "coolant",
+      "options": [
+        [
+          "oil",
+          "Engine oil"
+        ],
+        [
+          "coolant",
+          "Coolant"
+        ],
+        [
+          "gearbox",
+          "Gearbox oil"
+        ],
+        [
+          "cabin",
+          "Cabin"
+        ],
+        [
+          "intake",
+          "Intake air"
+        ],
+        [
+          "hv",
+          "High-voltage battery"
+        ],
+        [
+          "outside",
+          "Outside"
+        ],
+        [
+          "fuel",
+          "Fuel flow (live)"
+        ]
+      ]
+    },
+    {
+      "key": "pos3",
+      "label": "Order: position 3",
+      "type": "choice",
+      "default": "gearbox",
+      "options": [
+        [
+          "oil",
+          "Engine oil"
+        ],
+        [
+          "coolant",
+          "Coolant"
+        ],
+        [
+          "gearbox",
+          "Gearbox oil"
+        ],
+        [
+          "cabin",
+          "Cabin"
+        ],
+        [
+          "intake",
+          "Intake air"
+        ],
+        [
+          "hv",
+          "High-voltage battery"
+        ],
+        [
+          "outside",
+          "Outside"
+        ],
+        [
+          "fuel",
+          "Fuel flow (live)"
+        ]
+      ]
+    },
+    {
+      "key": "pos4",
+      "label": "Order: position 4",
+      "type": "choice",
+      "default": "cabin",
+      "options": [
+        [
+          "oil",
+          "Engine oil"
+        ],
+        [
+          "coolant",
+          "Coolant"
+        ],
+        [
+          "gearbox",
+          "Gearbox oil"
+        ],
+        [
+          "cabin",
+          "Cabin"
+        ],
+        [
+          "intake",
+          "Intake air"
+        ],
+        [
+          "hv",
+          "High-voltage battery"
+        ],
+        [
+          "outside",
+          "Outside"
+        ],
+        [
+          "fuel",
+          "Fuel flow (live)"
+        ]
+      ]
+    },
+    {
+      "key": "pos5",
+      "label": "Order: position 5",
+      "type": "choice",
+      "default": "intake",
+      "options": [
+        [
+          "oil",
+          "Engine oil"
+        ],
+        [
+          "coolant",
+          "Coolant"
+        ],
+        [
+          "gearbox",
+          "Gearbox oil"
+        ],
+        [
+          "cabin",
+          "Cabin"
+        ],
+        [
+          "intake",
+          "Intake air"
+        ],
+        [
+          "hv",
+          "High-voltage battery"
+        ],
+        [
+          "outside",
+          "Outside"
+        ],
+        [
+          "fuel",
+          "Fuel flow (live)"
+        ]
+      ]
+    },
+    {
+      "key": "pos6",
+      "label": "Order: position 6",
+      "type": "choice",
+      "default": "hv",
+      "options": [
+        [
+          "oil",
+          "Engine oil"
+        ],
+        [
+          "coolant",
+          "Coolant"
+        ],
+        [
+          "gearbox",
+          "Gearbox oil"
+        ],
+        [
+          "cabin",
+          "Cabin"
+        ],
+        [
+          "intake",
+          "Intake air"
+        ],
+        [
+          "hv",
+          "High-voltage battery"
+        ],
+        [
+          "outside",
+          "Outside"
+        ],
+        [
+          "fuel",
+          "Fuel flow (live)"
+        ]
+      ]
+    },
+    {
+      "key": "pos7",
+      "label": "Order: position 7",
+      "type": "choice",
+      "default": "outside",
+      "options": [
+        [
+          "oil",
+          "Engine oil"
+        ],
+        [
+          "coolant",
+          "Coolant"
+        ],
+        [
+          "gearbox",
+          "Gearbox oil"
+        ],
+        [
+          "cabin",
+          "Cabin"
+        ],
+        [
+          "intake",
+          "Intake air"
+        ],
+        [
+          "hv",
+          "High-voltage battery"
+        ],
+        [
+          "outside",
+          "Outside"
+        ],
+        [
+          "fuel",
+          "Fuel flow (live)"
+        ]
+      ]
+    },
+    {
+      "key": "pos8",
+      "label": "Order: position 8",
+      "type": "choice",
+      "default": "fuel",
+      "options": [
+        [
+          "oil",
+          "Engine oil"
+        ],
+        [
+          "coolant",
+          "Coolant"
+        ],
+        [
+          "gearbox",
+          "Gearbox oil"
+        ],
+        [
+          "cabin",
+          "Cabin"
+        ],
+        [
+          "intake",
+          "Intake air"
+        ],
+        [
+          "hv",
+          "High-voltage battery"
+        ],
+        [
+          "outside",
+          "Outside"
+        ],
+        [
+          "fuel",
+          "Fuel flow (live)"
+        ]
+      ]
+    },
+    {
+      "key": "unit",
+      "label": "Units",
+      "type": "choice",
+      "default": "c",
+      "options": [
+        [
+          "c",
+          "Celsius (°C, L/h)"
+        ],
+        [
+          "f",
+          "Fahrenheit (°F, gal/h)"
+        ]
+      ]
+    },
+    {
+      "key": "cold",
+      "label": "Cold colour",
+      "type": "choice",
+      "default": "blue",
+      "options": [
+        [
+          "blue",
+          "Blue (Redline standard)"
+        ],
+        [
+          "ice",
+          "Ice blue"
+        ],
+        [
+          "vfd",
+          "Bright blue (VFD)"
+        ]
+      ]
+    },
+    {
+      "key": "preset",
+      "label": "Where",
+      "type": "choice",
+      "default": "bottom",
+      "options": [
+        [
+          "bottom",
+          "Bottom strip (BMW's music / trip widgets come back between showings)"
+        ],
+        [
+          "island",
+          "Island at the top (on the cluster map; keeps BMW's widgets)"
+        ]
+      ]
+    },
+    {
+      "key": "island_every",
+      "label": "How often it shows (island)",
+      "type": "choice",
+      "default": "stay",
+      "options": [
+        [
+          "stay",
+          "Always"
+        ],
+        [
+          "10",
+          "Every 10 seconds"
+        ],
+        [
+          "30",
+          "Every 30 seconds"
+        ],
+        [
+          "60",
+          "Every minute"
+        ],
+        [
+          "300",
+          "Every 5 minutes"
+        ]
+      ]
+    },
+    {
+      "key": "look",
+      "label": "Look",
+      "type": "choice",
+      "default": "black",
+      "options": [
+        [
+          "black",
+          "Black"
+        ],
+        [
+          "glass",
+          "Glass (dark glass)"
+        ],
+        [
+          "smoked",
+          "Smoked (see-through)"
+        ],
+        [
+          "outline",
+          "Outline"
+        ],
+        [
+          "plain",
+          "Plain text"
+        ]
+      ]
+    },
+    {
+      "key": "font",
+      "label": "Font",
+      "type": "choice",
+      "default": "apple",
+      "options": [
+        [
+          "apple",
+          "Apple (Inter)"
+        ],
+        [
+          "bmw",
+          "BMW style (Barlow)"
+        ]
+      ]
+    },
+    {
+      "key": "layout",
+      "label": "Layout",
+      "type": "choice",
+      "default": "row",
+      "options": [
+        [
+          "row",
+          "One row"
+        ],
+        [
+          "stacked",
+          "Name below the value"
+        ],
+        [
+          "stacked_top",
+          "Name above the value"
+        ]
+      ]
+    },
+    {
+      "key": "yield_to_apps",
+      "label": "Step aside while another app draws on the cluster (a cluster theme)",
+      "type": "bool",
+      "default": true
+    }
+  ]
+}
