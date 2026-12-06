@@ -65,6 +65,15 @@ def main():
             build.build(args.app, 'en')
         finally:
             build.shutil.copy = real_copy
+        # в ядре aref текст на кириллице не направляется в кириллический атлас (в ядре Cluster+ направляется): добавляем правило
+        fonts_js = Path(build.DIST) / args.app / 'source' / 'javascript' / 'kit' / 'fonts.js'
+        src = fonts_js.read_text(encoding='utf-8')
+        if 'u0400-\\u04ff' not in src:
+            marker = "    if (text && /[\\u3000-\\u9fff\\uff00-\\uffef]/.test(text)) name = 'cjk';"
+            if marker not in src:
+                raise SystemExit('fonts.js: не найдено место для правила кириллицы')
+            src = src.replace(marker, marker + "\n    else if (text && /[\\u0400-\\u04ff]/.test(text)) name = 'cyrillic';", 1)
+            fonts_js.write_text(src, encoding='utf-8')
         empty = Path(build.DIST) / args.app / 'source' / 'node_modules' / 'oap-sdk'
         if args.no_sdk and empty.is_dir() and not any(empty.iterdir()):
             empty.rmdir()
