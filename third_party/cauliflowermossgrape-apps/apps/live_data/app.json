@@ -2,7 +2,7 @@
   "id": "live_data",
   "title": "Live Data",
   "description": "Живые данные автомобиля и его блоков только для чтения, бортовой компьютер со стоимостью топлива и собственные экраны со шкалами, один из них как виджет главного экрана.",
-  "version": "1.2.11",
+  "version": "1.2.15",
   "vendor": "custom",
   "loggingId": "OA9D",
   "iconGlyph": "gauge",
@@ -91,7 +91,8 @@
       "statusTargetTyrePressure": "rs"
     },
     "de.bmw.powertrain.Powertrain": {
-      "ActualValueRPMWheel": "s"
+      "ActualValueRPMWheel": "s",
+      "dataDisplayGearboxSecure": "s"
     },
     "de.bmw.chassis.VehicleModel": {
       "LaneSlope": "s",
@@ -458,6 +459,114 @@
         [
           "f",
           "Fahrenheit"
+        ]
+      ]
+    },
+    {
+      "key": "pressureUnit",
+      "label": "Pressure unit (boost, oil, fuel, tyres)",
+      "type": "choice",
+      "default": "bar",
+      "options": [
+        [
+          "bar",
+          "bar"
+        ],
+        [
+          "psi",
+          "psi"
+        ],
+        [
+          "kpa",
+          "kPa"
+        ]
+      ]
+    },
+    {
+      "key": "torqueUnit",
+      "label": "Torque unit",
+      "type": "choice",
+      "default": "nm",
+      "options": [
+        [
+          "nm",
+          "Nm"
+        ],
+        [
+          "lbft",
+          "lb-ft"
+        ]
+      ]
+    },
+    {
+      "key": "powerUnit",
+      "label": "Power unit",
+      "type": "choice",
+      "default": "kw",
+      "options": [
+        [
+          "kw",
+          "kW"
+        ],
+        [
+          "hp",
+          "hp"
+        ],
+        [
+          "ps",
+          "PS"
+        ]
+      ]
+    },
+    {
+      "key": "distUnit",
+      "label": "Distance and speed",
+      "type": "choice",
+      "default": "km",
+      "options": [
+        [
+          "km",
+          "km, km/h"
+        ],
+        [
+          "mi",
+          "miles, mph"
+        ]
+      ]
+    },
+    {
+      "key": "volumeUnit",
+      "label": "Fuel volume (with miles: consumption in mpg)",
+      "type": "choice",
+      "default": "l",
+      "options": [
+        [
+          "l",
+          "litres"
+        ],
+        [
+          "gal",
+          "US gallons"
+        ],
+        [
+          "galuk",
+          "UK gallons"
+        ]
+      ]
+    },
+    {
+      "key": "lambdaAs",
+      "label": "Lambda shown as",
+      "type": "choice",
+      "default": "lambda",
+      "options": [
+        [
+          "lambda",
+          "lambda"
+        ],
+        [
+          "afr",
+          "AFR (air-fuel ratio)"
         ]
       ]
     },
