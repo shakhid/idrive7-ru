@@ -10,7 +10,7 @@
 # UPSTREAM_VERSION — версия Cluster+ от chyiz, на которую наложен перевод.
 # Новая версия Cluster+ 0.9.4 -> поменять UPSTREAM_VERSION и сбросить RU_REV в 0 (получится 0.9.40).
 # Правка только перевода при той же версии Cluster+ -> RU_REV += 1 (0.9.30 -> 0.9.31).
-UPSTREAM_VERSION = '0.9.3'
+UPSTREAM_VERSION = '0.9.4'
 RU_REV = 1
 
 DESCRIPTION = (
@@ -26,6 +26,10 @@ NOTICE_LINE = 'Русский перевод и сборка: shakhid (https://g
 
 # --- Меню и настройки (ключ = точная английская строка из app.json) -------------------------
 MENU = {
+    'HUD road & hazard alerts': 'HUD: дорожные предупреждения',
+    'Show road alerts & yield for BMW warnings': 'Показывать дорожные предупреждения, уступать предупреждениям BMW',
+    'Yield HUD to BMW for all road alerts': 'Уступать HUD BMW при любых дорожных предупреждениях',
+    'Off (collision warnings still yield)': 'Выкл. (предупреждения о столкновении по-прежнему уступают)',
     'Cluster+ Status': 'Состояние Cluster+',
     'General': 'Общие',
     'Cluster': 'Приборка',
