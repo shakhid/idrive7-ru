@@ -17,6 +17,8 @@ Turn signal arrows on the head-up display, flashing in time with the car; both a
 * **Higher / lower**: up to +150 px, enough to put the pair in the top corner of the HUD;
 * an **English interface** (the original is Russian only), including the log page for your phone.
 
+![Turn signals on HUD: both arrows shifted to the top right of the projection](docs/screenshots/hud_turn_signals.jpg)
+
 The app (`vr_hud_turn`) installs the service (`vr-hud-turn`) with it; the service needs Cluster renderer 0.4.1 (`robertnisipeanu/idrive-apps`). Use "Show arrows" in the app to place the arrows: they light for 15 s when the car is parked.
 
 ### Cockpit Plus 1.5.1
@@ -89,6 +91,8 @@ The other apps in this repository (Cluster+, Cockpit, System Monitor, iDrive Mon
 * **Выше / ниже** до +150: пару можно поставить в верхний угол HUD.
 * Цвет на выбор (зелёный, белый, жёлтый, оранжевый, голубой), яркость, размер, своя высота для Sport.
 * **Английский интерфейс** (у автора только русский), в том числе страница лога на телефоне.
+
+![Поворотники на HUD: обе стрелки сдвинуты в верхний правый угол проекции](docs/screenshots/hud_turn_signals.jpg)
 
 Приложение тянет за собой сервис `vr-hud-turn` (нужен Cluster renderer 0.4.1). Версии как у оригинала: приложение 0.1.2, сервис 0.2.3.
 
