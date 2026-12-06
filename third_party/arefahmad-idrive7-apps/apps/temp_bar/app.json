@@ -591,7 +591,11 @@
         ],
         [
           "stacked",
-          "Stacked (names under the values)"
+          "Name below the value"
+        ],
+        [
+          "stacked_top",
+          "Name above the value"
         ]
       ]
     },

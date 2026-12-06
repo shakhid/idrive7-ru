@@ -15,6 +15,7 @@
  *           bare     text only, no shadow (the island draws its own black pill: island.js)
  *   layout  row      OIL 98 °C   COOL 90 °C ...
  *           stacked  the values in a row, their names small underneath
+ *           stacked_top  the names small on top, the values underneath
  * The bar is as wide as its values: few values, a small centred bar; many, smaller type (down to 60 %).
  * Drawn only when the numbers or the style change, never per frame. Node 8.
  */
@@ -25,7 +26,7 @@ const LOOKS = ['plain', 'black', 'smoked', 'glass', 'outline'];
 // looks an older version saved, and what they are now
 const OLD_LOOK = { card: 'black', light: 'outline' };
 const lookOf = (l) => OLD_LOOK[l] || (LOOKS.indexOf(l) >= 0 || l === 'bare' ? l : 'black');
-const LAYOUTS = ['row', 'stacked'];
+const LAYOUTS = ['row', 'stacked', 'stacked_top'];
 const T = require('./temps');
 const DEFAULT_STYLE = { look: 'black', layout: 'row', unit: 'c', lang: 'en', cold: 'blue', show: T.DEFAULT_SHOW, order: T.KEYS, cabinTrend: null };
 
@@ -77,7 +78,7 @@ function render(ps, style, fontNames) {
     const cv = new Canvas(IW, IH);
     cv.clear([0, 0, 0, 0]);
     if (!ps || !ps.length) return { w: IW, h: IH, data: Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length) };
-    const stacked = s.layout === 'stacked';
+    const top = s.layout === 'stacked_top', stacked = s.layout === 'stacked' || top;
     s.look = lookOf(s.look);
     const col = DARK;
     // Inter / Barlow have no Cyrillic: the Russian names use the 'cyrillic' atlas the Russian build adds to the kit
@@ -129,7 +130,7 @@ function render(ps, style, fontNames) {
     const UF = (p) => ({ font: ufont(F, p), literal: true });
     const colourOf = (p) => (p.c && T.colour(p.c, s.cold)) || col.v;
     if (stacked) {
-        const vb = py + padY + Math.round(30 * k), lb = vb + Math.round(26 * k);
+        const vb = top ? py + padY + Math.round(54 * k) : py + padY + Math.round(30 * k), lb = top ? py + padY + Math.round(15 * k) : vb + Math.round(26 * k);
         m.forEach((q) => {
             const vuw = q.vw + (q.uw ? GAP + q.uw : 0), vx = x + (q.w - vuw) / 2, c = colourOf(q.p);
             if (plain) cv.text(q.p.v, vx, vb + 2, F.vs, [0, 0, 0, 120], V);

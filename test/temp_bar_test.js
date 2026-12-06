@@ -83,7 +83,7 @@ const many = draw(R, Object.assign({ lang: 'ru' }, all));
 ok(many.k < 1, 'many values: smaller type');
 ok(many.cw + 72 <= LOOK.IW - 24, 'many values still fit the strip (extras are left out)');
 ['black', 'smoked', 'glass', 'outline', 'plain'].forEach((l) => ok(draw(R, { look: l }).data.some((b) => b), 'look ' + l));
-['row', 'stacked'].forEach((l) => ok(draw(R, { layout: l }).data.some((b) => b), 'layout ' + l));
+['row', 'stacked', 'stacked_top'].forEach((l) => ok(draw(R, { layout: l }).data.some((b) => b), 'layout ' + l));
 ok(!LOOK.render(null, {}).data.some((b) => b), 'no values: empty picture');
 
 console.log('temp_bar tests: ' + n + ' checks passed');
