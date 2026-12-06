@@ -604,6 +604,66 @@ SETTINGS = {
     'iDrive 7 custom apps': 'Пользовательские приложения iDrive 7',
 }
 
+# --- новые строки в версиях Ambient config 2.8.13, Live Data 1.2.15, Redline 2.1.15, Engine Config 0.9.25 ---
+NEW_DEC = {
+    # Live Data: единицы
+    'Pressure unit (boost, oil, fuel, tyres)': 'Единица давления (наддув, масло, топливо, шины)',
+    'Distance and speed': 'Расстояние и скорость',
+    'Fuel volume (with miles: consumption in mpg)': 'Объём топлива (с милями: расход в mpg)',
+    'Lambda shown as': 'Лямбда показывается как',
+    'AFR (air-fuel ratio)': 'AFR (воздух/топливо)',
+    'lambda': 'лямбда',
+    'litres': 'литры',
+    'US gallons': 'галлоны США',
+    'UK gallons': 'британские галлоны',
+    'km, km/h': 'км, км/ч',
+    'miles, mph': 'мили, миль/ч',
+    'Nm': 'Нм',
+    'lb-ft': 'фунт-фут',
+    'kW': 'кВт',
+    'hp': 'л. с. (hp)',
+    'PS': 'л. с. (PS)',
+    'Misfires, all cylinders': 'Пропуски зажигания, все цилиндры',
+    'Misfires, cylinder ': 'Пропуски зажигания, цил. ',
+    ' total  ·  ': ' всего  ·  ',
+    'standing ': 'на месте ',
+    'top speed ': 'макс. скорость ',
+    # Redline
+    'Yellow shift band on the rev bar (warm engine)': 'Жёлтая полоса переключения на шкале оборотов (прогретый двигатель)',
+    'From the shift point to the redline': 'От точки переключения до красной зоны',
+    '500 rpm before the shift point': 'За 500 об/мин до точки переключения',
+    '1000 rpm before the shift point': 'За 1000 об/мин до точки переключения',
+    '1500 rpm before the shift point': 'За 1500 об/мин до точки переключения',
+    # Ambient config
+    'Quick flasher pulls that start the strobe': 'Число быстрых морганий рычагом для запуска стробоскопа',
+    'Lever start: quick flashes': 'Запуск рычагом: быстрые моргания',
+    'Lever start: flash the high beam ': 'Запуск рычагом: моргните дальним светом ×',
+    ' times quickly while parked to start it. Hold the stalk on to stop it.':
+        ' — на стоянке это запускает стробоскоп. Чтобы остановить, удерживайте рычаг.',
+    # Engine Config: xDrive по удержанию кнопки отмены круиза
+    'xDrive control': 'Управление xDrive',
+    'xDrive on': 'Включить xDrive',
+    'xDrive: Cancel hold 4 s': 'xDrive: удержание кнопки отмены круиза 4 с',
+    'Off · the steering wheel is not read': 'Выкл. · кнопки руля не опрашиваются',
+    'Learn · hold Cancel 3 s, release': 'Обучение · удержите кнопку отмены круиза 3 с и отпустите',
+    'On · hold Cancel 4 s: xDrive off / on': 'Вкл. · удержание кнопки отмены круиза 4 с: xDrive выкл. / вкл.',
+    'Cancel gesture off (Settings)': 'Жест кнопки отмены круиза выключен (Настройки)',
+    'Cancel learned · hold Cancel 4 s: xDrive off / on': 'Кнопка отмены круиза запомнена · удержите её 4 с: xDrive выкл. / вкл.',
+    'Cancel not learned yet · Settings > xDrive: Cancel hold 4 s > Learn':
+        'Кнопка отмены круиза ещё не запомнена · Настройки > xDrive: удержание кнопки отмены круиза 4 с > Обучение',
+    'Cancel hold waits for: ignition on, car stationary': 'Удержание кнопки отмены ждёт: зажигание включено, машина стоит',
+    'Got it · now release Cancel': 'Принято · теперь отпустите кнопку отмены круиза',
+    'Hold Cancel 4 s: xDrive off / back on': 'Удержите кнопку отмены круиза 4 с: xDrive выкл. / снова вкл.',
+    'Hold Cancel about 3 s, then release': 'Удержите кнопку отмены круиза около 3 с, затем отпустите',
+    'Learn: hold Cancel about 3 s, then release': 'Обучение: удержите кнопку отмены круиза около 3 с, затем отпустите',
+    'Not learned: that value stays after release · try again': 'Не запомнено: значение остаётся после отпускания · попробуйте ещё раз',
+    'Looking for the steering-wheel buttons in the BDC...': 'Ищу кнопки руля в блоке BDC...',
+    'This BDC does not report the steering-wheel buttons (NRC ': 'Этот BDC не сообщает о кнопках руля (NRC ',
+    'Selector in P or D': 'Селектор в P или D',
+    'xDrive on is not offered on this DSC · it returns after an ignition cycle':
+        'На этом DSC включение xDrive недоступно · вернётся после цикла зажигания',
+}
+
 SPECIAL_ABBREVIATIONS = {}
 
 
@@ -643,7 +703,7 @@ def numeric_words(strings):
 
 def all_words():
     merged = {}
-    for table in (WORDS, AMBIENT, LIVE_DATA, REDLINE, ENGINE, SETTINGS, WHOLE):
+    for table in (WORDS, AMBIENT, LIVE_DATA, REDLINE, ENGINE, SETTINGS, WHOLE, NEW_DEC):
         merged.update(table)
     return merged
 
