@@ -36,9 +36,6 @@ jobs:
       - name: Ambient config tests (Sport Individual with Adaptive)
         run: node test/ambient_sport_individual_test.js
 
-      - name: Cluster+ Power tests
-        run: node test/cluster_power_test.js
-
       - name: Cockpit tests
         run: |
           cd third_party/snorkmitzumi-idrive-apps

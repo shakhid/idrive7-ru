@@ -28,16 +28,4 @@ VR_HUD_TURN = {
     "Turn signal arrows on the head-up display. Move the arrows anywhere on the projection: left or right, higher or lower (own height for Sport), and closer together or further apart. Choose the colour: green, white, yellow, orange or light blue; set the brightness and size. Log recording and sending it to a phone. Drawn by the vr-hud-turn service. Original author: asloocod. The Left / right function (shifting the pair of arrows) was added by shakhid. The interface is in English and Russian (follows the head unit's language).": "Стрелки поворотников на проекции. Стрелки можно переместить в любое место проекции: влево или вправо, выше или ниже (для Sport своя высота), ближе или дальше друг от друга. Цвет на выбор: зелёный, белый, жёлтый, оранжевый или голубой; яркость и размер настраиваются. Запись лога и передача его на телефон. Рисует сервис vr-hud-turn. Автор оригинала: asloocod. Функцию «Влево / вправо» (сдвиг пары стрелок) добавил shakhid.",
 }
 
-CLUSTER_POWER = {
-    'Nm': 'Н·м',
-    'hp': 'л. с.',
-    'Right widget: Power & torque gauges': 'Правый виджет: шкалы мощности и момента',
-    'Power gauge model': 'Модель для шкал мощности',
-    'BMW 530e (300 hp / 450 Nm)': 'BMW 530e (300 л. с. / 450 Н·м)',
-    'BMW 330e (292 hp / 420 Nm)': 'BMW 330e (292 л. с. / 420 Н·м)',
-    'BMW X5 45e (394 hp / 600 Nm)': 'BMW X5 45e (394 л. с. / 600 Н·м)',
-    'Cluster+ Power': 'Cluster+ Power',
-    'Test build of Cluster+ with a stock-style power / torque gauge in the right wing of the instrument cluster and an improved media player widget. Based on Cluster+ by chyiz. Do not run together with Cluster+. Russian version: github.com/shakhid/idrive7-ru': 'Тестовая сборка Cluster+ со шкалами мощности и момента в стиле штатных в правой части приборной панели и улучшенным медиавиджетом. Основана на Cluster+ от chyiz. Не запускайте вместе с Cluster+. Русская версия: github.com/shakhid/idrive7-ru',
-}
-
-APP_WORDS = {'ambient_config': AMBIENT_CONFIG, 'vr_hud_turn': VR_HUD_TURN, 'cluster_power': CLUSTER_POWER}
+APP_WORDS = {'ambient_config': AMBIENT_CONFIG, 'vr_hud_turn': VR_HUD_TURN}
