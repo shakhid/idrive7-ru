@@ -2,7 +2,7 @@
   "id": "temp_bar",
   "title": "Temp Bar",
   "description": "Engine oil, coolant, gearbox and cabin temperatures (and optionally intake air, high-voltage battery, outside temperature and live fuel flow) on the instrument cluster, in the blank space of the bottom strip, or as an island at the top. Choose which values show and in what order; colours as in Redline (cold blue, hot red, oil yellow while warming up). Based on ETA Bar by aref. Needs the Cluster renderer tool from the Store.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "vendor": "shakhid",
   "loggingId": "TMPB",
   "mguAppStartType": "autostart",
@@ -22,7 +22,7 @@
     },
     "de.bmw.infrastructure.analytics.BasicDataSet": {
       "_optional": "gearbox oil temperature",
-      "basicDataSet": "rs"
+      "basicDataSet": "s"
     },
     "de.bmw.infotainment.climate.Climate2": {
       "_optional": "cabin temperature",
@@ -30,7 +30,7 @@
     },
     "de.bmw.infrastructure.EnvironmentalInformation": {
       "_optional": "outside temperature",
-      "ExteriorTemperature": "rs"
+      "ExteriorTemperature": "s"
     },
     "de.bmw.infotainment.drivingexcitement.Efficiencytainment2": {
       "_optional": "high-voltage battery temperature",
