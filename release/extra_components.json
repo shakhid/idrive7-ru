@@ -173,25 +173,12 @@
         "output": "third_party/asloocod-mgu-apps/dist/{id}@{version}.tgz"
       },
       "description": "English: Turn signal arrows on the head-up display. Move the arrows anywhere on the projection: left or right, higher or lower (own height for Sport), closer together or further apart. Choose the colour: green, white, yellow, orange or light blue; set the brightness and size. Log recording and sending it to a phone. Drawn by the vr-hud-turn service. Original author: asloocod; the Left / right function (shifting the pair of arrows) was added by shakhid. English and Russian interface (follows the head unit's language). Русский: Стрелки поворотников на проекции. Стрелки можно переместить в любое место проекции: влево или вправо, выше или ниже (для Sport своя высота), ближе или дальше друг от друга. Цвет на выбор: зелёный, белый, жёлтый, оранжевый или голубой; яркость и размер настраиваются. Запись лога и передача его на телефон. Рисует сервис vr-hud-turn. Автор оригинала: asloocod; функцию «Влево / вправо» (сдвиг пары стрелок) добавил shakhid. Интерфейс на русском и английском (по языку головного устройства)."
-    },
-    {
-      "id": "temp_bar",
-      "path": "third_party/arefahmad-idrive7-apps/apps/temp_bar",
-      "build": {
-        "python": "ru/build_auto.py",
-        "sdkFlag": "--no-sdk",
-        "args": [
-          "third_party/arefahmad-idrive7-apps",
-          "{id}"
-        ],
-        "output": "third_party/arefahmad-idrive7-apps/dist/{id}@{version}.tgz"
-      },
-      "title": "Temp Bar"
     }
   ],
   "removed": [
     "dtc_scanner",
     "edrive",
-    "hud_signals"
+    "hud_signals",
+    "temp_bar"
   ]
 }
