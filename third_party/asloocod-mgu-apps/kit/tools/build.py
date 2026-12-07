@@ -191,7 +191,7 @@ def build_ui(spec, language='en'):
         strings[s] = text
         return {cell: {'value': s, 'type': 'StringId'}}
 
-    def settings_items(items):
+    def settings_items(items, tail=()):
         for s in spec['settings']:
             if s.get('hidden'):
                 continue
@@ -213,6 +213,8 @@ def build_ui(spec, language='en'):
                 strings[sid(app, 'SET_' + s['key'])] = s['label']
                 items.append(comp('tworow', name, rows=[{'Text1stRow': {'value': s['label'], 'type': 'Text'},
                                                         'Text2ndRow': {'value': '', 'type': 'Text'}}]))
+        # a menu screen's "settingsAfter": the items past that many come after the settings (before the credits)
+        items.extend(tail)
         # Translated builds with a credit file only: credit for the translation (localize.py keeps its title)
         if credit(language):
             name = credit_name(language)
@@ -276,7 +278,12 @@ def build_ui(spec, language='en'):
                     rows = [text_row(name, label)] if label else [{'Text': {'value': '', 'type': 'Text'}}]
                 items.append(comp(kindi, name, rows=rows))
             if kind == 'menu' and scr.get('settings'):
-                settings_items(items)
+                n = scr.get('settingsAfter')
+                if isinstance(n, int) and 0 <= n < len(items):
+                    items, tail = items[:n], items[n:]
+                else:
+                    tail = ()
+                settings_items(items, tail)
             groups.append(('List', items))
         tid = nid()
         groups.append(('Titlebar', [(tid, [f'            <component id="{tid}" type="title"/>'],
