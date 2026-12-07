@@ -8,7 +8,7 @@ An [MGU Store](https://github.com/robertnisipeanu/mgu-store) source with apps fo
 
 I modified these two apps (Turn signals on HUD and Cockpit Plus) for my own car, a BMW 530e, and I share them in English and Russian for anyone who wants them.
 
-### Turn signals on HUD (app 0.1.7 + service 0.2.5)
+### Turn signals on HUD (app 0.1.7 + service 0.2.6)
 
 Turn signal arrows on the head-up display, flashing in time with the car; both arrows on hazard lights; Sport has its own height so the arrows stay clear of the rev counter. **You can move the arrows to any place on the projection and choose their colour: green, white, yellow, orange or light blue** (plus brightness and size). Original by [asloocod](https://github.com/asloocod/bmw-mgu-apps-public) (MIT); I added:
 
@@ -71,7 +71,7 @@ The other apps in this repository (Cluster+, Cockpit, System Monitor, iDrive Mon
 | **Живые данные** (Live Data) — живые данные блоков, бортовой компьютер, свои экраны, виджет | 1.2.15 | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) 1.2.15 |
 | **Redline** — тахометр, индикаторы переключения, HUD | 2.1.15 | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) 2.1.15 |
 | **Настройка двигателя** (Engine Config) — заслонка выхлопа, карты двигателя BM3 / MHD | 0.9.25 | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) 0.9.25 |
-| **Поворотники на HUD** — стрелки поворотников на проекции; я добавил сдвиг пары влево и вправо, расстояние между стрелками и серую или белую не мигающую стрелку | 0.1.7, сервис 0.2.5 | [asloocod/bmw-mgu-apps-public](https://github.com/asloocod/bmw-mgu-apps-public) (автор asloocod) 0.1.2, сервис 0.2.3, дальше мои изменения |
+| **Поворотники на HUD** — стрелки поворотников на проекции; я добавил сдвиг пары влево и вправо, расстояние между стрелками и серую или белую не мигающую стрелку | 0.1.7, сервис 0.2.6 | [asloocod/bmw-mgu-apps-public](https://github.com/asloocod/bmw-mgu-apps-public) (автор asloocod) 0.1.2, сервис 0.2.3, дальше мои изменения |
 
 ## Установка через MGU Store
 
@@ -96,7 +96,7 @@ The other apps in this repository (Cluster+, Cockpit, System Monitor, iDrive Mon
 
 ![Поворотники на HUD: обе стрелки сдвинуты в верхний правый угол проекции](docs/screenshots/hud_turn_signals.jpg)
 
-Приложение тянет за собой сервис `vr-hud-turn` (нужен Cluster renderer 0.4.1). Версии мои: приложение 0.1.7, сервис 0.2.5 (у оригинала 0.1.2 и 0.2.3).
+Приложение тянет за собой сервис `vr-hud-turn` (нужен Cluster renderer 0.4.1). Версии мои: приложение 0.1.7, сервис 0.2.6 (у оригинала 0.1.2 и 0.2.3).
 
 ## Cockpit Plus
 
