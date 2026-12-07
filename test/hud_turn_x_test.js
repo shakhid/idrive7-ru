@@ -139,11 +139,16 @@ const OFF = 'BLINKEN_AUS';
         assert.deepStrictEqual([r.seen().left, r.seen().right, r.seen().ghost], [0, 0, 0]);
     });
 
-    await test('яркость уменьшает и подложку', async () => {
-        const r = await rig({ ghost: 'white', brightness: 50 });
+    await test('своя яркость не мигающей стрелки; общая яркость её не трогает', async () => {
+        let r = await rig({ ghost: 'white', ghost_brightness: 50 });
         r.light(RIGHT);
-        const s = r.seen();
+        let s = r.seen();
         assert.deepStrictEqual([s.gr, s.gg, s.gb], [0.5, 0.5, 0.5]);
+        r = await rig({ ghost: 'white', brightness: 50 });
+        r.light(RIGHT);
+        s = r.seen();
+        assert.deepStrictEqual([s.gr, s.gg, s.gb], [1, 1, 1], 'the general brightness is for the flashing arrow');
+        assert.deepStrictEqual([r.uniforms.u_r, r.uniforms.u_g, r.uniforms.u_b], [0, 0.425, 0.15]);
     });
 
     await test('«Показать стрелки» из приложения: обе горят, подложка не нужна', async () => {
@@ -159,6 +164,7 @@ const OFF = 'BLINKEN_AUS';
         assert.deepStrictEqual(config.ghostLook({ ghost: 'white' }), [1, 1, 1]);
         assert.strictEqual(config.ghostLook({ ghost: 'off' }), null);
         assert.deepStrictEqual(config.ghostLook({ ghost: 'pink' }), [0.45, 0.47, 0.48]);
+        assert.deepStrictEqual(config.ghostLook({ ghost: 'gray', ghost_brightness: 50 }), [0.225, 0.235, 0.24]);
         assert.deepStrictEqual(config.ghostLook(null), [0.45, 0.47, 0.48]);
     });
 
@@ -167,6 +173,8 @@ const OFF = 'BLINKEN_AUS';
         assert.strictEqual(appsettings.read('/x', mk({ ghost: 'white' })).ghost, 'white');
         assert.strictEqual(appsettings.read('/x', mk({ ghost: 'off' })).ghost, 'off');
         assert.strictEqual(appsettings.read('/x', mk({ ghost: 7 })).ghost, 'gray');
+        assert.strictEqual(appsettings.read('/x', mk({ ghost_brightness: 40 })).ghost_brightness, 40);
+        assert.strictEqual(appsettings.read('/x', mk({ ghost_brightness: 5 })).ghost_brightness, 100);
         assert.strictEqual(appsettings.read(null, mk({})).ghost, 'gray');
         assert.strictEqual(appsettings.APP_ID, 'vr_hud_turn_x');
     });

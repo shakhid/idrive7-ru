@@ -456,6 +456,32 @@
       ]
     },
     {
+      "key": "ghost_brightness",
+      "label": "Brightness of the arrow that is not flashing, %",
+      "type": "number",
+      "default": 100,
+      "steps": [
+        100,
+        90,
+        80,
+        70,
+        60,
+        50,
+        40,
+        30
+      ],
+      "labels": {
+        "100": "100",
+        "90": "90",
+        "80": "80",
+        "70": "70",
+        "60": "60",
+        "50": "50",
+        "40": "40",
+        "30": "30"
+      }
+    },
+    {
       "key": "brightness",
       "label": "Brightness, %",
       "type": "number",

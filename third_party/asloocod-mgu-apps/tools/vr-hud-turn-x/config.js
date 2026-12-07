@@ -114,12 +114,12 @@ const GHOSTS = Object.freeze({
     off: null,
 });
 
-/* its colour, [r, g, b] 0-1 with the app's brightness in it, or null when it is off */
+/* its colour, [r, g, b] 0-1 with its own brightness (ghost_brightness, % ; not the flashing arrow's brightness) in it, or null when it is off */
 function ghostLook(app) {
     const name = app && typeof app.ghost === 'string' && Object.prototype.hasOwnProperty.call(GHOSTS, app.ghost) ? app.ghost : 'gray';
     const base = GHOSTS[name];
     if (!base) return null;
-    const k = offset(app, 'brightness', 100) / 100;
+    const k = offset(app, 'ghost_brightness', 100) / 100;
     return base.map((v) => Math.round(clamp(v * k, 0, 1) * 1000) / 1000);
 }
 

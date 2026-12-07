@@ -23,7 +23,7 @@ The app (`vr_hud_turn`) installs the service (`vr-hud-turn`) with it; the servic
 
 ### Turn signals on HUD x 1.0.0
 
-A copy of Turn signals on HUD that I changed for my own car (ids `vr_hud_turn_x` and `vr-hud-turn-x`, installs beside the original). It draws the arrows the way BMW's own HUD does: while a turn signal or the hazard lights are on, **both arrows are shown**: the flashing one in green over the other, which stays lit and does not flash. With the signal off there are no arrows. The setting **Arrow that is not flashing** has Gray (default), White and Off (then it behaves like the original). Everything else (position, size, colour, brightness, Sport height) is as in the original.
+A copy of Turn signals on HUD that I changed for my own car (ids `vr_hud_turn_x` and `vr-hud-turn-x`, installs beside the original). It draws the arrows the way BMW's own HUD does: while a turn signal or the hazard lights are on, **both arrows are shown**: the flashing one in green over the other, which stays lit and does not flash. With the signal off there are no arrows. The setting **Arrow that is not flashing** has Gray (default), White and Off (then it behaves like the original); **Brightness of the arrow that is not flashing** sets how bright it is (100 to 30 %), apart from the flashing arrow's brightness. Everything else (position, size, colour, brightness, Sport height) is as in the original.
 
 Install either this app or the original, not both: they draw on the same HUD layer. The service needs Cluster renderer 0.4.1 and only reads the car.
 
@@ -105,7 +105,7 @@ The other apps in this repository (Cluster+, Cockpit, System Monitor, iDrive Mon
 
 ### Поворотники на HUD x 1.0.0
 
-Копия «Поворотников на HUD», которую я переделал под свою машину (id `vr_hud_turn_x` и `vr-hud-turn-x`, ставится рядом с оригиналом). Стрелки как на штатном HUD BMW: пока горит поворотник или аварийка, **видны обе стрелки**: мигающая зелёная поверх другой, которая горит и не мигает. Когда поворотник выключен, стрелок нет. Настройка **Не мигающая стрелка**: Серая (по умолчанию), Белая или Выключена (тогда как в оригинале). Остальное (положение, размер, цвет, яркость, высота для Sport) как в оригинале.
+Копия «Поворотников на HUD», которую я переделал под свою машину (id `vr_hud_turn_x` и `vr-hud-turn-x`, ставится рядом с оригиналом). Стрелки как на штатном HUD BMW: пока горит поворотник или аварийка, **видны обе стрелки**: мигающая зелёная поверх другой, которая горит и не мигает. Когда поворотник выключен, стрелок нет. Настройка **Не мигающая стрелка**: Серая (по умолчанию), Белая или Выключена (тогда как в оригинале); **Яркость не мигающей стрелки** задаёт её яркость (100…30 %), отдельно от яркости мигающей. Остальное (положение, размер, цвет, яркость, высота для Sport) как в оригинале.
 
 Ставьте либо это приложение, либо оригинал, не оба: они рисуют на одном слое HUD. Сервису нужен Cluster renderer 0.4.1, машину он только читает. Версии свои: приложение 1.0.0, сервис 1.0.0.
 

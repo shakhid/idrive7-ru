@@ -22,6 +22,7 @@ const KEYS = {
     scale: [isInt(50, 200), 100],       // % of the size
     color: [(v) => COLOR_NAMES.indexOf(v) >= 0, 'green'],
     ghost: [(v) => GHOST_NAMES.indexOf(v) >= 0, 'gray'],   // the arrow that is not flashing: gray, white or none
+    ghost_brightness: [isInt(10, 100), 100],   // % of that arrow's colour, its own, apart from `brightness`
     brightness: [isInt(10, 100), 100],  // %
 };
 

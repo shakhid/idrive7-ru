@@ -31,6 +31,7 @@ VR_HUD_TURN = {
 VR_HUD_TURN_X = {
     'Turn signals on HUD x': 'Поворотники на HUD x',
     'Arrow that is not flashing': 'Не мигающая стрелка',
+    'Brightness of the arrow that is not flashing, %': 'Яркость не мигающей стрелки, %',
     'Gray': 'Серая',
     'Off': 'Выключена',
     'Show arrows': 'Показать стрелки',
