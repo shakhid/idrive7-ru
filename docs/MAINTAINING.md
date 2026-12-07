@@ -61,7 +61,7 @@ test/ shared/ scripts/ bench/   тесты и вспомогательное
 
 ## Поворотники на HUD
 
-Сборка: `python3 ru/build_auto.py third_party/asloocod-mgu-apps vr_hud_turn --no-sdk`. Релиз: теги `vr-hud-turn@0.2.5`, затем `vr_hud_turn@0.1.6`.
+Сборка: `python3 ru/build_auto.py third_party/asloocod-mgu-apps vr_hud_turn --no-sdk`. Релиз: теги `vr-hud-turn@0.2.5`, затем `vr_hud_turn@0.1.7`.
 
 Мои изменения (серая / белая не мигающая стрелка) уже в `tools/vr-hud-turn` и `apps/vr_hud_turn`: при обновлении оригинала переносить их заново (диф с `UPSTREAM_COMMIT`). Тесты: `node test/hud_turn_test.js`.
 
