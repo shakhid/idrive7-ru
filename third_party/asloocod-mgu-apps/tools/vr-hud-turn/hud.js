@@ -16,8 +16,8 @@ function createHud(client, fragmentShader, log, opts) {
     let ready = false;
     let check = null;
     let visible = 0;
-    const sent = { u_left: null, u_right: null, u_y: null, u_margin: null, u_cx: null, u_size: null, u_r: null, u_g: null, u_b: null };
-    let geom = null, rgb = null;
+    const sent = { u_left: null, u_right: null, u_y: null, u_margin: null, u_cx: null, u_size: null, u_r: null, u_g: null, u_b: null, u_ghost: null, u_gr: null, u_gg: null, u_gb: null };
+    let geom = null, rgb = null, ghostRgb = null;
 
     function sendValue(name, v) {
         if (!ref || sent[name] === v) return;
@@ -37,6 +37,11 @@ function createHud(client, fragmentShader, log, opts) {
             sendValue('u_g', rgb[1]);
             sendValue('u_b', rgb[2]);
         }
+        if (ghostRgb) {
+            sendValue('u_gr', ghostRgb[0]);
+            sendValue('u_gg', ghostRgb[1]);
+            sendValue('u_gb', ghostRgb[2]);
+        }
     }
 
     return {
@@ -48,6 +53,7 @@ function createHud(client, fragmentShader, log, opts) {
             }
             send('u_left', false);
             send('u_right', false);
+            send('u_ghost', false);
             sendGeometry();
             client.on('ready', () => {
                 ready = true;
@@ -89,9 +95,15 @@ function createHud(client, fragmentShader, log, opts) {
             rgb = [c[0], c[1], c[2]];
             sendGeometry();
         },
+        /* the colour of the arrows that are not lit, [r, g, b] 0-1, or null: none shown */
+        setGhostColor(c) {
+            ghostRgb = c ? [c[0], c[1], c[2]] : null;
+            sendGeometry();
+        },
         show(s) {
             send('u_left', s.left);
             send('u_right', s.right);
+            send('u_ghost', s.ghost && ghostRgb !== null);
         },
     };
 }

@@ -8,24 +8,19 @@ An [MGU Store](https://github.com/robertnisipeanu/mgu-store) source with apps fo
 
 I modified these two apps (Turn signals on HUD and Cockpit Plus) for my own car, a BMW 530e, and I share them in English and Russian for anyone who wants them.
 
-### Turn signals on HUD (app 0.1.2 + service 0.2.3)
+### Turn signals on HUD (app 0.1.4 + service 0.2.5)
 
 Turn signal arrows on the head-up display, flashing in time with the car; both arrows on hazard lights; Sport has its own height so the arrows stay clear of the rev counter. **You can move the arrows to any place on the projection and choose their colour: green, white, yellow, orange or light blue** (plus brightness and size). Original by [asloocod](https://github.com/asloocod/bmw-mgu-apps-public) (MIT); I added:
 
 * **Left / right**: moves both arrows together (−250 to +250 px), so the pair can go to either side;
 * **Wider / narrower**: sets the gap between the two arrows (10 to 340 px), so they can stand close together;
 * **Higher / lower**: up to +150 px, enough to put the pair in the top corner of the HUD;
+* **Gray / white arrow that is not flashing**: while a turn signal or the hazard lights are on, both arrows are shown, the flashing one in green over the other, which stays lit in gray (default) or white, or is switched off (setting **Arrow that is not flashing**, its brightness is set apart: **Brightness of the arrow that is not flashing**); with the signal off there are no arrows;
 * an **English interface** (the original is Russian only), including the log page for your phone.
 
 ![Turn signals on HUD: both arrows shifted to the top right of the projection](docs/screenshots/hud_turn_signals.jpg)
 
 The app (`vr_hud_turn`) installs the service (`vr-hud-turn`) with it; the service needs Cluster renderer 0.4.1 (`robertnisipeanu/idrive-apps`). Use "Show arrows" in the app to place the arrows: they light for 15 s when the car is parked.
-
-### Turn signals on HUD x 1.0.0
-
-A copy of Turn signals on HUD that I changed for my own car (ids `vr_hud_turn_x` and `vr-hud-turn-x`, installs beside the original). It draws the arrows the way BMW's own HUD does: while a turn signal or the hazard lights are on, **both arrows are shown**: the flashing one in green over the other, which stays lit and does not flash. With the signal off there are no arrows. The setting **Arrow that is not flashing** has Gray (default), White and Off (then it behaves like the original); **Brightness of the arrow that is not flashing** sets how bright it is (100 to 30 %), apart from the flashing arrow's brightness. Everything else (position, size, colour, brightness, Sport height) is as in the original.
-
-Install either this app or the original, not both: they draw on the same HUD layer. The service needs Cluster renderer 0.4.1 and only reads the car.
 
 ### Cockpit Plus 1.5.1
 
@@ -76,8 +71,7 @@ The other apps in this repository (Cluster+, Cockpit, System Monitor, iDrive Mon
 | **Живые данные** (Live Data) — живые данные блоков, бортовой компьютер, свои экраны, виджет | 1.2.15 | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) 1.2.15 |
 | **Redline** — тахометр, индикаторы переключения, HUD | 2.1.15 | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) 2.1.15 |
 | **Настройка двигателя** (Engine Config) — заслонка выхлопа, карты двигателя BM3 / MHD | 0.9.25 | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) 0.9.25 |
-| **Поворотники на HUD** — стрелки поворотников на проекции; я добавил сдвиг пары влево и вправо и расстояние между стрелками | 0.1.2, сервис 0.2.3 | [asloocod/bmw-mgu-apps-public](https://github.com/asloocod/bmw-mgu-apps-public) (автор asloocod) 0.1.2, сервис 0.2.3 |
-| **Поворотники на HUD x** — копия, доработанная мной: обе стрелки видны, мигающая зелёная поверх серой или белой | 1.0.0 | [asloocod/bmw-mgu-apps-public](https://github.com/asloocod/bmw-mgu-apps-public) (оригинал), изменения мои |
+| **Поворотники на HUD** — стрелки поворотников на проекции; я добавил сдвиг пары влево и вправо, расстояние между стрелками и серую или белую не мигающую стрелку | 0.1.4, сервис 0.2.5 | [asloocod/bmw-mgu-apps-public](https://github.com/asloocod/bmw-mgu-apps-public) (автор asloocod) 0.1.2, сервис 0.2.3, дальше мои изменения |
 
 ## Установка через MGU Store
 
@@ -91,23 +85,18 @@ The other apps in this repository (Cluster+, Cockpit, System Monitor, iDrive Mon
 
 ## Поворотники на HUD
 
-Стрелки поворотников на проекции мигают в такт, при аварийке горят обе. Автор оригинала — **asloocod** ([asloocod/bmw-mgu-apps-public](https://github.com/asloocod/bmw-mgu-apps-public), MIT). Это моя доработка, автору изменения не отправлялись.
+Стрелки поворотников на проекции мигают в такт, при аварийке мигают обе. Автор оригинала — **asloocod** ([asloocod/bmw-mgu-apps-public](https://github.com/asloocod/bmw-mgu-apps-public), MIT). Это моя доработка, автору изменения не отправлялись.
 
 * **Влево / вправо** (−250…+250 px): обе стрелки двигаются вместе (добавил я).
 * **Шире / уже** (10…340 px): расстояние между стрелками, старые значения работают.
 * **Выше / ниже** до +150: пару можно поставить в верхний угол HUD.
+* **Не мигающая стрелка** (добавил я): пока горит поворотник или аварийка, видны обе стрелки, мигающая зелёная поверх другой, которая горит серой (по умолчанию) или белой, или выключена; **Яркость не мигающей стрелки** (100…30 %) задаётся отдельно. Когда поворотник выключен, стрелок нет.
 * Цвет на выбор (зелёный, белый, жёлтый, оранжевый, голубой), яркость, размер, своя высота для Sport.
 * **Английский интерфейс** (у автора только русский), в том числе страница лога на телефоне.
 
 ![Поворотники на HUD: обе стрелки сдвинуты в верхний правый угол проекции](docs/screenshots/hud_turn_signals.jpg)
 
-Приложение тянет за собой сервис `vr-hud-turn` (нужен Cluster renderer 0.4.1). Версии как у оригинала: приложение 0.1.2, сервис 0.2.3.
-
-### Поворотники на HUD x 1.0.0
-
-Копия «Поворотников на HUD», которую я переделал под свою машину (id `vr_hud_turn_x` и `vr-hud-turn-x`, ставится рядом с оригиналом). Стрелки как на штатном HUD BMW: пока горит поворотник или аварийка, **видны обе стрелки**: мигающая зелёная поверх другой, которая горит и не мигает. Когда поворотник выключен, стрелок нет. Настройка **Не мигающая стрелка**: Серая (по умолчанию), Белая или Выключена (тогда как в оригинале); **Яркость не мигающей стрелки** задаёт её яркость (100…30 %), отдельно от яркости мигающей. Остальное (положение, размер, цвет, яркость, высота для Sport) как в оригинале.
-
-Ставьте либо это приложение, либо оригинал, не оба: они рисуют на одном слое HUD. Сервису нужен Cluster renderer 0.4.1, машину он только читает. Версии свои: приложение 1.0.0, сервис 1.0.0.
+Приложение тянет за собой сервис `vr-hud-turn` (нужен Cluster renderer 0.4.1). Версии мои: приложение 0.1.4, сервис 0.2.5 (у оригинала 0.1.2 и 0.2.3).
 
 ## Cockpit Plus
 
@@ -186,7 +175,7 @@ The other apps in this repository (Cluster+, Cockpit, System Monitor, iDrive Mon
 | Cockpit | [snorkmitzumi](https://github.com/snorkmitzumi/idrive-apps) (вкладки собраны из кода cauliflowermossgrape) | русский перевод |
 | System Monitor | [hexlay](https://github.com/hexlay/idrive7-system-monitor) (GPL-3.0-or-later; набор kit — cauliflowermossgrape, MIT) | русский перевод |
 | iDrive Monitor | [JustAnotherPU](https://github.com/JustAnotherPU/mgu-apps) (MIT) | русский перевод |
-| Поворотники на HUD | [asloocod](https://github.com/asloocod/bmw-mgu-apps-public) (MIT) | сдвиг пары влево и вправо, расстояние между стрелками, английский интерфейс |
+| Поворотники на HUD | [asloocod](https://github.com/asloocod/bmw-mgu-apps-public) (MIT) | сдвиг пары влево и вправо, расстояние между стрелками, серая или белая не мигающая стрелка, английский интерфейс |
 | Side View и утилита Side View camera | [M850i-amn](https://github.com/M850i-amn/idrive7-apps) | русский перевод |
 | Набор kit, Ambient config, Live Data, Redline, Engine Config | [cauliflowermossgrape](https://github.com/cauliflowermossgrape/idrive7-apps) (MIT) | русские версии (недостающие строки, двуязычная сборка); Ambient config: Sport Individual с Adaptive. Код оттуда же использован в Cockpit (M Vitals, Virtual Dyno, Drag Timer, подсветка), как указано у Cockpit |
 | Автоматический выбор языка | [DarkMuse1](https://github.com/DarkMuse1/idrive7-apps-ru) (MIT) | подключён сборкой |

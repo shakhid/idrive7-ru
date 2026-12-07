@@ -154,14 +154,14 @@
       "kind": "tool",
       "path": "third_party/asloocod-mgu-apps/tools/vr-hud-turn",
       "title": "Turn signals on HUD, service",
-      "description": "English: Turn signal arrows on the head-up display: they flash in time, both on hazard lights. The arrows can be moved anywhere on the projection and shown in green, white, yellow, orange or light blue; Sport has its own arrow height so they stay clear of the rev counter. Position, colour and brightness are set in the Turn signals on HUD app. Draws through Cluster renderer, only reads the car. Original author: asloocod; the Left / right function was added by shakhid. English and Russian interface. Русский: Стрелки поворотников на проекционном дисплее: мигают в такт, при аварийке обе. Стрелки можно переместить в любое место проекции и выбрать цвет: зелёный, белый, жёлтый, оранжевый или голубой; в Sport у них своя высота, чтобы не задевать тахометр. Положение, цвет и яркость меняются в приложении «Поворотники на HUD». Рисует через Cluster renderer, машину только читает. Автор оригинала: asloocod; функцию «Влево / вправо» добавил shakhid. Интерфейс на русском и английском."
+      "description": "English: Turn signal arrows on the head-up display, like BMW's own: while a turn signal or the hazard lights are on, both arrows are shown, the flashing one in green over the other in gray or white (or off, a setting). The arrows can be moved anywhere on the projection and shown in green, white, yellow, orange or light blue; Sport has its own arrow height so they stay clear of the rev counter. Position, colour and brightness are set in the Turn signals on HUD app. Draws through Cluster renderer, only reads the car. Original author: asloocod; the Left / right function and the gray / white arrow were added by shakhid. English and Russian interface. Русский: Стрелки поворотников на проекционном дисплее, как у BMW: пока горит поворотник или аварийка, видны обе стрелки: мигающая зелёная поверх другой серой или белой (или без неё, настройка). Стрелки можно переместить в любое место проекции и выбрать цвет: зелёный, белый, жёлтый, оранжевый или голубой; в Sport у них своя высота, чтобы не задевать тахометр. Положение, цвет и яркость меняются в приложении «Поворотники на HUD». Рисует через Cluster renderer, машину только читает. Автор оригинала: asloocod; функцию «Влево / вправо» и серую / белую стрелку добавил shakhid. Интерфейс на русском и английском."
     },
     {
       "id": "vr_hud_turn",
       "path": "third_party/asloocod-mgu-apps/apps/vr_hud_turn",
       "title": "Turn signals on HUD",
       "requires": {
-        "vr-hud-turn": "0.2.3"
+        "vr-hud-turn": "0.2.5"
       },
       "build": {
         "python": "ru/build_auto.py",
@@ -172,38 +172,16 @@
         ],
         "output": "third_party/asloocod-mgu-apps/dist/{id}@{version}.tgz"
       },
-      "description": "English: Turn signal arrows on the head-up display. Move the arrows anywhere on the projection: left or right, higher or lower (own height for Sport), closer together or further apart. Choose the colour: green, white, yellow, orange or light blue; set the brightness and size. Log recording and sending it to a phone. Drawn by the vr-hud-turn service. Original author: asloocod; the Left / right function (shifting the pair of arrows) was added by shakhid. English and Russian interface (follows the head unit's language). Русский: Стрелки поворотников на проекции. Стрелки можно переместить в любое место проекции: влево или вправо, выше или ниже (для Sport своя высота), ближе или дальше друг от друга. Цвет на выбор: зелёный, белый, жёлтый, оранжевый или голубой; яркость и размер настраиваются. Запись лога и передача его на телефон. Рисует сервис vr-hud-turn. Автор оригинала: asloocod; функцию «Влево / вправо» (сдвиг пары стрелок) добавил shakhid. Интерфейс на русском и английском (по языку головного устройства)."
-    },
-    {
-      "id": "vr-hud-turn-x",
-      "kind": "tool",
-      "path": "third_party/asloocod-mgu-apps/tools/vr-hud-turn-x",
-      "title": "Turn signals on HUD x, service",
-      "description": "English: Turn signal arrows on the head-up display, like BMW's own: while a turn signal or the hazard lights are on, both arrows are shown, the flashing one in green over the other in gray or white (or off, a setting). The arrows can be moved anywhere on the projection and shown in green, white, yellow, orange or light blue; Sport has its own arrow height. Settings are in the Turn signals on HUD x app. Draws through Cluster renderer, only reads the car. Use it instead of Turn signals on HUD, not together. Original author: asloocod; changes by shakhid. English and Russian interface. Русский: Стрелки поворотников на проекционном дисплее, как у BMW: пока горит поворотник или аварийка, видны обе стрелки: мигающая зелёная поверх другой серой или белой (или без неё, настройка). Стрелки можно переместить в любое место проекции и выбрать цвет: зелёный, белый, жёлтый, оранжевый или голубой; в Sport у них своя высота. Настройки в приложении «Поворотники на HUD x». Рисует через Cluster renderer, машину только читает. Ставьте вместо «Поворотников на HUD», не вместе. Автор оригинала: asloocod; изменения shakhid. Интерфейс на русском и английском."
-    },
-    {
-      "id": "vr_hud_turn_x",
-      "path": "third_party/asloocod-mgu-apps/apps/vr_hud_turn_x",
-      "title": "Turn signals on HUD x",
-      "requires": {
-        "vr-hud-turn-x": "1.0.0"
-      },
-      "build": {
-        "python": "ru/build_auto.py",
-        "sdkFlag": "--no-sdk",
-        "args": [
-          "third_party/asloocod-mgu-apps",
-          "{id}"
-        ],
-        "output": "third_party/asloocod-mgu-apps/dist/{id}@{version}.tgz"
-      },
-      "description": "English: Turn signal arrows on the head-up display, like BMW's own: while a turn signal or the hazard lights are on, both arrows are shown, the flashing one in green over the other in gray or white (or off, a setting). Move the arrows anywhere on the projection: left or right, higher or lower (own height for Sport), closer together or further apart. Choose the colour: green, white, yellow, orange or light blue; set the brightness and size. Log recording and sending it to a phone. Drawn by the vr-hud-turn-x service. Use it instead of Turn signals on HUD, not together. Original author: asloocod; changes by shakhid. English and Russian interface (follows the head unit's language). Русский: Стрелки поворотников на проекции, как у BMW: пока горит поворотник или аварийка, видны обе стрелки: мигающая зелёная поверх другой серой или белой (или без неё, настройка). Стрелки можно переместить в любое место проекции: влево или вправо, выше или ниже (для Sport своя высота), ближе или дальше друг от друга. Цвет на выбор: зелёный, белый, жёлтый, оранжевый или голубой; яркость и размер настраиваются. Запись лога и передача его на телефон. Рисует сервис vr-hud-turn-x. Ставьте вместо «Поворотников на HUD», не вместе. Автор оригинала: asloocod; изменения shakhid. Интерфейс на русском и английском (по языку головного устройства)."
+      "description": "English: Turn signal arrows on the head-up display. While a turn signal or the hazard lights are on, both arrows are shown: the flashing one in green over the other in gray or white (or off). Move the arrows anywhere on the projection: left or right, higher or lower (own height for Sport), closer together or further apart. Choose the colour: green, white, yellow, orange or light blue; set the brightness and size. Log recording and sending it to a phone. Drawn by the vr-hud-turn service. Original author: asloocod; the Left / right function (shifting the pair of arrows) and the gray / white arrow that is not flashing were added by shakhid. English and Russian interface (follows the head unit's language). Русский: Стрелки поворотников на проекции, как у BMW: пока горит поворотник или аварийка, видны обе стрелки: мигающая зелёная поверх другой серой или белой (или без неё). Стрелки можно переместить в любое место проекции: влево или вправо, выше или ниже (для Sport своя высота), ближе или дальше друг от друга. Цвет на выбор: зелёный, белый, жёлтый, оранжевый или голубой; яркость и размер настраиваются. Запись лога и передача его на телефон. Рисует сервис vr-hud-turn. Автор оригинала: asloocod; функцию «Влево / вправо» (сдвиг пары стрелок) и серую / белую не мигающую стрелку добавил shakhid. Интерфейс на русском и английском (по языку головного устройства)."
     }
   ],
   "removed": [
     "dtc_scanner",
     "edrive",
     "hud_signals",
-    "temp_bar"
+    "temp_bar",
+    "vr_hud_turn_x",
+    "vr-hud-turn-x",
+    "cluster_power"
   ]
 }

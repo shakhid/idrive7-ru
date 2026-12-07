@@ -107,4 +107,20 @@ function look(cfg, app) {
     return base.map((v) => Math.round(clamp(v * k, 0, 1) * 1000) / 1000);
 }
 
-module.exports = { DEFAULTS, COLORS, merge, load, placement, look };
+/* the arrow that is not flashing while a turn signal is on: gray (default), white, or off (null) */
+const GHOSTS = Object.freeze({
+    gray: Object.freeze([0.45, 0.47, 0.48]),
+    white: Object.freeze([1, 1, 1]),
+    off: null,
+});
+
+/* its colour, [r, g, b] 0-1 with its own brightness (ghost_brightness, % ; not the flashing arrow's brightness) in it, or null when it is off */
+function ghostLook(app) {
+    const name = app && typeof app.ghost === 'string' && Object.prototype.hasOwnProperty.call(GHOSTS, app.ghost) ? app.ghost : 'gray';
+    const base = GHOSTS[name];
+    if (!base) return null;
+    const k = offset(app, 'ghost_brightness', 100) / 100;
+    return base.map((v) => Math.round(clamp(v * k, 0, 1) * 1000) / 1000);
+}
+
+module.exports = { DEFAULTS, COLORS, GHOSTS, merge, load, placement, look, ghostLook };
