@@ -29,7 +29,7 @@ VR_HUD_TURN = {
     'Orange': 'Оранжевый',
     'Light blue': 'Голубой',
     'Brightness, %': 'Яркость, %',
-    "Turn signal arrows on the head-up display. • Both arrows are shown while a turn signal or hazard lights are on: the flashing one in green, the other in gray or white (or off). • Move the arrows anywhere on the projection, with its own height for Sport. • Colour, size, and separate brightness for the flashing and the idle arrow. • Log recording and sending it to a phone.": "Стрелки поворотников на проекции. • Пока горит поворотник или аварийка, видны обе стрелки: мигающая зелёная, другая серая или белая (или выключена). • Стрелки можно переместить в любое место проекции, для Sport своя высота. • Цвет, размер, отдельная яркость мигающей и неактивной стрелки. • Запись лога и передача его на телефон.",
+    "Turn signal arrows on the head-up display. • Move the arrows anywhere on the projection, with its own height for Sport. • Colour, size, and separate brightness for the flashing and the idle arrow. • Log recording and sending it to a phone.": "Стрелки поворотников на проекции. • Стрелки можно переместить в любое место проекции, для Sport своя высота. • Цвет, размер, отдельная яркость мигающей и неактивной стрелки. • Запись лога и передача его на телефон.",
 }
 
 APP_WORDS = {'ambient_config': AMBIENT_CONFIG, 'vr_hud_turn': VR_HUD_TURN}
