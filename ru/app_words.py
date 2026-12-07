@@ -6,8 +6,8 @@ AMBIENT_CONFIG = {'Steering wheel': 'Расположение руля'}
 
 VR_HUD_TURN = {
     'Turn signals on HUD': 'Поворотники на HUD',
-    'Arrow that is not flashing': 'Не мигающая стрелка',
-    'Brightness of the arrow that is not flashing, %': 'Яркость не мигающей стрелки, %',
+    'Idle arrow': 'Неактивная стрелка',
+    'Idle arrow brightness, %': 'Яркость неактивной стрелки, %',
     'Gray': 'Серая',
     'Off': 'Выключена',
     'Show arrows': 'Показать стрелки',

@@ -8,14 +8,14 @@ An [MGU Store](https://github.com/robertnisipeanu/mgu-store) source with apps fo
 
 I modified these two apps (Turn signals on HUD and Cockpit Plus) for my own car, a BMW 530e, and I share them in English and Russian for anyone who wants them.
 
-### Turn signals on HUD (app 0.1.4 + service 0.2.5)
+### Turn signals on HUD (app 0.1.5 + service 0.2.5)
 
 Turn signal arrows on the head-up display, flashing in time with the car; both arrows on hazard lights; Sport has its own height so the arrows stay clear of the rev counter. **You can move the arrows to any place on the projection and choose their colour: green, white, yellow, orange or light blue** (plus brightness and size). Original by [asloocod](https://github.com/asloocod/bmw-mgu-apps-public) (MIT); I added:
 
 * **Left / right**: moves both arrows together (−250 to +250 px), so the pair can go to either side;
 * **Wider / narrower**: sets the gap between the two arrows (10 to 340 px), so they can stand close together;
 * **Higher / lower**: up to +150 px, enough to put the pair in the top corner of the HUD;
-* **Gray / white arrow that is not flashing**: while a turn signal or the hazard lights are on, both arrows are shown, the flashing one in green over the other, which stays lit in gray (default) or white, or is switched off (setting **Arrow that is not flashing**, its brightness is set apart: **Brightness of the arrow that is not flashing**); with the signal off there are no arrows;
+* **Gray / white arrow that is not flashing**: while a turn signal or the hazard lights are on, both arrows are shown, the flashing one in green over the other, which stays lit in gray (default) or white, or is switched off (setting **Idle arrow**, its brightness is set apart: **Idle arrow brightness**); with the signal off there are no arrows;
 * an **English interface** (the original is Russian only), including the log page for your phone.
 
 ![Turn signals on HUD: both arrows shifted to the top right of the projection](docs/screenshots/hud_turn_signals.jpg)
@@ -71,7 +71,7 @@ The other apps in this repository (Cluster+, Cockpit, System Monitor, iDrive Mon
 | **Живые данные** (Live Data) — живые данные блоков, бортовой компьютер, свои экраны, виджет | 1.2.15 | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) 1.2.15 |
 | **Redline** — тахометр, индикаторы переключения, HUD | 2.1.15 | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) 2.1.15 |
 | **Настройка двигателя** (Engine Config) — заслонка выхлопа, карты двигателя BM3 / MHD | 0.9.25 | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) 0.9.25 |
-| **Поворотники на HUD** — стрелки поворотников на проекции; я добавил сдвиг пары влево и вправо, расстояние между стрелками и серую или белую не мигающую стрелку | 0.1.4, сервис 0.2.5 | [asloocod/bmw-mgu-apps-public](https://github.com/asloocod/bmw-mgu-apps-public) (автор asloocod) 0.1.2, сервис 0.2.3, дальше мои изменения |
+| **Поворотники на HUD** — стрелки поворотников на проекции; я добавил сдвиг пары влево и вправо, расстояние между стрелками и серую или белую не мигающую стрелку | 0.1.5, сервис 0.2.5 | [asloocod/bmw-mgu-apps-public](https://github.com/asloocod/bmw-mgu-apps-public) (автор asloocod) 0.1.2, сервис 0.2.3, дальше мои изменения |
 
 ## Установка через MGU Store
 
@@ -90,13 +90,13 @@ The other apps in this repository (Cluster+, Cockpit, System Monitor, iDrive Mon
 * **Влево / вправо** (−250…+250 px): обе стрелки двигаются вместе (добавил я).
 * **Шире / уже** (10…340 px): расстояние между стрелками, старые значения работают.
 * **Выше / ниже** до +150: пару можно поставить в верхний угол HUD.
-* **Не мигающая стрелка** (добавил я): пока горит поворотник или аварийка, видны обе стрелки, мигающая зелёная поверх другой, которая горит серой (по умолчанию) или белой, или выключена; **Яркость не мигающей стрелки** (100…30 %) задаётся отдельно. Когда поворотник выключен, стрелок нет.
+* **Неактивная стрелка** (добавил я): пока горит поворотник или аварийка, видны обе стрелки, мигающая зелёная поверх другой, которая горит серой (по умолчанию) или белой, или выключена; **Яркость неактивной стрелки** (100…10 %) задаётся отдельно. Когда поворотник выключен, стрелок нет.
 * Цвет на выбор (зелёный, белый, жёлтый, оранжевый, голубой), яркость, размер, своя высота для Sport.
 * **Английский интерфейс** (у автора только русский), в том числе страница лога на телефоне.
 
 ![Поворотники на HUD: обе стрелки сдвинуты в верхний правый угол проекции](docs/screenshots/hud_turn_signals.jpg)
 
-Приложение тянет за собой сервис `vr-hud-turn` (нужен Cluster renderer 0.4.1). Версии мои: приложение 0.1.4, сервис 0.2.5 (у оригинала 0.1.2 и 0.2.3).
+Приложение тянет за собой сервис `vr-hud-turn` (нужен Cluster renderer 0.4.1). Версии мои: приложение 0.1.5, сервис 0.2.5 (у оригинала 0.1.2 и 0.2.3).
 
 ## Cockpit Plus
 
