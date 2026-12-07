@@ -63,6 +63,8 @@ test/ shared/ scripts/ bench/   тесты и вспомогательное
 
 Сборка: `python3 ru/build_auto.py third_party/asloocod-mgu-apps vr_hud_turn --no-sdk`. Релиз: теги `vr-hud-turn@0.2.3`, затем `vr_hud_turn@0.1.2`.
 
+Копия «Поворотники на HUD x» (мои изменения: подложка серой/белой не мигающей стрелки): `tools/vr-hud-turn-x` и `apps/vr_hud_turn_x` в том же наборе, сборка `python3 ru/build_auto.py third_party/asloocod-mgu-apps vr_hud_turn_x --no-sdk`, тесты `node test/hud_turn_x_test.js`, релиз: теги `vr-hud-turn-x@1.0.0`, затем `vr_hud_turn_x@1.0.0`. Обновления оригинала переносить вручную.
+
 ## Cockpit Plus
 
 * Исходники — `third_party/snorkmitzumi-idrive-apps/apps/cockpit_plus/`, перевод — в `ru/cockpit_translations.py` (общий с Cockpit).
