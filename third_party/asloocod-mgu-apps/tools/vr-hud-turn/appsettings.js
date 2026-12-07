@@ -12,6 +12,7 @@ const OAP_ROOT = '/var/opt/public/oap';
 
 const isInt = (lo, hi) => (v) => Number.isInteger(v) && v >= lo && v <= hi;
 const COLOR_NAMES = ['green', 'white', 'yellow', 'orange', 'blue'];     // config.js COLORS
+const GHOST_NAMES = ['gray', 'white', 'off'];                          // config.js GHOSTS
 const KEYS = {
     up: [isInt(-200, 200), 0],          // px higher on the HUD
     up_sport: [isInt(-200, 200), 0],    // the same in Sport
@@ -20,6 +21,8 @@ const KEYS = {
     gap: [isInt(0, 760), 0],            // px between the arrows' inner ends; 0: as the config's margin gives
     scale: [isInt(50, 200), 100],       // % of the size
     color: [(v) => COLOR_NAMES.indexOf(v) >= 0, 'green'],
+    ghost: [(v) => GHOST_NAMES.indexOf(v) >= 0, 'gray'],   // the arrow that is not flashing: gray, white or none
+    ghost_brightness: [isInt(10, 100), 100],   // % of that arrow's colour, its own, apart from `brightness`
     brightness: [isInt(10, 100), 100],  // %
 };
 

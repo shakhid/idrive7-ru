@@ -1,6 +1,6 @@
 'use strict';
 /**
- * test/hud_turn_x_test.js - «Поворотники на HUD x» (vr-hud-turn-x 1.0.0, vr_hud_turn_x 1.0.0):
+ * test/hud_turn_x_test.js - «Поворотники на HUD» (сервис vr-hud-turn 0.2.5, приложение vr_hud_turn 0.1.4):
  * пока горит поворотник или аварийка, обе стрелки на HUD: мигающая зелёная поверх другой серой или белой (или без неё).
  * Сервис гоняется с поддельными часами, клиентом cluster-render и SOME/IP; проверяется ещё, что машине он только
  * подписывается (никаких записей в блоки) и что настройки и пакет согласованы.
@@ -10,8 +10,8 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const TOOL = path.join(ROOT, 'third_party', 'asloocod-mgu-apps', 'tools', 'vr-hud-turn-x');
-const APP = path.join(ROOT, 'third_party', 'asloocod-mgu-apps', 'apps', 'vr_hud_turn_x');
+const TOOL = path.join(ROOT, 'third_party', 'asloocod-mgu-apps', 'tools', 'vr-hud-turn');
+const APP = path.join(ROOT, 'third_party', 'asloocod-mgu-apps', 'apps', 'vr_hud_turn');
 const main = require(path.join(TOOL, 'main.js'));
 const config = require(path.join(TOOL, 'config.js'));
 const appsettings = require(path.join(TOOL, 'appsettings.js'));
@@ -176,7 +176,7 @@ const OFF = 'BLINKEN_AUS';
         assert.strictEqual(appsettings.read('/x', mk({ ghost_brightness: 40 })).ghost_brightness, 40);
         assert.strictEqual(appsettings.read('/x', mk({ ghost_brightness: 5 })).ghost_brightness, 100);
         assert.strictEqual(appsettings.read(null, mk({})).ghost, 'gray');
-        assert.strictEqual(appsettings.APP_ID, 'vr_hud_turn_x');
+        assert.strictEqual(appsettings.APP_ID, 'vr_hud_turn');
     });
 
     await test('шейдер: подложка рисуется там, где стрелка не горит; прежние uniform на месте', () => {
@@ -189,22 +189,21 @@ const OFF = 'BLINKEN_AUS';
         assert.strictEqual((sh.match(/\{/g) || []).length, (sh.match(/\}/g) || []).length);
     });
 
-    await test('пути и имена: свои, не пересекаются с оригиналом', () => {
+    await test('пути и имена прежние (настройки и сервис не меняются)', () => {
         const src = fs.readFileSync(path.join(TOOL, 'main.js'), 'utf8');
-        assert.ok(/'\/var\/opt\/vr-hud-turn-x\/config.json'/.test(src));
-        assert.ok(/'\/run\/vr-hud-turn-x\/ctl.sock'/.test(src));
-        assert.ok(/new ClusterRender\('vr-hud-turn-x'\)/.test(src));
-        assert.ok(/port: 8472/.test(src));
-        assert.ok(!/\/(var\/opt|run)\/vr-hud-turn[^-]/.test(src), 'a path of the original service');
-        const comp = JSON.parse(fs.readFileSync(path.join(TOOL, 'component.json'), 'utf8'));
-        assert.strictEqual(comp.id, 'vr-hud-turn-x');
-        assert.strictEqual(comp.version, '1.0.0');
-        assert.strictEqual(comp.units[0].name, 'vr-hud-turn-x.service');
-        assert.ok(fs.existsSync(path.join(TOOL, 'vr-hud-turn-x.service')));
+        assert.ok(/'\/var\/opt\/vr-hud-turn\/config.json'/.test(src));
+        assert.ok(/'\/run\/vr-hud-turn\/ctl.sock'/.test(src));
+        assert.ok(/new ClusterRender\('vr-hud-turn'\)/.test(src));
+        assert.ok(/port: 8471/.test(src));
+                const comp = JSON.parse(fs.readFileSync(path.join(TOOL, 'component.json'), 'utf8'));
+        assert.strictEqual(comp.id, 'vr-hud-turn');
+        assert.strictEqual(comp.version, '0.2.5');
+        assert.strictEqual(comp.units[0].name, 'vr-hud-turn.service');
+        assert.ok(fs.existsSync(path.join(TOOL, 'vr-hud-turn.service')));
         const app = JSON.parse(fs.readFileSync(path.join(APP, 'app.json'), 'utf8'));
-        assert.strictEqual(app.id, 'vr_hud_turn_x');
-        assert.strictEqual(app.version, '1.0.0');
-        assert.ok(/\/run\/vr-hud-turn-x\/ctl\.sock/.test(fs.readFileSync(path.join(APP, 'request.js'), 'utf8')));
+        assert.strictEqual(app.id, 'vr_hud_turn');
+        assert.strictEqual(app.version, '0.1.4');
+        assert.ok(/\/run\/vr-hud-turn\/ctl\.sock/.test(fs.readFileSync(path.join(APP, 'request.js'), 'utf8')));
         const g = app.settings.find((s) => s.key === 'ghost');
         assert.deepStrictEqual(g.options.map((o) => o[0]), ['gray', 'white', 'off']);
         assert.strictEqual(g.default, 'gray');

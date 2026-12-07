@@ -1,8 +1,8 @@
 {
   "id": "vr_hud_turn",
   "title": "Turn signals on HUD",
-  "description": "Turn signal arrows on the head-up display. Move the arrows anywhere on the projection: left or right, higher or lower (own height for Sport), and closer together or further apart. Choose the colour: green, white, yellow, orange or light blue; set the brightness and size. Log recording and sending it to a phone. Drawn by the vr-hud-turn service. Original author: asloocod. The Left / right function (shifting the pair of arrows) was added by shakhid. The interface is in English and Russian (follows the head unit's language).",
-  "version": "0.1.2",
+  "description": "Turn signal arrows on the head-up display. While a turn signal or the hazard lights are on, both arrows are shown: the flashing one in green over the other in gray or white (or off). Move the arrows anywhere on the projection: left or right, higher or lower (own height for Sport), closer together or further apart. Choose the colour: green, white, yellow, orange or light blue; set the brightness and size. Log recording and sending it to a phone. Drawn by the vr-hud-turn service. Original author: asloocod; the Left / right function (shifting the pair of arrows) and the gray / white arrow that is not flashing were added by shakhid. English and Russian interface (follows the head unit's language).",
+  "version": "0.1.4",
   "vendor": "custom",
   "loggingId": "VRHT",
   "iconGlyph": "HUD",
@@ -434,6 +434,52 @@
           "Light blue"
         ]
       ]
+    },
+    {
+      "key": "ghost",
+      "label": "Arrow that is not flashing",
+      "type": "choice",
+      "default": "gray",
+      "options": [
+        [
+          "gray",
+          "Gray"
+        ],
+        [
+          "white",
+          "White"
+        ],
+        [
+          "off",
+          "Off"
+        ]
+      ]
+    },
+    {
+      "key": "ghost_brightness",
+      "label": "Brightness of the arrow that is not flashing, %",
+      "type": "number",
+      "default": 100,
+      "steps": [
+        100,
+        90,
+        80,
+        70,
+        60,
+        50,
+        40,
+        30
+      ],
+      "labels": {
+        "100": "100",
+        "90": "90",
+        "80": "80",
+        "70": "70",
+        "60": "60",
+        "50": "50",
+        "40": "40",
+        "30": "30"
+      }
     },
     {
       "key": "brightness",

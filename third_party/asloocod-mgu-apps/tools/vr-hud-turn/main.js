@@ -6,7 +6,8 @@
  *   de.bmw.body.Light StatusFunctionsIndicators   -> the direction, sent on change
  *   de.bmw.body.Light StatusFunctionsIndicators2  -> the direction, and sent at every flash start: re-syncs the flash
  *   (the direction also comes from the car's own flashing: driver assistance, hazard after emergency braking, signal.js)
- *   blinker.js -> lit or not now -> hud.js -> cluster-render's `hud` target, shown only during a turn
+ *   blinker.js -> lit or not now -> hud.js -> cluster-render's `hud` target, shown only during a turn; the arrow(s) not
+ *   lit stay on in gray or white (the app's setting) while a turn signal or the hazard lights are on
  *   de.bmw.infotainment.drivingexcitement.FES statusFESVehicleDynamicSwitchHMI -> Sport or not: the arrows' height
  *   the vr_hud_turn app (iDrive) -> its offsets (appsettings.js); "show" on its socket (control.js) lights both arrows
  *   de.bmw.infotainment.vehicle.Vehicle2 statusCarSpeed2 -> "show" only while (nearly) standing
@@ -32,7 +33,7 @@ const control = require('./control');
 const { createRecorder } = require('./recorder');
 const { createShare } = require('./share');
 
-const VERSION = '0.2.3';
+const VERSION = '0.2.5';
 
 const LIGHT = 'de.bmw.body.Light';
 const FES = 'de.bmw.infotainment.drivingexcitement.FES';
@@ -74,13 +75,16 @@ async function run(deps) {
     function place(t) {
         const p = config.placement(cfg, showing(t) && showWhich ? showWhich : driveMode, app);
         const rgb = config.look(cfg, app);
-        const text = 'y ' + p.y + ' margin ' + p.margin + ' cx ' + p.cx + ' size ' + p.size + ' color ' + rgb.join(',');
+        const ghost = config.ghostLook(app);
+        const text = 'y ' + p.y + ' margin ' + p.margin + ' cx ' + p.cx + ' size ' + p.size + ' color ' + rgb.join(',') +
+            ' ghost ' + (ghost ? ghost.join(',') : 'off');
         if (text !== lastPlace) {
             lastPlace = text;
             log('place ' + text + ' (' + (driveMode || 'mode unknown') + ')');
         }
         hud.setGeometry(p);
         hud.setColor(rgb);
+        hud.setGhostColor(config.ghostLook(app));
     }
     // flash starts this turn: an Indicators2 event that repeats the previous Indicators2 value, at least half a cycle after
     // the last flash start (or the turn's start). Only a car that sends them (X6 G06: one every 640 ms) can be judged stale;
@@ -93,7 +97,9 @@ async function run(deps) {
         const t = now();
         const show = showing(t);
         place(t);
-        hud.show(show ? { left: true, right: true } : blinker.state(t));
+        const lit = show ? { left: true, right: true } : blinker.state(t);
+        // the arrow that is not flashing stays on, gray or white, for as long as a turn signal or the hazard lights are on
+        hud.show({ left: lit.left, right: lit.right, ghost: blinker.direction() !== 'none' });
         hud.setActive(blinker.direction() !== 'none' || cfg.test_pattern || show);
         if (timer !== null) deps.clearTimeout(timer);
         timer = null;

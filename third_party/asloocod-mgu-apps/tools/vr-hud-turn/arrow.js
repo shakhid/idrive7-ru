@@ -1,7 +1,8 @@
 'use strict';
 /*
  * arrow.js - the two arrows on cluster-render's HUD canvas (800 x 480 on iDrive 7), as triangles, and the GLSL ES 1.00
- * fragment shader of an effect layer that draws them: uniforms u_left / u_right (0 or 1) light a side, u_y / u_margin /
+ * fragment shader of an effect layer that draws them: uniforms u_left / u_right (0 or 1) light a side, u_ghost (0 or 1)
+ * draws both arrows in the colour u_gr / u_gg / u_gb where they are not lit (gray or white, while a turn signal is on), u_y / u_margin /
  * u_cx / u_size place them (px), u_r / u_g / u_b colour them (0-1, the brightness in them), so place and colour change
  * without a new layer. Everything else is transparent (black, which a HUD
  * shows as nothing). hit() is the shader's test in JavaScript, for the tests; round(x) is floor(x + 0.5) in both.
@@ -63,6 +64,10 @@ function shader() {
         'uniform float u_r;',
         'uniform float u_g;',
         'uniform float u_b;',
+        'uniform float u_ghost;',
+        'uniform float u_gr;',
+        'uniform float u_gg;',
+        'uniform float u_gb;',
         'varying vec2 v_uv;',
         'float side(vec2 p, vec2 a, vec2 b) { return (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x); }',
         'bool tri(vec2 p, vec2 a, vec2 b, vec2 c) {',
@@ -88,9 +93,12 @@ function shader() {
         '}',
         'void main() {',
         '    vec2 p = v_uv * vec2(' + f(W) + ', ' + f(H) + ');',
-        '    bool l = u_left > 0.5 && arrow(p);',
-        '    bool r = u_right > 0.5 && arrow(vec2(2.0 * u_cx - p.x, p.y));',
-        '    gl_FragColor = (l || r) ? vec4(u_r, u_g, u_b, 1.0) : vec4(0.0);',
+        '    bool al = arrow(p);',
+        '    bool ar = arrow(vec2(2.0 * u_cx - p.x, p.y));',
+        '    bool l = u_left > 0.5 && al;',
+        '    bool r = u_right > 0.5 && ar;',
+        '    bool g = u_ghost > 0.5 && (al || ar);',
+        '    gl_FragColor = (l || r) ? vec4(u_r, u_g, u_b, 1.0) : (g ? vec4(u_gr, u_gg, u_gb, 1.0) : vec4(0.0));',
         '}',
         '',
     ].join('\n');
