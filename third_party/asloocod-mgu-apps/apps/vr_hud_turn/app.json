@@ -2,7 +2,7 @@
   "id": "vr_hud_turn",
   "title": "Turn signals on HUD",
   "description": "Turn signal arrows on the head-up display. While a turn signal or the hazard lights are on, both arrows are shown: the flashing one in green over the other in gray or white (or off). Move the arrows anywhere on the projection: left or right, higher or lower (own height for Sport), closer together or further apart. Choose the colour: green, white, yellow, orange or light blue; set the brightness and size. Log recording and sending it to a phone. Drawn by the vr-hud-turn service. Original author: asloocod; the Left / right function (shifting the pair of arrows) and the gray / white arrow that is not flashing were added by shakhid. English and Russian interface (follows the head unit's language).",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "vendor": "custom",
   "loggingId": "VRHT",
   "iconGlyph": "HUD",
@@ -437,7 +437,7 @@
     },
     {
       "key": "ghost",
-      "label": "Arrow that is not flashing",
+      "label": "Idle arrow",
       "type": "choice",
       "default": "gray",
       "options": [
@@ -457,7 +457,7 @@
     },
     {
       "key": "ghost_brightness",
-      "label": "Brightness of the arrow that is not flashing, %",
+      "label": "Idle arrow brightness, %",
       "type": "number",
       "default": 100,
       "steps": [
@@ -468,7 +468,9 @@
         60,
         50,
         40,
-        30
+        30,
+        20,
+        10
       ],
       "labels": {
         "100": "100",
@@ -478,7 +480,9 @@
         "60": "60",
         "50": "50",
         "40": "40",
-        "30": "30"
+        "30": "30",
+        "20": "20",
+        "10": "10"
       }
     },
     {
