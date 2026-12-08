@@ -287,14 +287,25 @@ test('the screen lines, in English and (with the language set) Russian', () => {
     assert.strictEqual(view.statusLines(Object.assign({}, st, { last: null }))[1], '');
 });
 
-test('the mode names in Russian: every mode, the same words as the settings\' options', () => {
-    Object.keys(view.NAMES).forEach((m) => assert.ok(view.NAMES_RU[m], m));
-    assert.ok(fs.readFileSync(path.join(ROOT, 'ru', 'app_words.py'), 'utf8').indexOf("'Sport Plus': " + "'" + view.NAMES_RU.PHEV_SPORT_PLUS + "'") >= 0);
+test('the mode names are the car\'s English ones, in Russian too', () => {
+    assert.strictEqual(view.NAMES_RU, undefined);
+    assert.strictEqual(view.NAMES.PHEV_HYBRID_ECO, 'Hybrid Eco Pro');
+    assert.strictEqual(view.NAMES.PHEV_SPORT_PLUS, 'Sport Plus / XtraBoost');
+    const words = fs.readFileSync(path.join(ROOT, 'ru', 'app_words.py'), 'utf8');
+    Object.keys(view.NAMES).forEach((m) => assert.ok(words.indexOf("'" + view.NAMES[m] + "': '" + view.NAMES[m] + "',") >= 0, m));
+});
+
+test('speeds: 1 km/h steps up to 40 (down also 0), then 5; saved values stay valid', () => {
+    const by = {}; spec.settings.forEach((s) => { by[s.key] = s; });
+    assert.deepStrictEqual(by.up.steps.slice(0, 4), [1, 2, 3, 4]);
+    assert.deepStrictEqual(by.down.steps.slice(0, 4), [0, 1, 2, 3]);
+    [by.up, by.down].forEach((s) => { assert.strictEqual(s.steps[s.steps.indexOf(40) + 1], 45); assert.strictEqual(s.steps[s.steps.length - 1], 120); });
+    [5, 15, 25, 30].forEach((v) => { assert.ok(by.up.steps.indexOf(v) >= 0 && by.down.steps.indexOf(v) >= 0, v); });
 });
 
 test('app.json: version, signals (one setter), settings and their defaults', () => {
     assert.strictEqual(spec.id, 'auto_drive_mode');
-    assert.strictEqual(spec.version, '0.1.0');
+    assert.strictEqual(spec.version, '0.1.1');
     assert.strictEqual(spec.autostart, true);
     const w = [];
     Object.keys(spec.signals).forEach((i) => Object.keys(spec.signals[i]).forEach((f) => { if (/w/.test(spec.signals[i][f]) && f[0] !== '_') w.push(i + '.' + f); }));

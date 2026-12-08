@@ -42,7 +42,16 @@ AUTO_DRIVE_MODE = {
     'Delay, s': 'Задержка, с',
     'Manual choice wins': 'Ручной выбор главнее',
     'Set mode at start': 'Ставить режим при старте',
-    'Sport Plus': 'Спорт плюс',
+    # the mode names stay the car's English ones (the kit's shared words would translate them)
+    'Hybrid': 'Hybrid',
+    'Hybrid Eco Pro': 'Hybrid Eco Pro',
+    'Hybrid Comfort': 'Hybrid Comfort',
+    'Electric': 'Electric',
+    'Electric Individual': 'Electric Individual',
+    'Battery Control': 'Battery Control',
+    'Sport': 'Sport',
+    'Sport Individual': 'Sport Individual',
+    'Sport Plus / XtraBoost': 'Sport Plus / XtraBoost',
     "Switches the drive mode by speed. • Pick the low and high speed modes, for example Hybrid and Sport Individual. • Separate speeds for switching up and down, with a delay. • Sets your mode when the car starts.": "Переключает режим движения по скорости. • Выбор режимов для низкой и высокой скорости, например Hybrid и Sport Individual. • Отдельные скорости для переключения вверх и вниз, с задержкой. • Ставит нужный режим при запуске машины.",
 }
 

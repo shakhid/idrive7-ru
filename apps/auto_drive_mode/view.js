@@ -11,14 +11,11 @@ function tr(en, ru) {
     return lang === 'ru' ? ru : en;
 }
 
-const NAMES = { PHEV_HYBRID_STANDARD: 'Hybrid', PHEV_HYBRID_ECO: 'Hybrid Eco', PHEV_HYBRID_COMFORT: 'Hybrid Comfort',
+const NAMES = { PHEV_HYBRID_STANDARD: 'Hybrid', PHEV_HYBRID_ECO: 'Hybrid Eco Pro', PHEV_HYBRID_COMFORT: 'Hybrid Comfort',
     PHEV_ELECTRIC_STANDARD: 'Electric', PHEV_ELECTRIC_INDIVIDUAL: 'Electric Individual', PHEV_BATTERYCONTROL: 'Battery Control',
-    PHEV_SPORT_STANDARD: 'Sport', PHEV_SPORT_INDIVIDUAL: 'Sport Individual', PHEV_SPORT_PLUS: 'Sport Plus' };
-/* the same names in Russian, as the options of the settings show them (the kit's Russian words, ru/app_words.py) */
-const NAMES_RU = { PHEV_HYBRID_STANDARD: 'Гибрид', PHEV_HYBRID_ECO: 'Гибрид Эко', PHEV_HYBRID_COMFORT: 'Гибрид Комфорт',
-    PHEV_ELECTRIC_STANDARD: 'Электро', PHEV_ELECTRIC_INDIVIDUAL: 'Электро индивидуальный', PHEV_BATTERYCONTROL: 'Battery Control',
-    PHEV_SPORT_STANDARD: 'Спорт', PHEV_SPORT_INDIVIDUAL: 'Спорт индивидуальный', PHEV_SPORT_PLUS: 'Спорт плюс' };
-const nameOf = (m) => tr(NAMES[m] || String(m), NAMES_RU[m] || String(m));
+    PHEV_SPORT_STANDARD: 'Sport', PHEV_SPORT_INDIVIDUAL: 'Sport Individual', PHEV_SPORT_PLUS: 'Sport Plus / XtraBoost' };
+/* the mode names are the car's own English ones in both languages */
+const nameOf = (m) => NAMES[m] || String(m);
 
 /* the two lines of the screen from the controller's status() */
 function statusLines(st) {
@@ -49,4 +46,4 @@ const request = (mode) => ({
     operationUpdateTargetModusDrivingExperience: 3,
 });
 
-module.exports = { statusLines, request, nameOf, NAMES, NAMES_RU, tr };
+module.exports = { statusLines, request, nameOf, NAMES, tr };
