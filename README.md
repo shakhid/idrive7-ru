@@ -4,48 +4,12 @@
 
 An [MGU Store](https://github.com/robertnisipeanu/mgu-store) source with apps for the BMW iDrive 7 head unit (MGU). The apps switch language by themselves: **Russian when the head unit is set to Russian, English otherwise** (live, no restart).
 
-## My two modified apps
-
-I modified these two apps (Turn signals on HUD and Cockpit Plus) for my own car, a BMW 530e, and I share them in English and Russian for anyone who wants them.
-
-### Turn signals on HUD (app 0.1.7 + service 0.2.6)
-
-Turn signal arrows on the head-up display, flashing in time with the car; both arrows on hazard lights; Sport has its own height so the arrows stay clear of the rev counter. **You can move the arrows to any place on the projection and choose their colour: green, white, yellow, orange or light blue** (plus brightness and size). Original by [asloocod](https://github.com/asloocod/bmw-mgu-apps-public) (MIT); I added:
-
-* **Left / right**: moves both arrows together (−250 to +250 px), so the pair can go to either side;
-* **Wider / narrower**: sets the gap between the two arrows (10 to 340 px), so they can stand close together;
-* **Higher / lower**: up to +150 px, enough to put the pair in the top corner of the HUD;
-* **Gray / white arrow that is not flashing**: while a turn signal or the hazard lights are on, both arrows are shown, the flashing one in green over the other, which stays lit in gray (default) or white, or is switched off (setting **Idle arrow**, its brightness is set apart: **Idle arrow brightness**); with the signal off there are no arrows;
-* an **English interface** (the original is Russian only), including the log page for your phone.
-
-![Turn signals on HUD: both arrows shifted to the top right of the projection](docs/screenshots/hud_turn_signals.jpg)
-
-The app (`vr_hud_turn`) installs the service (`vr-hud-turn`) with it; the service needs Cluster renderer 0.4.1 (`robertnisipeanu/idrive-apps`). Use "Show arrows" in the app to place the arrows: they light for 15 s when the car is parked.
-
-### Cockpit Plus 1.5.1
-
-Cockpit Plus is my modification of [Cockpit 3.1.7 by snorkmitzumi](https://github.com/snorkmitzumi/idrive-apps) for plug-in hybrids such as the 530e (id `cockpit_plus`, installs beside the original Cockpit). Everything else is as in Cockpit.
-
-| | Cockpit | Cockpit Plus |
-|---|---|---|
-| Driving tab, 3rd column | xDrive (torque split, tyres) | Engine oil temperature and coolant temperature |
-| Driving tab, 4th column | 48 V and 12 V batteries | On a hybrid: the high-voltage battery (charge, voltage, power, health, temperature) and the 12 V battery |
-| xDrive | settings card, transfer case polled | removed, the transfer case is not polled |
-| Trips tab | on | off by default (Settings → Tabs), nothing is written while it is off |
-| Ambient light, driving modes | Sport Individual is in Sport | Sport Individual is in Adaptive (Sport: Sport, Sport+, XtraBoost; Hybrid: Hybrid, Hybrid Eco Pro, Hybrid Comfort; Electric: Electric, Electric Individual; Adaptive: Adaptive, Sport Individual); every mode still has its own Colour button |
-
-Screenshots from the app's demo mode (not photos from the car):
-
-| | |
-|---|---|
-| ![Cockpit Plus: Driving](docs/screenshots/cockpit_plus_driving_en.jpg) | ![Cockpit Plus: M View](docs/screenshots/cockpit_plus_mview_en.jpg) |
-
 ## Install
 
 1. In MGU Store: **Settings → Add source**, enter `shakhid/idrive7-ru`, channel **Releases**.
-2. Open the **Store** tab (or **Settings → Check now**), pick **Turn signals on HUD** or **Cockpit Plus**, **Install**.
+2. Open the **Store** tab (or **Settings → Check now**), pick an app, **Install**.
 
-The other apps in this repository (Cluster+, Cockpit, System Monitor, iDrive Monitor, Side View, Ambient config, Live Data, Redline, Engine Config) are original apps by other authors with a Russian translation added; they are English when the head unit is not in Russian. Authors and licences are in the notices of each folder in `third_party/`. The Cockpit code is PolyForm Noncommercial 1.0.0 (noncommercial use only).
+Apps in this repository by other authors, with a Russian translation added (Cluster+, Cockpit, System Monitor, iDrive Monitor, Side View, Ambient config, Live Data, Redline, Engine Config): they are English when the head unit is not in Russian. Authors and licences are in the notices of each folder in `third_party/`. The Cockpit code is PolyForm Noncommercial 1.0.0 (noncommercial use only).
 
 ---
 
