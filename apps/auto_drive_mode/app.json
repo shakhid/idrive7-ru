@@ -2,7 +2,7 @@
   "id": "auto_drive_mode",
   "title": "Auto Drive Mode",
   "description": "Switches the drive mode by speed. • Pick the low and high speed modes, for example Hybrid and Sport Individual. • Separate speeds for switching up and down, with a delay. • Sets your mode when the car starts.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "autostart": true,
   "license": "MIT",
   "vendor": "custom",
@@ -73,7 +73,7 @@
         ],
         [
           "PHEV_HYBRID_ECO",
-          "Hybrid Eco"
+          "Hybrid Eco Pro"
         ],
         [
           "PHEV_HYBRID_COMFORT",
@@ -101,7 +101,7 @@
         ],
         [
           "PHEV_SPORT_PLUS",
-          "Sport Plus"
+          "Sport Plus / XtraBoost"
         ]
       ]
     },
@@ -117,7 +117,7 @@
         ],
         [
           "PHEV_HYBRID_ECO",
-          "Hybrid Eco"
+          "Hybrid Eco Pro"
         ],
         [
           "PHEV_HYBRID_COMFORT",
@@ -145,7 +145,7 @@
         ],
         [
           "PHEV_SPORT_PLUS",
-          "Sport Plus"
+          "Sport Plus / XtraBoost"
         ]
       ]
     },
@@ -155,13 +155,45 @@
       "type": "number",
       "default": 30,
       "steps": [
+        1,
+        2,
+        3,
+        4,
         5,
+        6,
+        7,
+        8,
+        9,
         10,
+        11,
+        12,
+        13,
+        14,
         15,
+        16,
+        17,
+        18,
+        19,
         20,
+        21,
+        22,
+        23,
+        24,
         25,
+        26,
+        27,
+        28,
+        29,
         30,
+        31,
+        32,
+        33,
+        34,
         35,
+        36,
+        37,
+        38,
+        39,
         40,
         45,
         50,
@@ -187,13 +219,46 @@
       "type": "number",
       "default": 25,
       "steps": [
+        0,
+        1,
+        2,
+        3,
+        4,
         5,
+        6,
+        7,
+        8,
+        9,
         10,
+        11,
+        12,
+        13,
+        14,
         15,
+        16,
+        17,
+        18,
+        19,
         20,
+        21,
+        22,
+        23,
+        24,
         25,
+        26,
+        27,
+        28,
+        29,
         30,
+        31,
+        32,
+        33,
+        34,
         35,
+        36,
+        37,
+        38,
+        39,
         40,
         45,
         50,
