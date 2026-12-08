@@ -1,0 +1,243 @@
+{
+  "id": "auto_drive_mode",
+  "title": "Auto Drive Mode",
+  "description": "Switches the drive mode by speed. • Pick the low and high speed modes, for example Hybrid and Sport Individual. • Separate speeds for switching up and down, with a delay. • Sets your mode when the car starts.",
+  "version": "0.1.0",
+  "autostart": true,
+  "license": "MIT",
+  "vendor": "custom",
+  "repoTitle": "GitHub Repository",
+  "repoLink": "github.com/shakhid/idrive7-ru",
+  "bundleNotices": [
+    "Auto Drive Mode - MIT License. Copyright (c) 2026 shakhid (https://github.com/shakhid/idrive7-ru).",
+    "",
+    "Bundled runtime: kit/*, the request for a driving mode and the mode numbers (after eDrive's Battery Control): MIT License (cauliflowermossgrape/idrive7-apps)."
+  ],
+  "loggingId": "ADMO",
+  "iconGlyph": "AUTO",
+  "mguHmi": [
+    "ID7"
+  ],
+  "signals": {
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "_optional": "the speed: nothing is switched without it",
+      "statusCarSpeed2": "rs"
+    },
+    "de.bmw.infotainment.drivingexcitement.FES": {
+      "_optional": "the driving mode, and the request for a mode as the car's own switch does (as eDrive's Battery Control)",
+      "statusFESVehicleDynamicSwitchHMI": "rs",
+      "fesVehicleDynamicSwitchHMI": "w"
+    },
+    "de.bmw.infrastructure.VehicleCondition": {
+      "_optional": "the car's state: nothing is done while it is not ready to drive",
+      "VehicleCondition": "s",
+      "vehicleConditionNoCrc": "s"
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "menu",
+      "title": "Auto Drive Mode",
+      "settings": true,
+      "items": [
+        [
+          "text",
+          "STATUS",
+          ""
+        ],
+        [
+          "text",
+          "LAST",
+          ""
+        ]
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "key": "enabled",
+      "label": "Enabled",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "low",
+      "label": "Low speed mode",
+      "type": "choice",
+      "default": "PHEV_HYBRID_STANDARD",
+      "options": [
+        [
+          "PHEV_HYBRID_STANDARD",
+          "Hybrid"
+        ],
+        [
+          "PHEV_HYBRID_ECO",
+          "Hybrid Eco"
+        ],
+        [
+          "PHEV_HYBRID_COMFORT",
+          "Hybrid Comfort"
+        ],
+        [
+          "PHEV_ELECTRIC_STANDARD",
+          "Electric"
+        ],
+        [
+          "PHEV_ELECTRIC_INDIVIDUAL",
+          "Electric Individual"
+        ],
+        [
+          "PHEV_BATTERYCONTROL",
+          "Battery Control"
+        ],
+        [
+          "PHEV_SPORT_STANDARD",
+          "Sport"
+        ],
+        [
+          "PHEV_SPORT_INDIVIDUAL",
+          "Sport Individual"
+        ],
+        [
+          "PHEV_SPORT_PLUS",
+          "Sport Plus"
+        ]
+      ]
+    },
+    {
+      "key": "high",
+      "label": "High speed mode",
+      "type": "choice",
+      "default": "PHEV_SPORT_INDIVIDUAL",
+      "options": [
+        [
+          "PHEV_HYBRID_STANDARD",
+          "Hybrid"
+        ],
+        [
+          "PHEV_HYBRID_ECO",
+          "Hybrid Eco"
+        ],
+        [
+          "PHEV_HYBRID_COMFORT",
+          "Hybrid Comfort"
+        ],
+        [
+          "PHEV_ELECTRIC_STANDARD",
+          "Electric"
+        ],
+        [
+          "PHEV_ELECTRIC_INDIVIDUAL",
+          "Electric Individual"
+        ],
+        [
+          "PHEV_BATTERYCONTROL",
+          "Battery Control"
+        ],
+        [
+          "PHEV_SPORT_STANDARD",
+          "Sport"
+        ],
+        [
+          "PHEV_SPORT_INDIVIDUAL",
+          "Sport Individual"
+        ],
+        [
+          "PHEV_SPORT_PLUS",
+          "Sport Plus"
+        ]
+      ]
+    },
+    {
+      "key": "up",
+      "label": "Switch up at, km/h",
+      "type": "number",
+      "default": 30,
+      "steps": [
+        5,
+        10,
+        15,
+        20,
+        25,
+        30,
+        35,
+        40,
+        45,
+        50,
+        55,
+        60,
+        65,
+        70,
+        75,
+        80,
+        85,
+        90,
+        95,
+        100,
+        105,
+        110,
+        115,
+        120
+      ]
+    },
+    {
+      "key": "down",
+      "label": "Switch down at, km/h",
+      "type": "number",
+      "default": 25,
+      "steps": [
+        5,
+        10,
+        15,
+        20,
+        25,
+        30,
+        35,
+        40,
+        45,
+        50,
+        55,
+        60,
+        65,
+        70,
+        75,
+        80,
+        85,
+        90,
+        95,
+        100,
+        105,
+        110,
+        115,
+        120
+      ]
+    },
+    {
+      "key": "delay",
+      "label": "Delay, s",
+      "type": "number",
+      "default": 2,
+      "steps": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "key": "manual",
+      "label": "Manual choice wins",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "atStart",
+      "label": "Set mode at start",
+      "type": "bool",
+      "default": true
+    }
+  ]
+}
