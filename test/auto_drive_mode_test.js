@@ -347,7 +347,7 @@ test('speeds: 1 km/h steps up to 40 (down also 0), then 5; saved values stay val
 
 test('app.json: version, signals (one setter), settings and their defaults', () => {
     assert.strictEqual(spec.id, 'auto_drive_mode');
-    assert.strictEqual(spec.version, '0.1.5');
+    assert.strictEqual(spec.version, '0.1.6');
     assert.strictEqual(spec.autostart, true);
     const w = [];
     Object.keys(spec.signals).forEach((i) => Object.keys(spec.signals[i]).forEach((f) => { if (/w/.test(spec.signals[i][f]) && f[0] !== '_') w.push(i + '.' + f); }));
@@ -416,4 +416,18 @@ test('delay: steps 0, 0.5, 1, 1.5, 2, 3, 4, 5; half a second works as half a sec
     assert.deepStrictEqual(s.sent, []);
     s.wait(200);
     assert.deepStrictEqual(s.sent, ['PHEV_SPORT_INDIVIDUAL']);
+});
+
+test('a car that is moving right after the start does not wait for the start step', () => {
+    const r = rig();
+    r.state(2); r.mode('PHEV_HYBRID_STANDARD'); r.speed(0); r.state(8); r.state(10);
+    r.wait(500); r.speed(40);                         // under 3 s after the start: already moving
+    r.wait(2100);                                     // the delay only
+    assert.deepStrictEqual(r.sent, ['PHEV_SPORT_INDIVIDUAL']);
+});
+
+test('standing at the start: the start step still runs (low mode set, nothing to the high mode)', () => {
+    const r = rig({ low: 'PHEV_ELECTRIC_STANDARD' });
+    r.drive();
+    assert.deepStrictEqual(r.sent, ['PHEV_ELECTRIC_STANDARD']);
 });
