@@ -347,7 +347,7 @@ test('speeds: 1 km/h steps up to 40 (down also 0), then 5; saved values stay val
 
 test('app.json: version, signals (one setter), settings and their defaults', () => {
     assert.strictEqual(spec.id, 'auto_drive_mode');
-    assert.strictEqual(spec.version, '0.1.2');
+    assert.strictEqual(spec.version, '0.1.3');
     assert.strictEqual(spec.autostart, true);
     const w = [];
     Object.keys(spec.signals).forEach((i) => Object.keys(spec.signals[i]).forEach((f) => { if (/w/.test(spec.signals[i][f]) && f[0] !== '_') w.push(i + '.' + f); }));
@@ -374,3 +374,10 @@ test('release: the component is registered with its version and a Russian descri
 });
 
 console.log(passed + ' tests passed');
+
+test('main.js: the app writes no log of its own (a silent log object, not the kit\'s)', () => {
+    const src = fs.readFileSync(path.join(APP, 'main.js'), 'utf8');
+    assert.ok(/const \{ settings, signals \} = bg;/.test(src));
+    assert.ok(/const log = \{ error\(\) \{\}, warn\(\) \{\}, info\(\) \{\}, debug\(\) \{\} \};/.test(src));
+    assert.ok(!/bg\.log|, log, signals/.test(src));
+});

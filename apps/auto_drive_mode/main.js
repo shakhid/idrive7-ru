@@ -7,7 +7,8 @@
  * It reads the speed, the driving mode and the car's state, and asks for a mode the way the car's own switch does
  * (de.bmw.infotainment.drivingexcitement.FES fesVehicleDynamicSwitchHMI, as eDrive's Battery Control does). Nothing
  * runs while the car is not drive-ready: only the passive subscriptions, no timers, no reading of its own, so it
- * does not keep the car awake. What it decides is in logic.js; every switch is in the app's log.
+ * does not keep the car awake. What it decides is in logic.js. The app writes no log of its own: the screen's two lines
+ * (the mode and the last switch) are all it shows; the kit's own log stays as it is (a line at exit, errors).
  */
 const mgu = require('./kit/mgu');
 const { createController } = require('./logic');
@@ -18,7 +19,9 @@ const FES = 'de.bmw.infotainment.drivingexcitement.FES';
 const V2 = 'de.bmw.infotainment.vehicle.Vehicle2';
 
 function background(bg) {
-    const { settings, log, signals } = bg;
+    const { settings, signals } = bg;
+    /* no log: nothing of the app's own is written, neither to the file nor to the system log (the kit's log is not used) */
+    const log = { error() {}, warn() {}, info() {}, debug() {} };
     let fes = null, listener = null;
     const ctrl = createController({
         get: (k) => settings.get(k),
