@@ -165,11 +165,11 @@ test('after a long stand: every start sets the low mode again, a new drive cycle
     assert.deepStrictEqual(r.sent, ['PHEV_HYBRID_ECO', 'PHEV_HYBRID_ECO']);
 });
 
-test('manual choice wins: the driver\'s mode is left alone until the next start', () => {
+test('manual choice wins: a mode outside the pair is left alone until the next start', () => {
     const r = rig();
     r.drive();
     r.speed(10);
-    r.mode('PHEV_SPORT_INDIVIDUAL');                 // the driver pressed the button
+    r.mode('PHEV_SPORT_PLUS');                       // the driver pressed the button: XtraBoost, not Hybrid or Sport Individual
     r.wait(5000); r.speed(60); r.wait(5000); r.speed(5); r.wait(5000);
     assert.deepStrictEqual(r.sent, []);
     assert.strictEqual(r.c.status().manual, true);
@@ -177,6 +177,48 @@ test('manual choice wins: the driver\'s mode is left alone until the next start'
     r.wait(10000);
     r.speed(40); r.wait(2100);
     assert.deepStrictEqual(r.sent, ['PHEV_SPORT_INDIVIDUAL']);
+});
+
+test('back in a mode of the pair after a manual choice: the speed rule works again at once', () => {
+    const r = rig();
+    r.drive();
+    r.speed(10);
+    r.mode('PHEV_SPORT_PLUS'); r.wait(5000);
+    r.speed(60); r.wait(5000);
+    assert.deepStrictEqual(r.sent, []);
+    r.mode('PHEV_SPORT_INDIVIDUAL');                 // back in the high mode
+    assert.strictEqual(r.c.status().manual, false);
+    r.speed(5); r.wait(2100);                        // slow: the rule brings Hybrid back
+    assert.deepStrictEqual(r.sent, ['PHEV_HYBRID_STANDARD']);
+    r.mode('PHEV_ELECTRIC_STANDARD'); r.wait(5000);  // another manual choice
+    assert.strictEqual(r.c.status().manual, true);
+    r.mode('PHEV_HYBRID_STANDARD');                  // back in the low mode
+    assert.strictEqual(r.c.status().manual, false);
+    r.speed(40); r.wait(2100);
+    assert.deepStrictEqual(r.sent, ['PHEV_HYBRID_STANDARD', 'PHEV_SPORT_INDIVIDUAL']);
+});
+
+test('a pair of Electric and Sport Individual: Hybrid is a manual choice, Electric is not', () => {
+    const r = rig({ low: 'PHEV_ELECTRIC_STANDARD' });
+    r.drive();                                       // the start sets Electric
+    assert.deepStrictEqual(r.sent, ['PHEV_ELECTRIC_STANDARD']);
+    r.mode('PHEV_HYBRID_STANDARD'); r.wait(5000);    // the driver chose Hybrid
+    assert.strictEqual(r.c.status().manual, true);
+    r.speed(60); r.wait(5000);
+    assert.deepStrictEqual(r.sent, ['PHEV_ELECTRIC_STANDARD']);
+    r.mode('PHEV_ELECTRIC_STANDARD');                // back in the low mode
+    assert.strictEqual(r.c.status().manual, false);
+    r.wait(2100);                                    // fast again in Electric: the high mode comes
+    assert.deepStrictEqual(r.sent, ['PHEV_ELECTRIC_STANDARD', 'PHEV_SPORT_INDIVIDUAL']);
+});
+
+test('a manual mode of the pair is held by manual choice only outside it; wins off changes nothing', () => {
+    const r = rig({ manual: false });
+    r.drive();
+    r.speed(10);
+    r.mode('PHEV_SPORT_PLUS'); r.wait(2100);         // the rule goes on (up needs speed)
+    r.speed(5); r.wait(2100);
+    assert.strictEqual(r.c.status().manual, false);
 });
 
 test('manual choice wins off: the speed rule goes on after the driver\'s choice', () => {
@@ -305,7 +347,7 @@ test('speeds: 1 km/h steps up to 40 (down also 0), then 5; saved values stay val
 
 test('app.json: version, signals (one setter), settings and their defaults', () => {
     assert.strictEqual(spec.id, 'auto_drive_mode');
-    assert.strictEqual(spec.version, '0.1.1');
+    assert.strictEqual(spec.version, '0.1.2');
     assert.strictEqual(spec.autostart, true);
     const w = [];
     Object.keys(spec.signals).forEach((i) => Object.keys(spec.signals[i]).forEach((f) => { if (/w/.test(spec.signals[i][f]) && f[0] !== '_') w.push(i + '.' + f); }));

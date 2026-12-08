@@ -174,13 +174,16 @@ function createController(deps) {
             if (/^PHEV_/.test(m) && !phev) { phev = true; log('a plug-in hybrid (driving mode ' + m + ')'); }
             log('mode ' + m);
             const t = now();
-            if (pending && m === pending.target) { log('the car reports ' + m + ' after ' + pending.tries + (pending.tries === 1 ? ' request' : ' requests')); note('switched', m); clearPending(); }
-            else if (own && m === own.mode && t < own.until) { note('switched', m); }
+            if (pending && m === pending.target) { log('the car reports ' + m + ' after ' + pending.tries + (pending.tries === 1 ? ' request' : ' requests')); note('switched', m); clearPending(); own = null; }
+            else if (own && m === own.mode && t < own.until) { note('switched', m); own = null; }
             else if (cycle && before !== undefined && t - cycle.since > SETTLE_MS && !pending) {
-                if (manualWins()) { cycle.manual = true; clearCand(); log('manual choice ' + m + ': left alone until the next start'); note('manual', m); }
+                // a mode of the pair (the low or the high one) is not a manual choice: the driver is back in the rule, which goes on
+                if (m === low() || m === high()) { if (cycle.manual) { cycle.manual = false; clearCand(); log('back in ' + m + ': the speed rule works again'); } }
+                else if (manualWins()) { cycle.manual = true; clearCand(); log('manual choice ' + m + ': left alone until you are back in ' + low() + ' or ' + high() + ', or the next start'); note('manual', m); }
             } else if (cycle && before !== undefined && pending && m !== before) {
                 // another mode while a request waits: the driver chose it
-                if (manualWins()) { cycle.manual = true; clearPending(); clearCand(); log('manual choice ' + m + ' while a request waited: left alone'); note('manual', m); }
+                if (m === low() || m === high()) { cycle.manual = false; clearPending(); clearCand(); log('back in ' + m + ' while a request waited: the speed rule works again'); }
+                else if (manualWins()) { cycle.manual = true; clearPending(); clearCand(); log('manual choice ' + m + ' while a request waited: left alone'); note('manual', m); }
             }
             if (cycle && !cycle.startDone) startStep();
             evaluate();
