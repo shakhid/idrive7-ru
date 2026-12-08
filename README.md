@@ -26,7 +26,7 @@ Turn signal arrows on the head-up display, flashing in time with the car; both a
 * **Gray / white arrow that is not flashing**: while a turn signal or the hazard lights are on, both arrows are shown, the flashing one in green over the other, which stays lit in gray (default) or white, or is switched off (setting **Idle arrow**, its brightness is set apart: **Idle arrow brightness**); with the signal off there are no arrows;
 * an **English interface** (the original is Russian only), including the log page for your phone.
 
-![Turn signals on HUD: both arrows shifted to the top right of the projection](docs/screenshots/hud_turn_signals.jpg)
+<img src="docs/screenshots/hud_turn_signals.jpg" alt="Turn signals on HUD: both arrows shifted to the top right of the projection" width="420">
 
 The app (`vr_hud_turn`) installs the service (`vr-hud-turn`) with it; the service needs Cluster renderer 0.4.1 (`robertnisipeanu/idrive-apps`). Use "Show arrows" in the app to place the arrows: they light for 15 s when the car is parked.
 
@@ -115,7 +115,7 @@ Apps in this repository by other authors, with a Russian translation added (Clus
 * Цвет на выбор (зелёный, белый, жёлтый, оранжевый, голубой), яркость, размер, своя высота для Sport.
 * **Английский интерфейс** (у автора только русский), в том числе страница лога на телефоне.
 
-![Поворотники на HUD: обе стрелки сдвинуты в верхний правый угол проекции](docs/screenshots/hud_turn_signals.jpg)
+<img src="docs/screenshots/hud_turn_signals.jpg" alt="Поворотники на HUD: обе стрелки сдвинуты в верхний правый угол проекции" width="420">
 
 Приложение тянет за собой сервис `vr-hud-turn` (нужен Cluster renderer 0.4.1). Версии мои: приложение 0.1.7, сервис 0.2.6 (у оригинала 0.1.2 и 0.2.3).
 
@@ -131,8 +131,6 @@ Apps in this repository by other authors, with a Russian translation added (Clus
 
 * Подсветка по режимам: Sport Individual входит в группу Adaptive (в оригинале он в Sport): Sport, Sport Plus, XtraBoost; Hybrid, Hybrid Eco Pro, Hybrid Comfort; Electric, Electric Individual; Adaptive, Sport Individual.
 * Вкладка «Поездки» по умолчанию выключена (Настройки → Вкладки): пока она выключена, файлы поездок не пишутся.
-
-![Cockpit Plus: Движение](docs/screenshots/cockpit_plus_driving.jpg)
 
 ## Cluster+
 
