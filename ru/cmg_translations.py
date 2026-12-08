@@ -604,8 +604,10 @@ SETTINGS = {
     'iDrive 7 custom apps': 'Пользовательские приложения iDrive 7',
 }
 
-# --- новые строки в версиях Ambient config 2.8.13, Live Data 1.2.15, Redline 2.1.15, Engine Config 0.9.25 ---
+# --- новые строки в версиях Ambient config 2.8.13, Live Data 1.2.16, Redline 2.1.16, Engine Config 0.9.25 ---
 NEW_DEC = {
+    # Live Data 1.2.16: строка списка сигналов (данные приборки, только с подробностями)
+    'Gear (display data)': 'Передача (данные приборки)',
     # Live Data: единицы
     'Pressure unit (boost, oil, fuel, tyres)': 'Единица давления (наддув, масло, топливо, шины)',
     'Distance and speed': 'Расстояние и скорость',
