@@ -185,24 +185,6 @@ Apps in this repository by other authors, with a Russian translation added (Clus
 
 Структура репозитория, сборка, перевод, тесты и выпуск версий — в [docs/MAINTAINING.md](docs/MAINTAINING.md).
 
-## Авторы и кто что сделал
-
-Это не оригинальные программы: здесь русские версии чужих приложений, часть из них доработана. Все права на оригиналы у их авторов.
-
-| Что | Автор оригинала | Что сделал shakhid |
-|---|---|---|
-| Авто режим | моё приложение (MIT) | всё приложение; запрос смены режима и номера режимов взяты по Battery Control из eDrive ([cauliflowermossgrape](https://github.com/cauliflowermossgrape/idrive7-apps), MIT) |
-| Cluster+ | [chyiz](https://github.com/chyiz/idrive7-cluster-plus) | русский перевод |
-| Cockpit Plus | [snorkmitzumi](https://github.com/snorkmitzumi/idrive-apps) | доработка для гибридов (масло, ОЖ, высоковольтная батарея, Sport Individual с Adaptive) |
-| Cockpit | [snorkmitzumi](https://github.com/snorkmitzumi/idrive-apps) (вкладки собраны из кода cauliflowermossgrape) | русский перевод |
-| System Monitor | [hexlay](https://github.com/hexlay/idrive7-system-monitor) (GPL-3.0-or-later; набор kit — cauliflowermossgrape, MIT) | русский перевод |
-| iDrive Monitor | [JustAnotherPU](https://github.com/JustAnotherPU/mgu-apps) (MIT) | русский перевод |
-| Поворотники на HUD | [asloocod](https://github.com/asloocod/bmw-mgu-apps-public) (MIT) | сдвиг пары влево и вправо, расстояние между стрелками, серая или белая не мигающая стрелка, английский интерфейс |
-| Side View и утилита Side View camera | [M850i-amn](https://github.com/M850i-amn/idrive7-apps) | русский перевод |
-| Набор kit, Ambient config, Live Data, Redline, Engine Config | [cauliflowermossgrape](https://github.com/cauliflowermossgrape/idrive7-apps) (MIT) | русские версии (недостающие строки, двуязычная сборка); Ambient config: Sport Individual с Adaptive. Код оттуда же использован в Cockpit (M Vitals, Virtual Dyno, Drag Timer, подсветка), как указано у Cockpit |
-| Автоматический выбор языка | [DarkMuse1](https://github.com/DarkMuse1/idrive7-apps-ru) (MIT) | подключён сборкой |
-| Утилиты `cluster-render`, `mgu-deploy` | [robertnisipeanu](https://github.com/robertnisipeanu/idrive-apps) | не входят, нужны для работы |
-
 ## Лицензия
 
-GPL-3.0 (как у Cluster+). Автор Cluster+ — chyiz; набор и приложения cauliflowermossgrape — Ambient config, Live Data, Redline, Engine Config (MIT); Cockpit — snorkmitzumi (PolyForm Noncommercial); System Monitor — hexlay (GPL-3.0-or-later); iDrive Monitor — JustAnotherPU (MIT); Side View — M850i-amn (MIT); русский перевод — shakhid. Подробнее — в разделе «Авторы» выше.
+GPL-3.0 (как у Cluster+). Автор Cluster+ — chyiz; набор и приложения cauliflowermossgrape — Ambient config, Live Data, Redline, Engine Config (MIT); Cockpit — snorkmitzumi (PolyForm Noncommercial); System Monitor — hexlay (GPL-3.0-or-later); iDrive Monitor — JustAnotherPU (MIT); Side View — M850i-amn (MIT); русский перевод — shakhid. Авторы и лицензии каждого приложения — в уведомлениях папок `third_party/` и в колонке «Основа» таблицы приложений.
