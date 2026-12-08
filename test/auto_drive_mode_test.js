@@ -1,0 +1,334 @@
+'use strict';
+/**
+ * test/auto_drive_mode_test.js - «Авто режим» (Auto Drive Mode 0.1.0): режим движения по скорости.
+ * Логика (apps/auto_drive_mode/logic.js) гоняется с поддельными часами и поддельной машиной; проверяются пороги и
+ * задержка, ручной выбор, повторы запроса, что ничего не делается вне состояния «готов ехать», что в машину уходит
+ * только запрос режима, и что app.json, подписи и словарь согласованы.
+ */
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.resolve(__dirname, '..');
+const APP = path.join(ROOT, 'apps', 'auto_drive_mode');
+const logic = require(path.join(APP, 'logic.js'));
+const view = require(path.join(APP, 'view.js'));
+const vstate = require(path.join(APP, 'vehiclestate.js'));
+const spec = JSON.parse(fs.readFileSync(path.join(APP, 'app.json'), 'utf8'));
+
+let passed = 0;
+function test(name, fn) {
+    try { fn(); passed++; console.log('ok   ' + name); } catch (e) { console.error('FAIL ' + name + '\n' + (e && e.stack || e)); process.exitCode = 1; }
+}
+
+const KMH = (v) => Math.round(v / 0.015625);     // statusCarSpeed2 raw
+const MODE = (name) => ({ actualValueModeDrivingExperience: name });
+
+/* a controller on a fake clock and a fake car: sent = the modes asked for; the car takes them unless `deaf` */
+function rig(settings, opts) {
+    opts = opts || {};
+    const cfg = Object.assign({ enabled: true, low: 'PHEV_HYBRID_STANDARD', high: 'PHEV_SPORT_INDIVIDUAL', up: 30, down: 25, delay: 2, manual: true, atStart: true }, settings);
+    let t = 100000;
+    const timers = [];
+    const sent = [], logs = [];
+    const r = { sent, logs, cfg, deaf: !!opts.deaf };
+    r.c = logic.createController({
+        get: (k) => cfg[k], now: () => t, log: (l) => logs.push(l), changed: () => {},
+        setTimeout: (fn, ms) => { const x = { fn, at: t + ms, live: true }; timers.push(x); return x; },
+        clearTimeout: (x) => { if (x) x.live = false; },
+        send: (m) => { sent.push(m); if (!r.deaf) r.later = m; return Promise.resolve(); },
+    });
+    /* time passes: due timers run in order; afterwards the car reports what it took */
+    r.wait = (ms) => {
+        const end = t + ms;
+        for (;;) {
+            const due = timers.filter((x) => x.live && x.at <= end).sort((a, b) => a.at - b.at)[0];
+            if (!due) break;
+            t = due.at; due.live = false; due.fn();
+            if (r.later) { const m = r.later; r.later = null; r.c.onMode(MODE(m)); }
+        }
+        t = end;
+    };
+    /* the car answers at once: what it was asked for is reported after each event */
+    const flush = () => { if (r.later) { const m = r.later; r.later = null; r.c.onMode(MODE(m)); } };
+    r.speed = (kmh) => { r.c.onSpeed({ speedVehicleCentreOfGravity: KMH(kmh) }); flush(); };
+    r.mode = (m) => { r.c.onMode(MODE(m)); flush(); };
+    r.state = (n) => { r.c.onState(n); flush(); };
+    /* the car starts: parked, then ready to drive, in Hybrid, standing, the settle time over */
+    r.drive = (mode) => {
+        r.state(2); r.mode(mode || 'PHEV_HYBRID_STANDARD'); r.speed(0); r.state(8); r.state(10); r.wait(10000);
+    };
+    return r;
+}
+
+test('the car\'s values: mode by name or number, speed in 1/64 km/h', () => {
+    assert.strictEqual(logic.modeOf(MODE('PHEV_SPORT_INDIVIDUAL')), 'PHEV_SPORT_INDIVIDUAL');
+    assert.strictEqual(logic.modeOf(MODE(16)), 'PHEV_SPORT_INDIVIDUAL');
+    assert.strictEqual(logic.modeOf(MODE(17)), 'PHEV_HYBRID_STANDARD');
+    assert.strictEqual(logic.modeOf(MODE('SIGNAL_UNBEFUELLT')), undefined);
+    assert.strictEqual(logic.modeOf(MODE('INITIALISIERUNG')), undefined);
+    assert.strictEqual(logic.modeOf({}), undefined);
+    assert.strictEqual(logic.speedOf({ speedVehicleCentreOfGravity: 64 * 30 }), 30);
+    assert.strictEqual(logic.speedOf({ speedVehicleCentreOfGravity: 65535 }), null);
+    assert.strictEqual(logic.speedOf({}), null);
+});
+
+test('the car\'s state: by value, or by the partial networks it keeps awake', () => {
+    assert.strictEqual(vstate.fromValue({ statusConditionVehicle: 'FAHREN' }), 10);
+    assert.strictEqual(vstate.fromValue({ statusConditionVehicle: 8 }), 8);
+    assert.strictEqual(vstate.fromValue({ controlBasePartialNetworks: 'KOM_FAHREN' }), 10);
+    assert.strictEqual(vstate.fromValue({ controlBasePartialNetworks: 'KEINE_KOMMUNIKATION' }), 1);
+    assert.strictEqual(vstate.fromValue({}), undefined);
+});
+
+test('up over the threshold: the high mode after the delay, not before', () => {
+    const r = rig();
+    r.drive();
+    r.speed(31);
+    r.wait(1900);
+    assert.deepStrictEqual(r.sent, []);
+    r.wait(200);
+    assert.deepStrictEqual(r.sent, ['PHEV_SPORT_INDIVIDUAL']);
+    assert.strictEqual(r.c.status().mode, 'PHEV_SPORT_INDIVIDUAL');
+    assert.strictEqual(r.c.status().last.kind, 'switched');
+});
+
+test('down under the threshold: back to the low mode; in between nothing changes', () => {
+    const r = rig();
+    r.drive();
+    r.speed(35); r.wait(2100);
+    r.speed(27); r.wait(10000);              // between 25 and 30: stays
+    assert.deepStrictEqual(r.sent, ['PHEV_SPORT_INDIVIDUAL']);
+    r.speed(24); r.wait(2100);
+    assert.deepStrictEqual(r.sent, ['PHEV_SPORT_INDIVIDUAL', 'PHEV_HYBRID_STANDARD']);
+});
+
+test('a wish that goes away within the delay sends nothing', () => {
+    const r = rig();
+    r.drive();
+    r.speed(33); r.wait(1000);
+    r.speed(20); r.wait(5000);
+    assert.deepStrictEqual(r.sent, []);
+    r.speed(33); r.wait(1000); r.speed(34); r.wait(1200);   // a new value over the threshold does not restart the delay
+    assert.deepStrictEqual(r.sent, ['PHEV_SPORT_INDIVIDUAL']);
+});
+
+test('delay 0 switches at once; the thresholds are the user\'s; down never above up', () => {
+    const r = rig({ delay: 0, up: 50, down: 40 });
+    r.drive();
+    r.speed(49); r.wait(100);
+    assert.deepStrictEqual(r.sent, []);
+    r.speed(50);
+    assert.deepStrictEqual(r.sent, ['PHEV_SPORT_INDIVIDUAL']);
+    const q = rig({ delay: 0, up: 20, down: 60 });     // down above up: taken as up
+    q.drive();
+    q.speed(21); assert.deepStrictEqual(q.sent, ['PHEV_SPORT_INDIVIDUAL']);
+    q.speed(19); assert.deepStrictEqual(q.sent, ['PHEV_SPORT_INDIVIDUAL', 'PHEV_HYBRID_STANDARD']);
+});
+
+test('the modes are the user\'s: Eco below, Sport above', () => {
+    const r = rig({ low: 'PHEV_HYBRID_ECO', high: 'PHEV_SPORT_STANDARD', atStart: false });
+    r.drive();
+    r.speed(40); r.wait(2100);
+    assert.deepStrictEqual(r.sent, ['PHEV_SPORT_STANDARD']);
+    r.speed(10); r.wait(2100);
+    assert.deepStrictEqual(r.sent, ['PHEV_SPORT_STANDARD', 'PHEV_HYBRID_ECO']);
+});
+
+test('at start: the low mode once when the car starts in the default; none when it is the default', () => {
+    const a = rig({ low: 'PHEV_ELECTRIC_STANDARD' });
+    a.drive();
+    assert.deepStrictEqual(a.sent, ['PHEV_ELECTRIC_STANDARD']);
+    const b = rig();
+    b.drive();
+    assert.deepStrictEqual(b.sent, []);
+    const c = rig({ low: 'PHEV_ELECTRIC_STANDARD', atStart: false });
+    c.drive(); c.speed(5); c.wait(5000);
+    assert.deepStrictEqual(c.sent, []);
+});
+
+test('at start: a mode chosen already (not the default) is left alone, and the speed rule too', () => {
+    const r = rig({ low: 'PHEV_ELECTRIC_STANDARD' });
+    r.drive('PHEV_SPORT_INDIVIDUAL');
+    r.speed(60); r.wait(5000); r.speed(5); r.wait(5000);
+    assert.deepStrictEqual(r.sent, []);
+    assert.strictEqual(r.c.status().manual, true);
+});
+
+test('after a long stand: every start sets the low mode again, a new drive cycle each time', () => {
+    const r = rig({ low: 'PHEV_HYBRID_ECO' });
+    r.drive();
+    assert.deepStrictEqual(r.sent, ['PHEV_HYBRID_ECO']);
+    r.state(12); r.state(2);                         // switched off, parked
+    r.mode('PHEV_HYBRID_STANDARD');                  // the car starts in Hybrid again
+    r.state(8); r.state(10); r.wait(10000);
+    assert.deepStrictEqual(r.sent, ['PHEV_HYBRID_ECO', 'PHEV_HYBRID_ECO']);
+});
+
+test('manual choice wins: the driver\'s mode is left alone until the next start', () => {
+    const r = rig();
+    r.drive();
+    r.speed(10);
+    r.mode('PHEV_SPORT_INDIVIDUAL');                 // the driver pressed the button
+    r.wait(5000); r.speed(60); r.wait(5000); r.speed(5); r.wait(5000);
+    assert.deepStrictEqual(r.sent, []);
+    assert.strictEqual(r.c.status().manual, true);
+    r.state(12); r.state(2); r.mode('PHEV_HYBRID_STANDARD'); r.state(8); r.state(10);   // next start: it works again
+    r.wait(10000);
+    r.speed(40); r.wait(2100);
+    assert.deepStrictEqual(r.sent, ['PHEV_SPORT_INDIVIDUAL']);
+});
+
+test('manual choice wins off: the speed rule goes on after the driver\'s choice', () => {
+    const r = rig({ manual: false });
+    r.drive();
+    r.speed(10);
+    r.mode('PHEV_SPORT_INDIVIDUAL');
+    r.wait(2100);
+    assert.deepStrictEqual(r.sent, ['PHEV_HYBRID_STANDARD']);
+});
+
+test('a mode the car reports in the first seconds is its start, not a choice', () => {
+    const r = rig();
+    r.state(2); r.mode('PHEV_ELECTRIC_STANDARD'); r.speed(0); r.state(8); r.state(10);
+    r.wait(1500); r.mode('PHEV_HYBRID_STANDARD');    // the car settles in Hybrid
+    r.wait(10000);
+    assert.strictEqual(r.c.status().manual, false);
+    r.speed(40); r.wait(2100);
+    assert.deepStrictEqual(r.sent, ['PHEV_SPORT_INDIVIDUAL']);
+});
+
+test('the car does not take it: three requests five seconds apart, then a pause of thirty', () => {
+    const r = rig({}, { deaf: true });
+    r.drive();
+    r.speed(40);
+    r.wait(2000);
+    assert.strictEqual(r.sent.length, 1);
+    r.wait(5000); assert.strictEqual(r.sent.length, 2);
+    r.wait(5000); assert.strictEqual(r.sent.length, 3);
+    r.wait(5000);
+    assert.strictEqual(r.sent.length, 3);
+    assert.strictEqual(r.c.status().last.kind, 'failed');
+    r.wait(20000); assert.strictEqual(r.sent.length, 3);       // still in the pause
+    r.wait(15000); assert.strictEqual(r.sent.length, 4);       // asks again after it
+});
+
+test('a request is dropped when the speed no longer wants it', () => {
+    const r = rig({}, { deaf: true });
+    r.drive();
+    r.speed(40); r.wait(2000);
+    assert.strictEqual(r.sent.length, 1);
+    r.speed(15);
+    r.wait(20000);
+    assert.strictEqual(r.sent.length, 1);
+});
+
+test('nothing outside "ready to drive": parked, starting, switching off, no state, no speed', () => {
+    const r = rig({ delay: 0 });
+    r.mode('PHEV_HYBRID_STANDARD'); r.speed(80);               // no state seen yet
+    assert.deepStrictEqual(r.sent, []);
+    r.state(5); r.speed(80); r.speed(0); r.speed(90);
+    r.state(8); r.speed(95);
+    assert.deepStrictEqual(r.sent, []);
+    r.state(10); r.wait(10000);                                // moving when it gets ready: the head unit started mid-drive
+    r.speed(100);
+    assert.deepStrictEqual(r.sent, ['PHEV_SPORT_INDIVIDUAL']);
+    r.state(12); r.speed(10); r.wait(10000);
+    assert.deepStrictEqual(r.sent, ['PHEV_SPORT_INDIVIDUAL']);
+    const q = rig({ delay: 0 });
+    q.drive(); q.c.onSpeed({ speedVehicleCentreOfGravity: 65535 });
+    assert.deepStrictEqual(q.sent, []);
+});
+
+test('a head unit that starts while the car is already moving does not run the start step', () => {
+    const r = rig({ low: 'PHEV_ELECTRIC_STANDARD' });
+    r.mode('PHEV_HYBRID_STANDARD'); r.speed(70); r.state(10); r.wait(10000);
+    assert.deepStrictEqual(r.sent, ['PHEV_SPORT_INDIVIDUAL']);   // only the speed rule, not the start step
+});
+
+test('not a plug-in hybrid, or disabled, or both modes the same: nothing', () => {
+    const a = rig({ delay: 0, low: 'PHEV_ELECTRIC_STANDARD' });
+    a.state(2); a.mode('COMFORT_STANDARD'); a.speed(0); a.state(8); a.state(10); a.wait(10000); a.speed(90);
+    assert.deepStrictEqual(a.sent, []);
+    const b = rig({ delay: 0, enabled: false });
+    b.drive(); b.speed(90);
+    assert.deepStrictEqual(b.sent, []);
+    const c = rig({ delay: 0, low: 'PHEV_SPORT_PLUS', high: 'PHEV_SPORT_PLUS', atStart: false });
+    c.drive(); c.speed(90);
+    assert.deepStrictEqual(c.sent, []);
+});
+
+test('a setting changed while driving takes effect', () => {
+    const r = rig({ up: 60 });
+    r.drive();
+    r.speed(40); r.wait(5000);
+    assert.deepStrictEqual(r.sent, []);
+    r.cfg.up = 35; r.c.reload(); r.wait(2100);
+    assert.deepStrictEqual(r.sent, ['PHEV_SPORT_INDIVIDUAL']);
+});
+
+test('the car is asked for a mode and nothing else, in the car\'s own request', () => {
+    const q = view.request('PHEV_SPORT_INDIVIDUAL');
+    assert.deepStrictEqual(Object.keys(q).sort(), ['operationSetupStartUpModusDrivingExperience', 'operationTargetModeDrivingExperience', 'operationUpdateTargetModusDrivingExperience']);
+    assert.strictEqual(q.operationTargetModeDrivingExperience, 'PHEV_SPORT_INDIVIDUAL');
+    const main = fs.readFileSync(path.join(APP, 'main.js'), 'utf8');
+    assert.strictEqual((main.match(/signals\.set\(/g) || []).length, 1, 'one write in the app');
+    assert.ok(/signals\.set\(fes\.proxy, 'fesVehicleDynamicSwitchHMI'/.test(main));
+    assert.ok(!/signals\.call\(|setInterval/.test(main + fs.readFileSync(path.join(APP, 'logic.js'), 'utf8')), 'no calls of its own, no polling');
+});
+
+test('the screen lines, in English and (with the language set) Russian', () => {
+    const st = { on: true, state: 10, mode: 'PHEV_HYBRID_STANDARD', phev: true, speed: 12, manual: false,
+        last: { kind: 'switched', mode: 'PHEV_SPORT_INDIVIDUAL', speed: 31 } };
+    assert.deepStrictEqual(view.statusLines(st), ['Mode: Hybrid, 12 km/h', 'Last: Sport Individual at 31 km/h']);
+    assert.strictEqual(view.statusLines(Object.assign({}, st, { on: false }))[0], 'Off');
+    assert.strictEqual(view.statusLines(Object.assign({}, st, { state: 2 }))[0], 'Waiting for the car to start');
+    assert.ok(/left alone/.test(view.statusLines(Object.assign({}, st, { manual: true }))[0]));
+    assert.strictEqual(view.statusLines(Object.assign({}, st, { last: null }))[1], '');
+});
+
+test('the mode names are the car\'s English ones, in Russian too', () => {
+    assert.strictEqual(view.NAMES_RU, undefined);
+    assert.strictEqual(view.NAMES.PHEV_HYBRID_ECO, 'Hybrid Eco Pro');
+    assert.strictEqual(view.NAMES.PHEV_SPORT_PLUS, 'Sport Plus / XtraBoost');
+    const words = fs.readFileSync(path.join(ROOT, 'ru', 'app_words.py'), 'utf8');
+    Object.keys(view.NAMES).forEach((m) => assert.ok(words.indexOf("'" + view.NAMES[m] + "': '" + view.NAMES[m] + "',") >= 0, m));
+});
+
+test('speeds: 1 km/h steps up to 40 (down also 0), then 5; saved values stay valid', () => {
+    const by = {}; spec.settings.forEach((s) => { by[s.key] = s; });
+    assert.deepStrictEqual(by.up.steps.slice(0, 4), [1, 2, 3, 4]);
+    assert.deepStrictEqual(by.down.steps.slice(0, 4), [0, 1, 2, 3]);
+    [by.up, by.down].forEach((s) => { assert.strictEqual(s.steps[s.steps.indexOf(40) + 1], 45); assert.strictEqual(s.steps[s.steps.length - 1], 120); });
+    [5, 15, 25, 30].forEach((v) => { assert.ok(by.up.steps.indexOf(v) >= 0 && by.down.steps.indexOf(v) >= 0, v); });
+});
+
+test('app.json: version, signals (one setter), settings and their defaults', () => {
+    assert.strictEqual(spec.id, 'auto_drive_mode');
+    assert.strictEqual(spec.version, '0.1.1');
+    assert.strictEqual(spec.autostart, true);
+    const w = [];
+    Object.keys(spec.signals).forEach((i) => Object.keys(spec.signals[i]).forEach((f) => { if (/w/.test(spec.signals[i][f]) && f[0] !== '_') w.push(i + '.' + f); }));
+    assert.deepStrictEqual(w, ['de.bmw.infotainment.drivingexcitement.FES.fesVehicleDynamicSwitchHMI']);
+    const by = {}; spec.settings.forEach((s) => { by[s.key] = s; });
+    assert.deepStrictEqual(Object.keys(by).sort(), ['atStart', 'delay', 'down', 'enabled', 'high', 'low', 'manual', 'up']);
+    ['low', 'high'].forEach((k) => by[k].options.forEach((o) => assert.ok(Object.keys(logic.MODES).some((n) => logic.MODES[n] === o[0]) && view.NAMES[o[0]] === o[1], o[0])));
+    assert.strictEqual(by.low.default, 'PHEV_HYBRID_STANDARD');
+    assert.strictEqual(by.high.default, 'PHEV_SPORT_INDIVIDUAL');
+    [by.up, by.down].forEach((s) => assert.ok(s.steps.indexOf(s.default) >= 0));
+    assert.ok(by.up.default > by.down.default);
+    assert.ok(by.delay.steps.indexOf(by.delay.default) >= 0);
+    assert.ok(/^[A-Z0-9]{4}$/.test(spec.loggingId));
+});
+
+test('release: the component is registered with its version and a Russian description', () => {
+    const rel = JSON.parse(fs.readFileSync(path.join(ROOT, 'release', 'extra_components.json'), 'utf8'));
+    const c = rel.components.find((x) => x.id === 'auto_drive_mode');
+    assert.ok(c, 'in extra_components.json');
+    assert.ok(/English: .*Русский: /.test(c.description));
+    const words = fs.readFileSync(path.join(ROOT, 'ru', 'app_words.py'), 'utf8');
+    assert.ok(words.indexOf(spec.description) >= 0, 'the description has its Russian line');
+    spec.settings.forEach((s) => assert.ok(words.indexOf("'" + s.label + "'") >= 0, 'ru: ' + s.label));
+});
+
+console.log(passed + ' tests passed');

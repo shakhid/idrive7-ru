@@ -4,6 +4,18 @@
 
 An [MGU Store](https://github.com/robertnisipeanu/mgu-store) source with apps for the BMW iDrive 7 head unit (MGU). The apps switch language by themselves: **Russian when the head unit is set to Russian, English otherwise** (live, no restart).
 
+## Auto Drive Mode (app 0.1.1)
+
+My own app for plug-in hybrids (made for my BMW 530e): it **switches the drive mode by speed**, for example Hybrid when you are slow and Sport Individual when you drive faster.
+
+* **Two modes of your choice**: low speed and high speed, from Hybrid, Hybrid Eco Pro, Hybrid Comfort, Electric, Electric Individual, Battery Control, Sport, Sport Individual and Sport Plus / XtraBoost (default: Hybrid and Sport Individual).
+* **Separate speeds for switching up and down**: 1 km/h steps up to 40, then 5 km/h (down can also be 0, then the low mode comes back only when the car has stopped). Default 30 and 25 km/h; the gap keeps the mode from flipping back and forth around one speed.
+* **Delay** 0 to 5 s: the speed has to hold that long before the mode changes.
+* **Sets your mode when the car starts**, for example after a long stand: the low speed mode is applied as soon as the car is ready to drive.
+* **Manual choice wins**: if you pick a mode yourself, the app leaves it alone until the next drive (can be switched off).
+* Works in the background from the start of the car, and only while the car is ready to drive: nothing is written when the car is off, nothing keeps it awake, the log is small and capped. The screen shows the current mode and the last switch.
+* English and Russian interface (Russian when the head unit is Russian); the mode names are the car's own English ones in both.
+
 ## Install
 
 1. In MGU Store: **Settings → Add source**, enter `shakhid/idrive7-ru`, channel **Releases**.
@@ -25,6 +37,7 @@ Apps in this repository by other authors, with a Russian translation added (Clus
 
 | Приложение | Версия | Основа |
 |---|---|---|
+| **Авто режим** — режим движения переключается по скорости (например Hybrid медленно, Sport Individual быстрее), мой собственный; выбор режимов и скоростей, задержка, режим при запуске машины | 0.1.1 | моё приложение |
 | **Cluster+** — приборка и HUD в стиле Stock+ | 0.9.4 | [chyiz/idrive7-cluster-plus](https://github.com/chyiz/idrive7-cluster-plus) 0.9.4 |
 | **Cockpit** — приборы, динамометр, сиденья, M View, поездки, подсветка (оригинал, русский перевод) | 3.1.7 | [snorkmitzumi/idrive-apps](https://github.com/snorkmitzumi/idrive-apps) 3.1.7 |
 | **Cockpit Plus** — Cockpit, доработанный мной: на «Движении» температуры масла и ОЖ вместо xDrive, ВВ-батарея (высоковольтная) гибрида вместо 48 В | 1.5.1 | [snorkmitzumi/idrive-apps](https://github.com/snorkmitzumi/idrive-apps) 3.1.7 |
@@ -32,8 +45,8 @@ Apps in this repository by other authors, with a Russian translation added (Clus
 | **iDrive Monitor** — нагрузка процессора и памяти головного устройства и уведомление, когда ресурсов не хватает | 1.0.6 | [JustAnotherPU/mgu-apps](https://github.com/JustAnotherPU/mgu-apps) 1.0.6 |
 | **Side View** — камера со стороны поворотника на приборке | 0.5.4 | [M850i-amn/idrive7-apps](https://github.com/M850i-amn/idrive7-apps) 0.5.4 |
 | **Настройка подсветки** (Ambient config) — любой цвет подсветки салона, анимации, свой вид для каждого режима движения | 2.8.13 | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) 2.8.13 |
-| **Живые данные** (Live Data) — живые данные блоков, бортовой компьютер, свои экраны, виджет | 1.2.15 | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) 1.2.15 |
-| **Redline** — тахометр, индикаторы переключения, HUD | 2.1.15 | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) 2.1.15 |
+| **Живые данные** (Live Data) — живые данные блоков, бортовой компьютер, свои экраны, виджет | 1.2.16 | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) 1.2.16 |
+| **Redline** — тахометр, индикаторы переключения, HUD | 2.1.16 | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) 2.1.16 |
 | **Настройка двигателя** (Engine Config) — заслонка выхлопа, карты двигателя BM3 / MHD | 0.9.25 | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) 0.9.25 |
 | **Поворотники на HUD** — стрелки поворотников на проекции; я добавил сдвиг пары влево и вправо, расстояние между стрелками и серую или белую не мигающую стрелку | 0.1.7, сервис 0.2.6 | [asloocod/bmw-mgu-apps-public](https://github.com/asloocod/bmw-mgu-apps-public) (автор asloocod) 0.1.2, сервис 0.2.3, дальше мои изменения |
 
@@ -46,6 +59,18 @@ Apps in this repository by other authors, with a Russian translation added (Clus
 Без интернета: `catalog.json` и `cluster_metrics.png` (релиз `catalog`) и нужный `<id>@<версия>.tgz` положить на USB в папку `mgu-repo/idrive7-ru/` и ставить из **MGU Store → USB**.
 
 **Язык.** Пакеты двуязычные: русский интерфейс включается, когда язык головного устройства русский, иначе английский (на лету, без перезапуска). Механизм взят у [DarkMuse1/idrive7-apps-ru](https://github.com/DarkMuse1/idrive7-apps-ru) (MIT).
+
+## Авто режим
+
+Моё приложение для подзаряжаемого гибрида (сделал под свою BMW 530e): **переключает режим движения по скорости**, например Hybrid на малой скорости и Sport Individual на большой.
+
+* **Два режима на выбор**: на низкой и на высокой скорости из списка Hybrid, Hybrid Eco Pro, Hybrid Comfort, Electric, Electric Individual, Battery Control, Sport, Sport Individual и Sport Plus / XtraBoost (по умолчанию Hybrid и Sport Individual).
+* **Отдельные скорости переключения вверх и вниз**: шаг 1 км/ч до 40, дальше 5 км/ч (вниз можно поставить и 0, тогда низкий режим вернётся, только когда машина остановилась). По умолчанию 30 и 25 км/ч; разрыв не даёт режиму прыгать туда-сюда около одной скорости.
+* **Задержка** от 0 до 5 с: скорость должна продержаться столько, прежде чем режим сменится.
+* **Ставит нужный режим при запуске машины**, например после долгого простоя: низкий режим включается, как только машина готова ехать.
+* **Ручной выбор главнее**: если режим выбран вручную, программа его не трогает до следующей поездки (можно выключить).
+* Работает в фоне с запуска машины и только пока машина готова ехать: при выключенной машине ничего не пишет и не мешает ей засыпать, лог маленький и ограничен по размеру. На экране видны текущий режим и последнее переключение.
+* Интерфейс на английском и русском (русский, когда язык головного устройства русский); названия режимов везде английские, как в машине.
 
 ## Поворотники на HUD
 
@@ -134,6 +159,7 @@ Apps in this repository by other authors, with a Russian translation added (Clus
 
 | Что | Автор оригинала | Что сделал shakhid |
 |---|---|---|
+| Авто режим | моё приложение (MIT) | всё приложение; запрос смены режима и номера режимов взяты по Battery Control из eDrive ([cauliflowermossgrape](https://github.com/cauliflowermossgrape/idrive7-apps), MIT) |
 | Cluster+ | [chyiz](https://github.com/chyiz/idrive7-cluster-plus) | русский перевод |
 | Cockpit Plus | [snorkmitzumi](https://github.com/snorkmitzumi/idrive-apps) | доработка для гибридов (масло, ОЖ, высоковольтная батарея, Sport Individual с Adaptive) |
 | Cockpit | [snorkmitzumi](https://github.com/snorkmitzumi/idrive-apps) (вкладки собраны из кода cauliflowermossgrape) | русский перевод |

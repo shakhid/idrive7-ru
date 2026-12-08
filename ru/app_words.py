@@ -32,4 +32,27 @@ VR_HUD_TURN = {
     "Turn signal arrows on the head-up display. • Move the arrows anywhere on the projection, with its own height for Sport. • Colour, size, and separate brightness for the flashing and the idle arrow. • Log recording and sending it to a phone.": "Стрелки поворотников на проекции. • Стрелки можно переместить в любое место проекции, для Sport своя высота. • Цвет, размер, отдельная яркость мигающей и неактивной стрелки. • Запись лога и передача его на телефон.",
 }
 
-APP_WORDS = {'ambient_config': AMBIENT_CONFIG, 'vr_hud_turn': VR_HUD_TURN}
+AUTO_DRIVE_MODE = {
+    'Auto Drive Mode': 'Авто режим',
+    'Enabled': 'Включено',
+    'Low speed mode': 'Режим на низкой скорости',
+    'High speed mode': 'Режим на высокой скорости',
+    'Switch up at, km/h': 'Скорость вверх, км/ч',
+    'Switch down at, km/h': 'Скорость вниз, км/ч',
+    'Delay, s': 'Задержка, с',
+    'Manual choice wins': 'Ручной выбор главнее',
+    'Set mode at start': 'Ставить режим при старте',
+    # the mode names stay the car's English ones (the kit's shared words would translate them)
+    'Hybrid': 'Hybrid',
+    'Hybrid Eco Pro': 'Hybrid Eco Pro',
+    'Hybrid Comfort': 'Hybrid Comfort',
+    'Electric': 'Electric',
+    'Electric Individual': 'Electric Individual',
+    'Battery Control': 'Battery Control',
+    'Sport': 'Sport',
+    'Sport Individual': 'Sport Individual',
+    'Sport Plus / XtraBoost': 'Sport Plus / XtraBoost',
+    "Switches the drive mode by speed. • Pick the low and high speed modes, for example Hybrid and Sport Individual. • Separate speeds for switching up and down, with a delay. • Sets your mode when the car starts.": "Переключает режим движения по скорости. • Выбор режимов для низкой и высокой скорости, например Hybrid и Sport Individual. • Отдельные скорости для переключения вверх и вниз, с задержкой. • Ставит нужный режим при запуске машины.",
+}
+
+APP_WORDS = {'ambient_config': AMBIENT_CONFIG, 'vr_hud_turn': VR_HUD_TURN, 'auto_drive_mode': AUTO_DRIVE_MODE}
