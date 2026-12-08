@@ -71,7 +71,8 @@ function createController(deps) {
     /* the mode the speed rule wants now, or null (nothing to do) */
     function wanted() {
         if (!on() || state !== 10 || !cycle || !phev || mode === undefined || speed === null) return null;
-        if (!cycle.startDone || (cycle.manual && manualWins())) return null;
+        // a moving car does not wait for the start step (it is for a car that stands at its start)
+        if ((!cycle.startDone && speed < 3) || (cycle.manual && manualWins())) return null;
         if (low() === high()) return null;
         if (speed >= up() && mode !== high()) return high();
         if (speed <= down() && mode === high()) return low();
@@ -193,6 +194,7 @@ function createController(deps) {
             const v = speedOf(payload);
             const before = speed === null ? null : Math.round(speed);
             speed = v === null ? null : Math.round(v);   // whole km/h as shown: a standing car reports 0.4, which is not '0 or less'
+            if (cycle && !cycle.startDone && speed !== null && speed >= 3) { cycle.startDone = true; log('moving already (' + speed + ' km/h): no start step'); }
             if ((v === null ? null : Math.round(v)) !== before) { evaluate(); deps.changed(); }
         },
         /* a setting changed */
