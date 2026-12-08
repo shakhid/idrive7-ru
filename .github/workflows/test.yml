@@ -53,7 +53,7 @@ jobs:
       - name: Auto Drive Mode test
         run: node test/auto_drive_mode_test.js
 
-      - name: Signal Finder tests
+      - name: Signal Finder Test tests
         run: node test/signal_finder_test.js
 
       - name: iDrive Monitor tests

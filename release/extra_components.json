@@ -192,7 +192,7 @@
     },
     {
       "id": "signal_finder",
-      "title": "Signal Finder",
+      "title": "Signal Finder Test",
       "build": {
         "python": "ru/build_auto.py",
         "sdkFlag": "--no-sdk",
@@ -204,7 +204,7 @@
         ],
         "output": "dist/{id}@{version}.tgz"
       },
-      "description": "English: Looks through the car's signal list for windows, sunroof, mirrors and closing, and writes what it finds to the log. Read only. Русский: Ищет в списке сигналов машины окна, люк, зеркала и закрытие и записывает найденное в лог. Только чтение."
+      "description": "English: A test program for the developer. Looks through the car's signal list for windows, sunroof, mirrors and closing, and writes what it finds to the log. Read only. • Open the app, then Settings > QR log. • Photograph the codes and send them. Русский: Тестовая программа для разработчика. Ищет в списке сигналов машины окна, люк, зеркала и закрытие и записывает найденное в лог. Только чтение. • Открой приложение, затем Настройки > QR log. • Сфотографируй коды и отправь их."
     }
   ],
   "removed": [

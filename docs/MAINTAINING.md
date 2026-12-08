@@ -108,6 +108,6 @@ test/ shared/ scripts/ bench/   тесты и вспомогательное
 
 * Исходники — `third_party/cauliflowermossgrape-apps/` (нужные части оригинала), доработка — `ru/apply_cmg.py` и `ru/cmg_translations.py`. Сборка: `python3 ru/build_auto.py third_party/cauliflowermossgrape-apps <id> --no-sdk`. Релиз: теги вида `<id>@<версия оригинала>` (например `ambient_config@2.8.13`, `live_data@1.2.16`, `redline@2.1.16`, `live_adjustments@0.9.25`); идентификаторы такие же, как у автора.
 
-## Signal Finder (signal_finder)
+## Signal Finder Test (signal_finder)
 
-Диагностика для поиска сигналов окон: читает каталог SOME/IP головного устройства (`/etc/oap/someip/someip-interfaces.json`) и пишет в лог строки про окна, люк, зеркала, закрытие и дождь, плюс все поля интерфейса `DoorsWindowsRoofMirrors` и список интерфейсов `body`. Только чтение, в машину ничего не пишет. Результат: Настройки > QR log, фото кодов. Исходники — `apps/signal_finder/`, тест `node test/signal_finder_test.js`, релиз: тег `signal_finder@0.1.0`.
+Тестовая программа для разработчика: диагностика для поиска сигналов окон: читает каталог SOME/IP головного устройства (`/etc/oap/someip/someip-interfaces.json`) и пишет в лог строки про окна, люк, зеркала, закрытие и дождь, плюс все поля интерфейса `DoorsWindowsRoofMirrors` и список интерфейсов `body`. Только чтение, в машину ничего не пишет. Результат: Настройки > QR log, фото кодов. Исходники — `apps/signal_finder/`, тест `node test/signal_finder_test.js`, релиз: тег `signal_finder@0.1.0`.

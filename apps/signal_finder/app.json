@@ -1,7 +1,7 @@
 {
   "id": "signal_finder",
-  "title": "Signal Finder",
-  "description": "Looks through the car's signal list for windows, sunroof, mirrors and closing, and writes what it finds to the log. Read only. • Open the app, then Settings > QR log. • Photograph the codes and send them.",
+  "title": "Signal Finder Test",
+  "description": "A test program for the developer. Looks through the car's signal list for windows, sunroof, mirrors and closing, and writes what it finds to the log. Read only. • Open the app, then Settings > QR log. • Photograph the codes and send them.",
   "version": "0.1.0",
   "autostart": false,
   "license": "MIT",
@@ -9,7 +9,7 @@
   "repoTitle": "GitHub Repository",
   "repoLink": "github.com/shakhid/idrive7-ru",
   "bundleNotices": [
-    "Signal Finder - MIT License. Copyright (c) 2026 shakhid (https://github.com/shakhid/idrive7-ru).",
+    "Signal Finder Test - MIT License. Copyright (c) 2026 shakhid (https://github.com/shakhid/idrive7-ru).",
     "",
     "Bundled runtime: kit/*: MIT License (cauliflowermossgrape/idrive7-apps)."
   ],
@@ -23,7 +23,7 @@
     {
       "name": "MAIN",
       "kind": "menu",
-      "title": "Signal Finder",
+      "title": "Signal Finder Test",
       "settings": true,
       "items": [
         ["text", "STATUS", ""],
