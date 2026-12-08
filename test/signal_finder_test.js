@@ -1,0 +1,30 @@
+'use strict';
+const assert = require('assert');
+const { search } = require('../apps/signal_finder/finder');
+
+const db = { interfaces: {
+    'de.bmw.body.DoorsWindowsRoofMirrors': {
+        fields: { CentralLockingSystemAndPanelStatus: { getter: 1, notifier: 1 }, statusWindowFL: { getter: 1, notifier: 1, setter: 1 } },
+        methods: [{ name: 'controlWindow' }], events: { windowMoved: {} } },
+    'de.bmw.infotainment.vehicle.Vehicle2': { fields: { statusCarSpeed2: { getter: 1 }, statusSunroofPosition: { notifier: 1 } }, methods: {}, events: [] },
+    'de.bmw.chassis.Steering': { fields: { angle: { getter: 1 } } },
+    'de.bmw.body.Light': { fields: { statusFunctionsIndicators: { notifier: 1 } } },
+} };
+
+const r = search(db);
+assert.strictEqual(r.total, 4);
+const t = r.lines.join('\n');
+assert(/# body\.DoorsWindowsRoofMirrors/.test(t), 'the doors interface is listed');
+assert(/F CentralLockingSystemAndPanelStatus rs/.test(t), 'all of its fields, keyword or not');
+assert(/F statusWindowFL rsw/.test(t) && /M controlWindow/.test(t) && /E windowMoved/.test(t));
+assert(/F statusSunroofPosition s/.test(t), 'a keyword field of another interface');
+assert(!/statusCarSpeed2/.test(t) && !/Steering/.test(t), 'no noise');
+assert(/# body interfaces/.test(t) && /body\.Light \(1f 0m 0e\)/.test(t), 'the body interfaces by name');
+// odd or empty catalogs do not throw
+assert.deepStrictEqual(search(null).lines, []);
+assert.deepStrictEqual(search({ interfaces: { x: null } }).lines, []);
+// a big one is cut
+const big = { interfaces: { 'de.bmw.body.Big': { fields: Object.fromEntries(Array.from({ length: 900 }, (_, i) => ['window' + i, { getter: 1 }])) } } };
+const b = search(big);
+assert(b.lines.length === 400 && b.truncated);
+console.log('signal_finder: tests passed');
