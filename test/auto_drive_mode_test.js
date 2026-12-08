@@ -347,7 +347,7 @@ test('speeds: 1 km/h steps up to 40 (down also 0), then 5; saved values stay val
 
 test('app.json: version, signals (one setter), settings and their defaults', () => {
     assert.strictEqual(spec.id, 'auto_drive_mode');
-    assert.strictEqual(spec.version, '0.1.4');
+    assert.strictEqual(spec.version, '0.1.5');
     assert.strictEqual(spec.autostart, true);
     const w = [];
     Object.keys(spec.signals).forEach((i) => Object.keys(spec.signals[i]).forEach((f) => { if (/w/.test(spec.signals[i][f]) && f[0] !== '_') w.push(i + '.' + f); }));
@@ -398,4 +398,22 @@ test('the speed rule compares whole km/h: 29.6 is 30 (up at 30)', () => {
     r.drive();
     r.speed(29.6); r.wait(2100);
     assert.deepStrictEqual(r.sent, ['PHEV_SPORT_INDIVIDUAL']);
+});
+
+test('delay: steps 0, 0.5, 1, 1.5, 2, 3, 4, 5; half a second works as half a second', () => {
+    const by = {}; spec.settings.forEach((s) => { by[s.key] = s; });
+    assert.deepStrictEqual(by.delay.steps, [0, 0.5, 1, 1.5, 2, 3, 4, 5]);
+    assert.ok(by.delay.steps.indexOf(by.delay.default) >= 0);
+    const r = rig({ delay: 0.5 });
+    r.drive();
+    r.speed(40); r.wait(400);
+    assert.deepStrictEqual(r.sent, []);               // not yet
+    r.wait(200);
+    assert.deepStrictEqual(r.sent, ['PHEV_SPORT_INDIVIDUAL']);
+    const s = rig({ delay: 1.5 });
+    s.drive();
+    s.speed(40); s.wait(1400);
+    assert.deepStrictEqual(s.sent, []);
+    s.wait(200);
+    assert.deepStrictEqual(s.sent, ['PHEV_SPORT_INDIVIDUAL']);
 });
