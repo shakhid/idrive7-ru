@@ -6,29 +6,25 @@ An [MGU Store](https://github.com/robertnisipeanu/mgu-store) source with apps fo
 
 ## Auto Drive Mode (app 0.1.5)
 
-My own app for plug-in hybrids (made for my BMW 530e): it **switches the drive mode by speed**, for example Hybrid when you are slow and Sport Individual when you drive faster.
+My own app for plug-in hybrids (made for my BMW 530e): it **switches the drive mode by speed**, for example Hybrid when slow and Sport Individual when faster.
 
-* **Two modes of your choice**: low speed and high speed, from Hybrid, Hybrid Eco Pro, Hybrid Comfort, Electric, Electric Individual, Battery Control, Sport, Sport Individual and Sport Plus / XtraBoost (default: Hybrid and Sport Individual).
-* **Separate speeds for switching up and down**: 1 km/h steps up to 40, then 5 km/h (down can also be 0, then the low mode comes back only when the car has stopped). Default 30 and 25 km/h; the gap keeps the mode from flipping back and forth around one speed.
-* **Delay** 0, 0.5, 1, 1.5, 2, 3, 4 or 5 s: the speed has to hold that long before the mode changes.
-* **Sets your mode when the car starts**, for example after a long stand: the low speed mode is applied as soon as the car is ready to drive.
-* **Manual choice wins**: if you pick a mode that is not one of your two (for example XtraBoost), the app leaves it alone until you are back in one of the two modes, or until the next drive. Going back to your low or high mode starts the speed rule again at once (can be switched off).
-* Works in the background from the start of the car, and only while the car is ready to drive: nothing is written when the car is off, nothing keeps it awake, and it writes no log of its own. The screen shows the current mode and the last switch.
-* English and Russian interface (Russian when the head unit is Russian); the mode names are the car's own English ones in both.
+* **Your two modes**: pick the low and the high speed mode from the car's list (default Hybrid and Sport Individual).
+* **Own speeds up and down**, in 1 km/h steps up to 40 (down can be 0 = only when stopped), and a **delay** of 0 to 5 s.
+* **Sets your mode when the car starts.**
+* **Manual choice wins**: a mode outside your two (for example XtraBoost) is left alone until you are back in one of them, or until the next drive.
+* Runs in the background, writes no log, doesn't keep the car awake. English and Russian.
 
 ## Turn signals on HUD (app 0.1.7 + service 0.2.6)
 
-Turn signal arrows on the head-up display, flashing in time with the car; both arrows on hazard lights; Sport has its own height so the arrows stay clear of the rev counter. **You can move the arrows to any place on the projection and choose their colour: green, white, yellow, orange or light blue** (plus brightness and size). Original by [asloocod](https://github.com/asloocod/bmw-mgu-apps-public) (MIT); I added:
+Turn signal arrows on the head-up display, flashing with the car. Original by [asloocod](https://github.com/asloocod/bmw-mgu-apps-public) (MIT); I added:
 
-* **Left / right**: moves both arrows together (−250 to +250 px), so the pair can go to either side;
-* **Wider / narrower**: sets the gap between the two arrows (10 to 340 px), so they can stand close together;
-* **Higher / lower**: up to +150 px, enough to put the pair in the top corner of the HUD;
-* **Gray / white arrow that is not flashing**: while a turn signal or the hazard lights are on, both arrows are shown, the flashing one in green over the other, which stays lit in gray (default) or white, or is switched off (setting **Idle arrow**, its brightness is set apart: **Idle arrow brightness**); with the signal off there are no arrows;
-* an **English interface** (the original is Russian only), including the log page for your phone.
+* **Left / right, wider / narrower, higher / lower**: place the pair anywhere on the projection, even in the top corner;
+* **Gray / white arrow that is not flashing** while a signal or hazard is on (its own brightness);
+* an **English interface** (the original is Russian only).
 
 <img src="docs/screenshots/hud_turn_signals.jpg" alt="Turn signals on HUD: both arrows shifted to the top right of the projection" width="420">
 
-The app (`vr_hud_turn`) installs the service (`vr-hud-turn`) with it; the service needs Cluster renderer 0.4.1 (`robertnisipeanu/idrive-apps`). Use "Show arrows" in the app to place the arrows: they light for 15 s when the car is parked.
+The app installs the service with it (needs Cluster renderer 0.4.1). "Show arrows" lights them for 15 s when parked.
 
 ## Cockpit Plus 1.5.1
 
@@ -96,28 +92,23 @@ Apps in this repository by other authors, with a Russian translation added (Clus
 
 Моё приложение для подзаряжаемого гибрида (сделал под свою BMW 530e): **переключает режим движения по скорости**, например Hybrid на малой скорости и Sport Individual на большой.
 
-* **Два режима на выбор**: на низкой и на высокой скорости из списка Hybrid, Hybrid Eco Pro, Hybrid Comfort, Electric, Electric Individual, Battery Control, Sport, Sport Individual и Sport Plus / XtraBoost (по умолчанию Hybrid и Sport Individual).
-* **Отдельные скорости переключения вверх и вниз**: шаг 1 км/ч до 40, дальше 5 км/ч (вниз можно поставить и 0, тогда низкий режим вернётся, только когда машина остановилась). По умолчанию 30 и 25 км/ч; разрыв не даёт режиму прыгать туда-сюда около одной скорости.
-* **Задержка** 0, 0,5, 1, 1,5, 2, 3, 4 или 5 с: скорость должна продержаться столько, прежде чем режим сменится.
-* **Ставит нужный режим при запуске машины**, например после долгого простоя: низкий режим включается, как только машина готова ехать.
-* **Ручной выбор главнее**: если выбран режим не из твоей пары (например XtraBoost), программа его не трогает, пока ты не вернёшься в один из двух режимов, или до следующей поездки. Возврат в низкий или высокий режим сразу включает правило по скорости (можно выключить).
-* Работает в фоне с запуска машины и только пока машина готова ехать: при выключенной машине ничего не пишет и не мешает ей засыпать, а собственного лога не ведёт. На экране видны текущий режим и последнее переключение.
-* Интерфейс на английском и русском (русский, когда язык головного устройства русский); названия режимов везде английские, как в машине.
+* **Два режима на выбор**: на низкой и на высокой скорости из списка машины (по умолчанию Hybrid и Sport Individual).
+* **Свои скорости вверх и вниз** с шагом 1 км/ч до 40 (вниз можно 0 = только на остановке) и **задержка** от 0 до 5 с.
+* **Ставит нужный режим при запуске машины.**
+* **Ручной выбор главнее**: режим вне твоей пары (например XtraBoost) не трогает, пока не вернёшься в один из двух режимов, или до следующей поездки.
+* Работает в фоне, лог не пишет, машине спать не мешает. Английский и русский.
 
 ## Поворотники на HUD
 
-Стрелки поворотников на проекции мигают в такт, при аварийке мигают обе. Автор оригинала — **asloocod** ([asloocod/bmw-mgu-apps-public](https://github.com/asloocod/bmw-mgu-apps-public), MIT). Это моя доработка, автору изменения не отправлялись.
+Стрелки поворотников на проекции мигают в такт машине. Автор оригинала — **asloocod** ([asloocod/bmw-mgu-apps-public](https://github.com/asloocod/bmw-mgu-apps-public), MIT). Это моя доработка, автору изменения не отправлялись. Добавил я:
 
-* **Влево / вправо** (−250…+250 px): обе стрелки двигаются вместе (добавил я).
-* **Шире / уже** (10…340 px): расстояние между стрелками, старые значения работают.
-* **Выше / ниже** до +150: пару можно поставить в верхний угол HUD.
-* **Неактивная стрелка** (добавил я): пока горит поворотник или аварийка, видны обе стрелки, мигающая зелёная поверх другой, которая горит серой (по умолчанию) или белой, или выключена; **Яркость неактивной стрелки** (100…10 %) задаётся отдельно. Когда поворотник выключен, стрелок нет.
-* Цвет на выбор (зелёный, белый, жёлтый, оранжевый, голубой), яркость, размер, своя высота для Sport.
-* **Английский интерфейс** (у автора только русский), в том числе страница лога на телефоне.
+* **Влево / вправо, шире / уже, выше / ниже**: пару стрелок можно поставить в любое место проекции, даже в верхний угол;
+* **Серую или белую не мигающую стрелку**, пока горит поворотник или аварийка (своя яркость);
+* **английский интерфейс** (у автора только русский).
 
 <img src="docs/screenshots/hud_turn_signals.jpg" alt="Поворотники на HUD: обе стрелки сдвинуты в верхний правый угол проекции" width="420">
 
-Приложение тянет за собой сервис `vr-hud-turn` (нужен Cluster renderer 0.4.1). Версии мои: приложение 0.1.7, сервис 0.2.6 (у оригинала 0.1.2 и 0.2.3).
+Приложение тянет за собой сервис (нужен Cluster renderer 0.4.1). «Показать стрелки» зажигает их на 15 с на стоянке. Версии мои: приложение 0.1.7, сервис 0.2.6 (у оригинала 0.1.2 и 0.2.3).
 
 ## Cockpit Plus
 
