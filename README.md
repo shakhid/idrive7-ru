@@ -174,13 +174,6 @@ Apps in this repository by other authors, with a Russian translation added (Clus
 
 Камера со стороны включённого поворотника в центре приборки (без поворотника — передняя). Автор оригинала — M850i-amn. Нужны камеры 360° (Surround View), `cluster-render` не ниже 0.5.3 и `mgu-deploy`; утилита Side View camera (GPL-3.0-or-later) ставится вместе с приложением.
 
-## Ambient config, Live Data, Redline, Engine Config
-
-Авторы — cauliflowermossgrape (MIT), версии как у автора. Русский словарь в оригинале уже есть (перевод Ивана, GitHub Fieldistor); добавлены недостающие строки. Названия в Магазине русские: Настройка подсветки, Живые данные, Redline, Настройка двигателя.
-
-* **Ambient config:** единственное отличие от оригинала, кроме перевода, — на гибридах Sport Individual входит в группу Adaptive и делит с ним цвет и анимацию (добавил я).
-* Ambient config и Engine Config пишут в блоки автомобиля: пользуйтесь осознанно, как и с оригиналом.
-
 ## Для разработчика
 
 Структура репозитория, сборка, перевод, тесты и выпуск версий — в [docs/MAINTAINING.md](docs/MAINTAINING.md).
