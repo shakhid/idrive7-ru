@@ -192,7 +192,7 @@ function createController(deps) {
         onSpeed(payload) {
             const v = speedOf(payload);
             const before = speed === null ? null : Math.round(speed);
-            speed = v;
+            speed = v === null ? null : Math.round(v);   // whole km/h as shown: a standing car reports 0.4, which is not '0 or less'
             if ((v === null ? null : Math.round(v)) !== before) { evaluate(); deps.changed(); }
         },
         /* a setting changed */

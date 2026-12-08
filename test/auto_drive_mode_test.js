@@ -347,7 +347,7 @@ test('speeds: 1 km/h steps up to 40 (down also 0), then 5; saved values stay val
 
 test('app.json: version, signals (one setter), settings and their defaults', () => {
     assert.strictEqual(spec.id, 'auto_drive_mode');
-    assert.strictEqual(spec.version, '0.1.3');
+    assert.strictEqual(spec.version, '0.1.4');
     assert.strictEqual(spec.autostart, true);
     const w = [];
     Object.keys(spec.signals).forEach((i) => Object.keys(spec.signals[i]).forEach((f) => { if (/w/.test(spec.signals[i][f]) && f[0] !== '_') w.push(i + '.' + f); }));
@@ -380,4 +380,22 @@ test('main.js: the app writes no log of its own (a silent log object, not the ki
     assert.ok(/const \{ settings, signals \} = bg;/.test(src));
     assert.ok(/const log = \{ error\(\) \{\}, warn\(\) \{\}, info\(\) \{\}, debug\(\) \{\} \};/.test(src));
     assert.ok(!/bg\.log|, log, signals/.test(src));
+});
+
+test('Switch down at 0: a standing car that reports 0.4 km/h counts as stopped (whole km/h, as shown)', () => {
+    const r = rig({ down: 0 });
+    r.drive();
+    r.speed(40); r.wait(2100);
+    assert.deepStrictEqual(r.sent, ['PHEV_SPORT_INDIVIDUAL']);
+    r.speed(3); r.wait(2100); r.speed(0.6); r.wait(2100);      // 0.6 shows as 1 km/h: still moving
+    assert.deepStrictEqual(r.sent, ['PHEV_SPORT_INDIVIDUAL']);
+    r.speed(0.4); r.wait(2100);                                 // shows as 0: stopped
+    assert.deepStrictEqual(r.sent, ['PHEV_SPORT_INDIVIDUAL', 'PHEV_HYBRID_STANDARD']);
+});
+
+test('the speed rule compares whole km/h: 29.6 is 30 (up at 30)', () => {
+    const r = rig();
+    r.drive();
+    r.speed(29.6); r.wait(2100);
+    assert.deepStrictEqual(r.sent, ['PHEV_SPORT_INDIVIDUAL']);
 });
