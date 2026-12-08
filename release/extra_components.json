@@ -189,6 +189,22 @@
         "output": "dist/{id}@{version}.tgz"
       },
       "description": "English: Switches the drive mode by speed. • Pick the low and high speed modes, for example Hybrid and Sport Individual. • Separate speeds for switching up and down, with a delay. • Sets your mode when the car starts. • A mode you pick yourself is left alone until you are back in one of the two. Русский: Переключает режим движения по скорости. • Выбор режимов для низкой и высокой скорости, например Hybrid и Sport Individual. • Отдельные скорости для переключения вверх и вниз, с задержкой. • Ставит нужный режим при запуске машины. • Режим, выбранный вручную, не трогает, пока ты не вернёшься в один из двух."
+    },
+    {
+      "id": "signal_finder",
+      "title": "Signal Finder Test",
+      "build": {
+        "python": "ru/build_auto.py",
+        "sdkFlag": "--no-sdk",
+        "args": [
+          "third_party/cauliflowermossgrape-idrive7-apps",
+          "{id}",
+          "--app-root",
+          "."
+        ],
+        "output": "dist/{id}@{version}.tgz"
+      },
+      "description": "English: A test program for the developer. Looks through the car's signal list for windows, sunroof, mirrors and closing, and writes what it finds to the log. Read only. • Open the app, then Settings > QR log. • Photograph the codes and send them. Русский: Тестовая программа для разработчика. Ищет в списке сигналов машины окна, люк, зеркала и закрытие и записывает найденное в лог. Только чтение. • Открой приложение, затем Настройки > QR log. • Сфотографируй коды и отправь их."
     }
   ],
   "removed": [
