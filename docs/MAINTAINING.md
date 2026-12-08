@@ -65,6 +65,16 @@ test/ shared/ scripts/ bench/   тесты и вспомогательное
 
 Мои изменения (серая / белая не мигающая стрелка) уже в `tools/vr-hud-turn` и `apps/vr_hud_turn`: при обновлении оригинала переносить их заново (диф с `UPSTREAM_COMMIT`). Тесты: `node test/hud_turn_test.js`.
 
+## Авто режим (auto_drive_mode)
+
+Моё приложение для подзаряжаемого гибрида: режим движения по скорости (например Hybrid ниже порога, Sport Individual выше). Один пакет без сервиса, `autostart`: работает в фоне с запуска машины, экран нужен только для настроек.
+
+* Исходники — `apps/auto_drive_mode/`: `logic.js` (решения: пороги, задержка, ручной выбор, повторы; без кода машины, гоняется на поддельных часах), `vehiclestate.js` (состояние машины, только чтение), `view.js` (строки экрана и запрос режима), `main.js` (подписки на скорость, режим и состояние, запись режима).
+* В машину пишется только `fesVehicleDynamicSwitchHMI` (штатный переключатель режимов, так же как Battery Control в eDrive); запрос и номера режимов — по `batterycontrol.js` из idrive7-apps (MIT). Ничего не делается, пока машина не «готова ехать» (состояние 10); таймеров-опросов нет.
+* Сборка: `python3 ru/build_auto.py third_party/cauliflowermossgrape-idrive7-apps auto_drive_mode --app-root . --no-sdk`. Релиз: тег `auto_drive_mode@0.1.0`. Тесты: `node test/auto_drive_mode_test.js`.
+* Подписи экрана и описание Магазина — на английском в `app.json`, русские — в `ru/app_words.py` (`AUTO_DRIVE_MODE`); строки состояния собирает `view.js` по языку машины.
+* README и описание на GitHub дописать после проверки в машине.
+
 ## Cockpit Plus
 
 * Исходники — `third_party/snorkmitzumi-idrive-apps/apps/cockpit_plus/`, перевод — в `ru/cockpit_translations.py` (общий с Cockpit).
