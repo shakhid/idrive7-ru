@@ -86,15 +86,25 @@ const TARGETS = [
     ['Efficiencytainment', ['drivingBehavior']],
     ['FES', ['fesDriveStrategy', 'fesDriveDynamics', 'fesDisplay', 'fesInterior']],
 ];
+/** a catalog type in one short line: the value names of an enum, the member names of a struct (nested types by name) */
+function brief(d) {
+    if (!d || typeof d !== 'object') return String(d);
+    const en = d.items || d.enumerators;
+    let s;
+    if (en && typeof en === 'object') s = 'enum ' + (Array.isArray(en) ? en.map((e) => (e && e.name) || e) : Object.keys(en)).join(',');
+    else if (Array.isArray(d.members)) s = 'struct ' + d.members.map((m) => (m && m.name) + (m && m.dataRef ? ':' + last(m.dataRef) : '')).join(', ');
+    else s = json(d);
+    return s.length > 360 ? s.slice(0, 360) + '...' : s;
+}
 /**
- * detail(db) -> lines: the catalog's own description of those fields (what they are: type, direction) and of the
- * types they use (the structure and the value lists), as the catalog has them. Read only.
+ * detail(db) -> lines: what the catalog says about those fields, short: the field and the types it uses (the value
+ * names of an enum, the members of a struct), one type per entry. Read only.
  */
 function detail(db, targets) {
     const root = db && typeof db === 'object' ? db : {};
     const ifaces = root.interfaces && typeof root.interfaces === 'object' ? root.interfaces : {};
     const lines = [];
-    const add = (s) => { wrap(s).forEach((l) => { if (lines.length < 400) lines.push(l); }); };
+    const add = (s) => { wrap(s).forEach((l) => { if (lines.length < 250) lines.push(l); }); };
     const seen = {};
     for (const [name, fieldNames] of targets || TARGETS) {
         for (const iface of Object.keys(ifaces).sort()) {
@@ -103,15 +113,14 @@ function detail(db, targets) {
             for (const fn of fieldNames) {
                 const f = u.fields && u.fields[fn];
                 if (!f) { add('# ' + name + '.' + fn + ': not in the catalog'); continue; }
-                add('# ' + name + '.' + fn);
-                add(json(f));
                 const queue = refsOf(f);
+                add('# ' + name + '.' + fn + ' ' + access(f) + (queue.length ? ' : ' + queue.map(last).join(',') : ' ' + json(f)));
                 for (let i = 0; i < queue.length && i < 12; i++) {
                     const ref = queue[i];
                     if (seen[ref]) continue;
                     seen[ref] = true;
                     const d = findDef(root, ref);
-                    add('T ' + ref.split('.').pop() + ' ' + (d ? json(d) : '(not found)'));
+                    add('T ' + last(ref) + ' ' + (d ? brief(d) : '(not found)'));
                     if (d) refsOf(d).forEach((r) => { if (queue.indexOf(r) < 0) queue.push(r); });
                 }
             }
