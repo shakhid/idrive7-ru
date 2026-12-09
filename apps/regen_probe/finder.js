@@ -10,8 +10,8 @@
 const KEY = /(recup|rekup|regen|segel|sail|coast|schub|schlepp|drag|decel|verzoeger|dynamicswitch|drivingexcitement|efficien|hybrid|ecopro|eco_pro|energyflow|brake)/i;
 const NOISE = /^(SettingsDriverAssistanceFunctions|KombiIF|ConditionBasedServicesLegacy)$/;   // writable, but about something else
 const MAX_LINES = 240;
-const PAGE = 6;
-const WIDTH = 44;
+const PAGE = 12;
+const WIDTH = 84;
 
 const pages = (lines) => { const out = []; for (let i = 0; i < lines.length; i += PAGE) out.push(lines.slice(i, i + PAGE)); return out.length ? out : [[]]; };
 const last = (iface) => String(iface).split('.').pop();

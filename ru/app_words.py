@@ -58,8 +58,10 @@ AUTO_DRIVE_MODE = {
 REGEN_PROBE = {
     'Regen Probe': 'Regen Probe',
     'Next page': 'Следующая страница',
+    'Previous page': 'Предыдущая страница',
     'Switch': 'Переключить',
-    "A test program for the developer. Looks through the car's signal list for recuperation, coasting (sailing) and drive-mode signals and shows which of them can only be read and which can be set, a page at a time, what the catalog says about the settable ones, and the few such values the car reports live. Reads only: it asks the car for nothing and writes nothing to it. • Open the app. • Switch the pages and photograph them.": 'Тестовая программа для разработчика. Ищет в списке сигналов машины рекуперацию, парусение (накат) и режимы движения и показывает, какие из них можно только читать, а какие — задавать, по страницам, что о задаваемых полях говорит каталог, а также несколько таких значений вживую. Только чтение: ничего не просит у машины и ничего в неё не пишет. • Открой приложение. • Листай страницы и фотографируй.',
+    'Size': 'Размер',
+    "A test program for the developer. Looks through the car's signal list for recuperation, coasting (sailing) and drive-mode signals and shows which of them can only be read and which can be set, what the catalog says about the settable ones, and the few such values the car reports live. The QR page puts the whole report into a few QR codes: take a photo of each and send the photos. Reads only: it asks the car for nothing and writes nothing to it. • Open the app. • Switch to the QR page and photograph the codes.": 'Тестовая программа для разработчика. Ищет в списке сигналов машины рекуперацию, парусение (накат) и режимы движения и показывает, какие из них можно только читать, а какие — задавать, что о задаваемых полях говорит каталог, а также несколько таких значений вживую. Страница QR складывает весь отчёт в несколько QR-кодов: сфотографируй каждый и пришли фото. Только чтение: ничего не просит у машины и ничего в неё не пишет. • Открой приложение. • Перейди на страницу QR и сфотографируй коды.',
 }
 
 APP_WORDS = {'ambient_config': AMBIENT_CONFIG, 'vr_hud_turn': VR_HUD_TURN, 'auto_drive_mode': AUTO_DRIVE_MODE, 'regen_probe': REGEN_PROBE}

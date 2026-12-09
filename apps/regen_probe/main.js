@@ -1,16 +1,21 @@
 'use strict';
 /*
- * regen_probe - "Regen Probe": reads the head unit's own list of car signals and shows, a page at a time (Next page),
- * which ones are about recuperation, coasting (sailing) and the drive modes, and which of them an app may only read and
- * which it may set or call. It also shows the few values of that kind the car reports, live. It reads a file and
- * subscribes to values; it asks the car for nothing and writes nothing to it. A diagnostic for finding out whether
- * "no recuperation when the foot is off the pedal" can be asked of the car at all.
+ * regen_probe - "Regen Probe": reads the head unit's own list of car signals and shows, a page at a time, which ones
+ * are about recuperation, coasting (sailing) and the drive modes, and which of them an app may only read and which it
+ * may set or call; what the catalog says about the settable ones; and the few values of that kind the car reports, live.
+ * The QR page puts the whole report into QR codes (the kit's QR log: kit/runtime/qrlog.js) for phone photos;
+ * kit/tools/qrlog_decode.py turns the photos back into the text.
+ * It reads a file and subscribes to values; it asks the car for nothing and writes nothing to it. A diagnostic for
+ * finding out whether "no recuperation when the foot is off the pedal" can be asked of the car at all.
  */
 const fs = require('fs');
 const mgu = require('./kit/mgu');
+const qr = require('./kit/qr');
+const qrlog = require('./kit/qrlog');
 const { scan, detail, pages, eventLines, services } = require('./finder');
 
 const CATALOG = process.env.MGU_SOMEIP_CATALOG || '/etc/oap/someip/someip-interfaces.json';
+const VERSION = '0.3.0';
 // what the live view subscribes to (read only): the sailing state, the recuperation display, the driving mode
 const LIVE = [
     { iface: 'de.bmw.infotainment.drivingexcitement.Efficiencytainment', fields: ['statusPowerTrainSailing', 'statusPowerRelativRecuperation'] },
@@ -18,9 +23,10 @@ const LIVE = [
 ];
 const MAX_EVENTS = 40;
 const SHOWN = ['statusPowerTrainSailing', 'statusPowerRelativRecuperation', 'statusFESVehicleDynamicSwitchHMI'];
-const ROWS = ['L1', 'L2', 'L3', 'L4', 'L5', 'L6'];
-const NAMES = ['writable. Switch', 'fields. Switch', 'interfaces. Switch', 'details. Switch', 'live values. Switch', 'services. Switch'];
-const LIVE_VIEW = 4;
+const SECTIONS = ['Writable', 'Fields', 'Interfaces', 'Details', 'Live values', 'Services', 'QR codes'];
+const LIVE_VIEW = 4, QR_VIEW = 6;
+const W = 1600, H = 520, PITCH = 33, TOP = 112, LINES = 12;
+const SIZES = ['large', 'medium', 'small'];
 
 let catalog = null;
 const instanceOf = (iface) => {
@@ -66,9 +72,9 @@ function background(bg) {
         return bg.signals.watch(it.iface, instanceOf(it.iface), handlers, bg.log)
             .then((sub) => { subs[it.iface] = sub || null; if (sub && sub.error) events.unshift(['no ' + it.iface.split('.').pop() + ': ' + String(sub.error).slice(0, 60)]); });
     }).catch((e) => events.unshift(['watch: ' + String(e && e.message || e).slice(0, 80)])), Promise.resolve());
-    // the latest value of each field on top (the mode as a short line, not the whole status), then what changed, newest first
     return {
         result: () => result,
+        // the latest value of each field on top (the mode as a short line, not the whole status), then what changed, newest first
         live: () => {
             const out = [];
             SHOWN.forEach((n) => {
@@ -86,23 +92,62 @@ function background(bg) {
 mgu.run({
     background,
     async start(ctx) {
-        const { ui } = ctx;
+        const { ui, log } = ctx;
         const r = ctx.background.result();
         const none = (t) => [t];
-        const sets = () => [pages(r.writable.length ? r.writable : none('(nothing writable found)')), pages(r.fields.length ? r.fields : none('(no matching fields)')),
-            pages(r.ifaces.length ? r.ifaces : none('(no matching interfaces)')), pages(r.details), pages(ctx.background.live().length ? ctx.background.live() : none('(no values yet)')), pages(ctx.background.services())];
-        let m = 0, n = 0;
-        const show = async () => {
-            const pg = sets()[m];
-            if (n >= pg.length) n = 0;
-            const rows = pg[n];
-            for (let i = 0; i < ROWS.length; i++) await ui.text(ROWS[i], rows[i] || '');
-            await ui.text('NEXT', r.error ? 'No catalog' : 'Next page ' + (n + 1) + '/' + pg.length);
-            await ui.text('MODE', 'Now: ' + NAMES[m]);
-        };
-        ui.onClick('NEXT', async () => { n = (n + 1) % sets()[m].length; await show(); return null; });
-        ui.onClick('MODE', async () => { m = (m + 1) % NAMES.length; n = 0; await show(); return null; });
-        ctx.background.setListener(() => { if (m === LIVE_VIEW && n === 0) show().catch(() => {}); });
-        await show();
+        const lines = (m) => [r.writable.length ? r.writable : none('(nothing writable found)'), r.fields.length ? r.fields : none('(no matching fields)'),
+            r.ifaces.length ? r.ifaces : none('(no matching interfaces)'), r.details, ctx.background.live(), ctx.background.services()][m];
+        /* the whole report as text, for the QR codes: every section, the lines as on the screen */
+        const report = () => [].concat(...SECTIONS.slice(0, QR_VIEW).map((n, m) => ['== ' + n].concat(lines(m)))).join('\n');
+        let m = 0, n = 0, size = 1, qrList = null, qrCodes = {}, dirty = true;
+        const qrLoad = () => { qrList = qrlog.pages(report(), SIZES[size], 'regen_probe ' + VERSION); qrCodes = {}; n = Math.min(n, qrList.length - 1); };
+        const pageCount = () => (m === QR_VIEW ? (qrList ? qrList.length : 1) : Math.max(1, Math.ceil(lines(m).length / LINES)));
+
+        function drawQr(cv, t) {
+            if (!qrList) qrLoad();
+            const ver = qrlog.SIZES[SIZES[size]].version;
+            const q = qrCodes[n] || (qrCodes[n] = qr.encode(qrList[n], { version: ver, ecl: 'L' }));
+            // as big as the page allows, black on white with its quiet zone (4 modules), each module a whole number of screen pixels
+            const box = H - 100, sc = cv.textScale || 1, cnt = q.size + 8;
+            const dev = Math.max(1, Math.floor(box * sc / cnt)), side = dev * cnt / sc;
+            const x0 = 40, y0 = 88;
+            const ox = Math.round((x0 + (box - side) / 2) * sc), oy = Math.round((y0 + (box - side) / 2) * sc);
+            const at = (o, k) => (o + k * dev) / sc;
+            cv.fillRect(at(ox, 0), at(oy, 0), side, side, '#ffffff');
+            for (let y = 0; y < q.size; y++) {
+                for (let x = 0; x < q.size;) {
+                    if (!q.get(x, y)) { x++; continue; }
+                    let e = x;
+                    while (e < q.size && q.get(e, y)) e++;
+                    cv.fillRect(at(ox, x + 4), at(oy, y + 4), (e - x) * dev / sc, dev / sc, '#000000');
+                    x = e;
+                }
+            }
+            const tx = x0 + box + 60;
+            cv.text('Page ' + (n + 1) + ' of ' + qrList.length, tx, 150, 34, t.text, { font: 'bold' });
+            ['Photograph every page (QR code) and send', 'the photos. Page 1 has the newest lines.', '', 'Next page / Previous page: turn the page.', 'Size: large is the easiest to scan,', 'small holds the most text per code.'].forEach((h, i) => cv.text(h, tx, 206 + i * 34, 24, t.dim));
+            cv.text('Size: ' + SIZES[size], tx, 440, 28, t.accent, { font: 'bold' });
+        }
+
+        async function render() {
+            const t = ctx.theme();
+            const cv = ctx.canvas(W, H).clear(t.bg);
+            cv.text('Regen Probe', 40, 52, 34, t.text, { font: 'bold' });
+            cv.text(SECTIONS[m] + '   ' + (n + 1) + '/' + pageCount(), W - 40, 52, 30, t.accent, { align: 'right', font: 'bold' });
+            cv.fillRect(24, 68, W - 48, 2, t.tick);
+            if (m === QR_VIEW) drawQr(cv, t);
+            else lines(m).slice(n * LINES, (n + 1) * LINES).forEach((l, i) => cv.text(l, 40, TOP + i * PITCH, 25, t.text));
+            await ui.image('MAIN_GFX', cv);
+            dirty = false;
+        }
+        const go = () => { dirty = true; return render(); };
+        ui.onClick('BTN_NEXT', () => { n = (n + 1) % pageCount(); return go(); });
+        ui.onClick('BTN_PREV', () => { n = (n + pageCount() - 1) % pageCount(); return go(); });
+        ui.onClick('BTN_MODE', () => { m = (m + 1) % SECTIONS.length; n = 0; if (m === QR_VIEW) qrLoad(); return go(); });
+        ui.onClick('BTN_SIZE', () => { size = (size + 1) % SIZES.length; if (m === QR_VIEW) { n = 0; qrLoad(); } return go(); });
+        ctx.background.setListener(() => { if (m === LIVE_VIEW) dirty = true; });
+        // redraws only when something changed (a button, or a new live value on the live page)
+        ctx.loop('MAIN', 4, () => (dirty ? render() : null));
+        render().then(() => log.info('first frame done')).catch((e) => log.warn('first render: ' + e));
     },
 });

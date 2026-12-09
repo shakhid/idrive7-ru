@@ -5,6 +5,8 @@ const path = require('path');
 const { scan, detail, pages, eventLines, services } = require('../apps/regen_probe/finder');
 const spec = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'apps', 'regen_probe', 'app.json'), 'utf8'));
 const main = fs.readFileSync(path.join(__dirname, '..', 'apps', 'regen_probe', 'main.js'), 'utf8');
+assert.strictEqual(spec.screens[0].kind, 'canvas');
+assert(/qrlog\.pages\(/.test(main) && /qr\.encode\(/.test(main), 'the report goes into QR codes');
 
 const db = { interfaces: {
     'de.bmw.infotainment.drivingexcitement.Efficiencytainment': { fields: { statusPowerTrainSailing: { getter: 1, notifier: 1 }, statusPowerRelativRecuperation: { notifier: 1 } }, methods: {} },
@@ -38,11 +40,11 @@ assert.deepStrictEqual(noisy.writable, []);
 assert.deepStrictEqual(scan(null).writable, []);
 assert.deepStrictEqual(scan({ interfaces: { x: null } }).fields, []);
 assert.deepStrictEqual(pages([]), [[]]);
-assert.strictEqual(pages(['a', 'b', 'c', 'd', 'e', 'f', 'g']).length, 2);
+assert.strictEqual(pages(Array.from({ length: 13 }, (_, i) => 'l' + i)).length, 2);
 assert(eventLines('12:00:00', 'x', { a: 1 }).join('').indexOf('{"a":1}') > 0);
 assert(services({ 'de.bmw.a.B': { available: true }, 'de.bmw.a.C': null }).join().includes('B: available'));
 // read only: nothing is written or called, no write permission is asked for
-assert(!/\.call\(|\bsend\b|setter|signals\.set|write\(/.test(main.replace(/\/\*[\s\S]*?\*\//, '')), 'main.js does not write to the car');
+assert(!/\.call\(|\.send\(|\.set\(|signals\.set|\.write\(|writeFile/.test(main.replace(/\/\*[\s\S]*?\*\//, '')), 'main.js does not write to the car');
 Object.values(spec.signals).forEach((sig) => Object.keys(sig).filter((k) => k[0] !== '_').forEach((k) => assert(!/w/.test(sig[k]), k + ' must not ask for write access')));
 assert.strictEqual(spec.id, 'regen_probe');
 console.log('regen probe: ok');
