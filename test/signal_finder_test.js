@@ -106,3 +106,11 @@ console.log('signal_finder: tests passed');
     assert(moveCall({ interfaces: { 'de.bmw.body.windowmaster.WindowLifter': { methods: { moveWindow: { inputs: [{ name: 'windowId' }] } } } } }, 'DRIVER', 1).error);
     console.log('signal_finder: move tests passed');
 }
+{
+    const { detail } = require('../apps/signal_finder/finder');
+    const db = { interfaces: { 'de.bmw.body.windowmaster.WindowLifter': { fields: { a: {} } }, 'de.bmw.body.windowmaster.WindowLifterMaster': { fields: { windowComfortEntry: { setter: { id: 1 } } } } } };
+    const m = detail(db, /windowmaster\.WindowLifterMaster$/).join('\n'), l = detail(db, /windowmaster\.WindowLifter$/).join('\n');
+    assert(/windowComfortEntry/.test(m) && !/# body.windowmaster.WindowLifter\n/.test(m), m);
+    assert(/# body.windowmaster.WindowLifter/.test(l) && !/windowComfortEntry/.test(l), l);
+    console.log('signal_finder: master/lifter detail tests passed');
+}

@@ -34,6 +34,8 @@ function scan(log) {
     catalog = db;
     const r = search(db);
     r.detail = detail(db);
+    r.master = detail(db, /windowmaster\.WindowLifterMaster$/);   // the second window interface alone, short
+    r.lifter = detail(db, /windowmaster\.WindowLifter$/);         // the first one alone: moveWindow and its types
     log.info('catalog: ' + r.total + ' interfaces, ' + r.lines.length + ' lines' + (r.truncated ? ' (cut)' : '') + ', ' + r.detail.length + ' detail lines');
     return r;
 }
@@ -83,10 +85,10 @@ mgu.run({
     async start(ctx) {
         const { ui } = ctx;
         const r = ctx.background.result();
-        const sets = () => [pages(r.detail || []), pages(r.lines), pages(ctx.background.live().length ? ctx.background.live() : ['(no values yet: press a window switch)'])];
+        const sets = () => [pages(r.detail || []), pages(r.lines), pages(ctx.background.live().length ? ctx.background.live() : ['(no values yet: press a window switch)']), pages(r.master || []), pages(r.lifter || [])];
         let m = 2, n = 0;
         let num = 0, all = false;                                  // the command number and the window picked for Send                                          // 2: the live values first
-        const NAMES = ['window lifter details. Switch', 'search. Switch', 'live values. Switch'];
+        const NAMES = ['window lifter details. Switch', 'search. Switch', 'live values. Switch', 'second lifter. Switch', 'first lifter. Switch'];
         const show = async () => {
             const pg = sets()[m];
             if (n >= pg.length) n = 0;
@@ -101,7 +103,7 @@ mgu.run({
         ui.onClick('NUM', async () => { num = (num + 1) % 6; await show(); return null; });
         ui.onClick('TARGET', async () => { all = !all; await show(); return null; });
         ui.onClick('SEND', async () => { m = 2; n = 0; await show(); await ctx.background.send(all ? 'ALL_WINDOWS' : 'DRIVER', num); await show(); return null; });
-        ui.onClick('MODE', async () => { m = (m + 1) % 3; n = 0; await show(); return null; });
+        ui.onClick('MODE', async () => { m = (m + 1) % 5; n = 0; await show(); return null; });
         ctx.background.setListener(() => { if (m === 2 && n === 0) show().catch(() => {}); });
         await show();
     },
