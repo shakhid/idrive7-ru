@@ -2208,5 +2208,7 @@
   "SINCE START": "С СТАРТА",
   "SINCE REFUEL": "С ЗАПРАВКИ",
   "SINCE CHARGE": "С ЗАРЯДКИ",
-  "SINCE FACTORY": "С ЗАВОДА"
+  "SINCE FACTORY": "С ЗАВОДА",
+  "AVG SPEED": "СР. СКОРОСТЬ",
+  "AVG SPEED ZONE": "ЗОНА СР. СКОРОСТИ"
 }
