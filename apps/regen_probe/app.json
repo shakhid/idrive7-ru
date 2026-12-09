@@ -1,8 +1,8 @@
 {
   "id": "regen_probe",
   "title": "Regen Probe",
-  "description": "A test program for the developer. Looks through the car's signal list for recuperation, coasting (sailing) and drive-mode signals and shows which of them can only be read and which can be set, a page at a time, and the few such values the car reports live. Reads only: it asks the car for nothing and writes nothing to it. • Open the app. • Switch the pages and photograph them.",
-  "version": "0.1.0",
+  "description": "A test program for the developer. Looks through the car's signal list for recuperation, coasting (sailing) and drive-mode signals and shows which of them can only be read and which can be set, a page at a time, what the catalog says about the settable ones, and the few such values the car reports live. Reads only: it asks the car for nothing and writes nothing to it. • Open the app. • Switch the pages and photograph them.",
+  "version": "0.2.0",
   "autostart": false,
   "license": "MIT",
   "vendor": "custom",

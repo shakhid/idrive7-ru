@@ -2,7 +2,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
-const { scan, pages, eventLines, services } = require('../apps/regen_probe/finder');
+const { scan, detail, pages, eventLines, services } = require('../apps/regen_probe/finder');
 const spec = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'apps', 'regen_probe', 'app.json'), 'utf8'));
 const main = fs.readFileSync(path.join(__dirname, '..', 'apps', 'regen_probe', 'main.js'), 'utf8');
 
@@ -22,6 +22,18 @@ assert(!/other/.test(w) && !/statusPowerTrainSailing/.test(w), 'read-only fields
 assert(/# Efficiencytainment\nF statusPowerTrainSailing rs/.test(f) && /# Recuperation\nF recuperationLevel rw/.test(f), 'matching fields with access');
 assert(!/Vehicle2|Light/.test(f + w + i), 'no noise');
 assert(/Recuperation 2f 1w 1m/.test(i));
+// the details of the candidate fields, with the types they use
+const db2 = { interfaces: {
+    'de.bmw.infotainment.drivingexcitement.Efficiencytainment2': { fields: { efficientModeConfiguration: { getter: 1, setter: 1, dataRef: 'de.bmw.x.types.EffCfg' } } },
+    'de.bmw.infotainment.drivingexcitement.FES': { fields: { fesDriveStrategy: { setter: 1, dataRef: 'de.bmw.x.types.Strategy' } } },
+}, typeCollections: { 'de.bmw.x.types': { EffCfg: { type: 'struct', members: [{ name: 'mode', dataRef: 'de.bmw.x.types.Mode' }] }, Mode: { type: 'enum', items: { A: 1, B: 2 } }, Strategy: { type: 'enum', items: { COAST: 0, REGEN: 1 } } } } };
+const dt = detail(db2).join('\n').replace(/\n  /g, '');   // lines wrapped for the screen
+assert(/# Efficiencytainment2.efficientModeConfiguration/.test(dt) && /T EffCfg /.test(dt) && /T Mode /.test(dt) && /COAST/.test(dt), 'fields, their types and the types those use');
+assert(/fesDriveDynamics: not in the catalog/.test(dt), 'a missing field is said so');
+assert.deepStrictEqual(detail(null), ['(none of those fields in the catalog)']);
+// noisy writable interfaces are left out of the writable list
+const noisy = scan({ interfaces: { 'de.bmw.x.SettingsDriverAssistanceFunctions': { fields: { settingEfficientGap: { setter: 1 } } } } });
+assert.deepStrictEqual(noisy.writable, []);
 // odd or empty catalogs do not throw
 assert.deepStrictEqual(scan(null).writable, []);
 assert.deepStrictEqual(scan({ interfaces: { x: null } }).fields, []);

@@ -8,7 +8,7 @@
  */
 const fs = require('fs');
 const mgu = require('./kit/mgu');
-const { scan, pages, eventLines, services } = require('./finder');
+const { scan, detail, pages, eventLines, services } = require('./finder');
 
 const CATALOG = process.env.MGU_SOMEIP_CATALOG || '/etc/oap/someip/someip-interfaces.json';
 // what the live view subscribes to (read only): the sailing state, the recuperation display, the driving mode
@@ -16,9 +16,11 @@ const LIVE = [
     { iface: 'de.bmw.infotainment.drivingexcitement.Efficiencytainment', fields: ['statusPowerTrainSailing', 'statusPowerRelativRecuperation'] },
     { iface: 'de.bmw.infotainment.drivingexcitement.FES', fields: ['statusFESVehicleDynamicSwitchHMI'] },
 ];
-const MAX_EVENTS = 60;
+const MAX_EVENTS = 40;
+const SHOWN = ['statusPowerTrainSailing', 'statusPowerRelativRecuperation', 'statusFESVehicleDynamicSwitchHMI'];
 const ROWS = ['L1', 'L2', 'L3', 'L4', 'L5', 'L6'];
-const NAMES = ['writable. Switch', 'fields. Switch', 'interfaces. Switch', 'live values. Switch', 'services. Switch'];
+const NAMES = ['writable. Switch', 'fields. Switch', 'interfaces. Switch', 'details. Switch', 'live values. Switch', 'services. Switch'];
+const LIVE_VIEW = 4;
 
 let catalog = null;
 const instanceOf = (iface) => {
@@ -31,10 +33,11 @@ function load(log) {
     let db;
     try { db = JSON.parse(fs.readFileSync(CATALOG, 'utf8')); } catch (e) {
         log.warn('catalog: ' + (e && e.message || e));
-        return { total: 0, writable: [], fields: [], ifaces: [], error: String(e && e.message || e) };
+        return { total: 0, writable: [], fields: [], ifaces: [], details: ['(no catalog)'], error: String(e && e.message || e) };
     }
     catalog = db;
     const r = scan(db);
+    r.details = detail(db);
     log.info('catalog: ' + r.total + ' interfaces, ' + r.writable.length + ' writable lines, ' + r.fields.length + ' field lines');
     return r;
 }
@@ -45,24 +48,36 @@ function background(bg) {
     const lastValue = {};         // the car repeats itself, the screen shows a change once
     let listener = null;
     const subs = {};
+    const latest = {};            // the latest value of each field
     const handler = (name) => (v) => {
         const key = JSON.stringify(v);
         if (lastValue[name] === key) return;
         lastValue[name] = key;
-        events.unshift(eventLines(new Date().toTimeString().slice(0, 8), name, v));
-        if (events.length > MAX_EVENTS) events.pop();
+        if (name !== 'statusFESVehicleDynamicSwitchHMI') {   // the mode is shown on top; its long status would push the rest out
+            events.unshift(eventLines(new Date().toTimeString().slice(0, 8), name, v));
+            if (events.length > MAX_EVENTS) events.pop();
+        }
         if (listener) { try { listener(); } catch (e) { /* the screen is gone */ } }
     };
     // read only: subscribes to the values; asks the car for nothing. One interface at a time.
     LIVE.reduce((p, it) => p.then(() => {
         const handlers = {};
-        it.fields.forEach((f) => { handlers[f] = handler(f); });
+        it.fields.forEach((f) => { handlers[f] = (v) => { latest[f] = v; handler(f)(v); }; });
         return bg.signals.watch(it.iface, instanceOf(it.iface), handlers, bg.log)
             .then((sub) => { subs[it.iface] = sub || null; if (sub && sub.error) events.unshift(['no ' + it.iface.split('.').pop() + ': ' + String(sub.error).slice(0, 60)]); });
     }).catch((e) => events.unshift(['watch: ' + String(e && e.message || e).slice(0, 80)])), Promise.resolve());
+    // the latest value of each field on top (the mode as a short line, not the whole status), then what changed, newest first
     return {
         result: () => result,
-        live: () => [].concat(...events),
+        live: () => {
+            const out = [];
+            SHOWN.forEach((n) => {
+                const v = latest[n];
+                if (n === 'statusFESVehicleDynamicSwitchHMI' && v && typeof v === 'object') out.push(...eventLines('now', 'mode', { actual: v.actualValueModeDrivingExperience, display: v.displayModeDrivingExperience }));
+                else out.push(...eventLines('now', n, v === undefined ? '-' : v));
+            });
+            return out.concat(['-- changes, newest first:'], [].concat(...events));
+        },
         services: () => services(LIVE.reduce((o, it) => { o[it.iface] = subs[it.iface]; return o; }, {})),
         setListener: (fn) => { listener = fn; },
     };
@@ -75,7 +90,7 @@ mgu.run({
         const r = ctx.background.result();
         const none = (t) => [t];
         const sets = () => [pages(r.writable.length ? r.writable : none('(nothing writable found)')), pages(r.fields.length ? r.fields : none('(no matching fields)')),
-            pages(r.ifaces.length ? r.ifaces : none('(no matching interfaces)')), pages(ctx.background.live().length ? ctx.background.live() : none('(no values yet: drive a little)')), pages(ctx.background.services())];
+            pages(r.ifaces.length ? r.ifaces : none('(no matching interfaces)')), pages(r.details), pages(ctx.background.live().length ? ctx.background.live() : none('(no values yet)')), pages(ctx.background.services())];
         let m = 0, n = 0;
         const show = async () => {
             const pg = sets()[m];
@@ -87,7 +102,7 @@ mgu.run({
         };
         ui.onClick('NEXT', async () => { n = (n + 1) % sets()[m].length; await show(); return null; });
         ui.onClick('MODE', async () => { m = (m + 1) % NAMES.length; n = 0; await show(); return null; });
-        ctx.background.setListener(() => { if (m === 3 && n === 0) show().catch(() => {}); });
+        ctx.background.setListener(() => { if (m === LIVE_VIEW && n === 0) show().catch(() => {}); });
         await show();
     },
 });

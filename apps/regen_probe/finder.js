@@ -8,6 +8,7 @@
  * methods and events are a list of { name } or an object keyed by name; both are accepted.
  */
 const KEY = /(recup|rekup|regen|segel|sail|coast|schub|schlepp|drag|decel|verzoeger|dynamicswitch|drivingexcitement|efficien|hybrid|ecopro|eco_pro|energyflow|brake)/i;
+const NOISE = /^(SettingsDriverAssistanceFunctions|KombiIF|ConditionBasedServicesLegacy)$/;   // writable, but about something else
 const MAX_LINES = 240;
 const PAGE = 6;
 const WIDTH = 44;
@@ -46,10 +47,77 @@ function scan(db) {
             const wl = [];
             w.forEach((n) => wl.push('W ' + n + ' ' + access(u.fields[n])));
             ms.forEach((n) => wl.push('M ' + n));
-            if (wl.length) { put(writable, '# ' + last(iface)); wl.forEach((l) => put(writable, l)); }
+            if (wl.length && !NOISE.test(last(iface))) { put(writable, '# ' + last(iface)); wl.forEach((l) => put(writable, l)); }
         }
     }
     return { total: Object.keys(ifaces).length, writable, fields, ifaces: list.slice(0, MAX_LINES) };
+}
+
+/* where the catalog defines a type: the first object (up to depth 6) that has the type as a key, or is named so */
+function findDef(root, ref) {
+    const lastName = ref.split('.').pop();
+    const queue = [{ v: root, depth: 0 }];
+    let seen = 0;
+    while (queue.length && seen++ < 200000) {
+        const { v, depth } = queue.shift();
+        if (!v || typeof v !== 'object' || depth > 6) continue;
+        for (const k of Object.keys(v)) {
+            if (k === ref || k === lastName) return v[k];
+            const c = v[k];
+            if (c && typeof c === 'object') {
+                if (!Array.isArray(v) && (c.name === lastName || c.name === ref)) return c;
+                queue.push({ v: c, depth: depth + 1 });
+            }
+        }
+    }
+    return null;
+}
+const refsOf = (x, out) => {
+    out = out || [];
+    if (x && typeof x === 'object') for (const k of Object.keys(x)) {
+        if (k === 'dataRef' && typeof x[k] === 'string' && out.indexOf(x[k]) < 0) out.push(x[k]);
+        else refsOf(x[k], out);
+    }
+    return out;
+};
+// the fields that may be the ones to ask the car for less recuperation / coasting: interface -> field names
+const TARGETS = [
+    ['Efficiencytainment2', ['efficientModeConfiguration', 'socHoldConfiguration']],
+    ['Efficiencytainment', ['drivingBehavior']],
+    ['FES', ['fesDriveStrategy', 'fesDriveDynamics', 'fesDisplay', 'fesInterior']],
+];
+/**
+ * detail(db) -> lines: the catalog's own description of those fields (what they are: type, direction) and of the
+ * types they use (the structure and the value lists), as the catalog has them. Read only.
+ */
+function detail(db, targets) {
+    const root = db && typeof db === 'object' ? db : {};
+    const ifaces = root.interfaces && typeof root.interfaces === 'object' ? root.interfaces : {};
+    const lines = [];
+    const add = (s) => { wrap(s).forEach((l) => { if (lines.length < 400) lines.push(l); }); };
+    const seen = {};
+    for (const [name, fieldNames] of targets || TARGETS) {
+        for (const iface of Object.keys(ifaces).sort()) {
+            if (last(iface) !== name) continue;
+            const u = ifaces[iface] || {};
+            for (const fn of fieldNames) {
+                const f = u.fields && u.fields[fn];
+                if (!f) { add('# ' + name + '.' + fn + ': not in the catalog'); continue; }
+                add('# ' + name + '.' + fn);
+                add(json(f));
+                const queue = refsOf(f);
+                for (let i = 0; i < queue.length && i < 12; i++) {
+                    const ref = queue[i];
+                    if (seen[ref]) continue;
+                    seen[ref] = true;
+                    const d = findDef(root, ref);
+                    add('T ' + ref.split('.').pop() + ' ' + (d ? json(d) : '(not found)'));
+                    if (d) refsOf(d).forEach((r) => { if (queue.indexOf(r) < 0) queue.push(r); });
+                }
+            }
+        }
+    }
+    return lines.length ? lines : ['(none of those fields in the catalog)'];
 }
 
 const json = (x) => { try { return JSON.stringify(x); } catch (e) { return String(x); } };
@@ -69,4 +137,4 @@ function services(subs) {
     return out.length ? out : ['(no services yet)'];
 }
 
-module.exports = { scan, pages, eventLines, services, KEY, PAGE };
+module.exports = { scan, detail, findDef, TARGETS, pages, eventLines, services, KEY, PAGE };
