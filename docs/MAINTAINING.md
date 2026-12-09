@@ -18,6 +18,8 @@ third_party/            копии оригиналов авторов (с их 
   m850i-amn-idrive7-apps/              Side View и amn-sideview-cam
   cauliflowermossgrape-apps/           Ambient config, Live Data, Redline, Engine Config
   asloocod-mgu-apps/                   Поворотники на HUD (vr_hud_turn и сервис vr-hud-turn)
+  bimmer-lab-apps/                     Cluster Themes и HUD Widgets
+  eroobeeroo-idrive7-cluster-info/     Cluster Centre, Cluster Info и Cluster Layouts
 ru/                     скрипты перевода (apply_*.py) и сборка с автоматическим языком
 release/                сборка каталога MGU Store
 docs/                   скриншоты
@@ -126,3 +128,11 @@ test/ shared/ scripts/ bench/   тесты и вспомогательное
 * `fesDriveStrategy` с флагом `w` принимается без ошибки, но «накат разрешён / запрещён» на накат в Hybrid не повлиял; флаг `rw` Store не принимает (`generateSomeipInterfaces`), читать поле нельзя;
 * QR-журнал (`kit/runtime/qrlog.js`) работает: фото/видео экрана расшифровываются `kit/tools/qrlog_decode.py`.
 Вывод: управлять рекуперацией при отпускании газа из головного устройства на этой машине найденными полями не получилось. Идея на потом: поле `socHoldConfiguration` (нужен другой способ его читать) и `MDrive.operationMHybrid`.
+
+## Cluster Themes, HUD Widgets, Cluster Centre, Cluster Info, Cluster Layouts
+
+* Исходники — копии оригиналов с ядром (kit) авторов, оно не меняется: `third_party/bimmer-lab-apps` (bimmer-lab/apps, MIT; Cluster Themes 0.19.11, HUD Widgets 0.15.10) и `third_party/eroobeeroo-idrive7-cluster-info` (eroobeeroo/idrive7-cluster-info, PolyForm Noncommercial: только некоммерческое использование; Centre 0.12.1, Info 1.6.11, Layouts 0.31.1). Коммит оригинала — в `UPSTREAM_COMMIT`.
+* Сборка: `python3 ru/build_source.py <id> --no-sdk` (результат в `dist/` набора). Скрипт собирает английский пакет штатным build.py автора, добавляет русские слова, кириллические шрифты (в `ru/source_apps`, по сборке DarkMuse1/idrive7-apps-ru, MIT) и делает пакет двуязычным (`ru/auto_language`).
+* Слова: `ru/source_apps/localization/<набор>/ru.json` плюс мои дополнения в `ru/source_words.py`. При новой версии оригинала: заменить `apps`, `kit`, `shared`, обновить `UPSTREAM_COMMIT`, запустить `python3 ru/check_source_words.py` (он перечислит строки настроек без перевода), добавить перевод в `ru/source_words.py`.
+* Релиз: теги `cluster_themes@0.19.11`, `idrive_hud_widgets@0.15.10`, `cluster_centre@0.12.1`, `cluster_info@1.6.11`, `cluster_layouts@0.31.1`. Требуется `cluster-render` (источник `robertnisipeanu/idrive-apps`).
+* Тесты авторов: `node kit/tools/test_runtime.js`, `test_cluster_info.js`, `test_cluster_info_overlay.js` в `third_party/eroobeeroo-idrive7-cluster-info`.
