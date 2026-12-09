@@ -46,3 +46,19 @@ console.log('signal_finder: tests passed');
     assert(Array.isArray(detail(null)) && detail(null).length === 1);
     console.log('signal_finder: detail tests passed');
 }
+
+// detail: the types the interface uses are looked up in the catalog
+{
+    const { detail } = require('../apps/signal_finder/finder');
+    const W = 'de.bmw.body.windowmastertypes.WindowMasterTypes.';
+    const db = { instanceIDs: {}, interfaces: { 'de.bmw.body.windowmaster.WindowLifter': {
+        methods: { moveWindow: { inputs: [{ dataRef: W + 'WindowIdType', name: 'windowId' }] } },
+        fields: { windowStatus: { dataRef: W + 'StatusType', notifier: { eventgroups: [1], id: 1, reliable: false } } } } },
+    types: { deep: { WindowIdType: { enumerators: { FL: 1, FR: 2 } } } } };
+    const t = detail(db).join('\n').replace(/\n  /g, '');   // a wrapped line joined again
+    assert(/T ~WindowIdType \{"enumerators":\{"FL":1,"FR":2\}\} @\/types\/deep\/WindowIdType/.test(t), t);
+    assert(/T ~StatusType \(not found/.test(t));
+    assert(!/reliable|eventgroups/.test(t), 'noise is cut');
+    assert(/F windowStatus \{"dataRef":"~StatusType"/.test(t));
+    console.log('signal_finder: type tests passed');
+}

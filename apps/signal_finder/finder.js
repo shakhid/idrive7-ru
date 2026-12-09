@@ -53,7 +53,30 @@ const wrap = (prefix, text) => {
     for (let i = 0; i < text.length; i += WIDTH) out.push((i ? '  ' : prefix) + text.slice(i, i + WIDTH));
     return out.length ? out : [prefix];
 };
-const json = (x) => { try { return JSON.stringify(x); } catch (e) { return String(x); } };
+const REF = /de\.bmw\.body\.windowmastertypes\.[A-Za-z0-9_.]+/g;
+// shorter on a small screen: the types' common prefix as ~, no "reliable":false
+const tight = (t) => t.replace(/de\.bmw\.body\.windowmastertypes\.WindowMasterTypes\./g, '~').replace(/,?"reliable":false/g, '').replace(/"eventgroups":\[1\],?/g, '');
+const json = (x) => { try { return tight(JSON.stringify(x)); } catch (e) { return String(x); } };
+
+/** where the catalog defines a type: the first object (up to depth 5) that has the type as a key, or is named so. */
+function findDef(root, ref) {
+    const last = ref.split('.').pop();
+    const queue = [{ v: root, path: '' }];
+    let seen = 0;
+    while (queue.length && seen++ < 200000) {
+        const { v, path } = queue.shift();
+        if (!v || typeof v !== 'object' || path.split('/').length > 6) continue;
+        for (const k of Object.keys(v)) {
+            if (k === ref || k === last) return { path: path + '/' + k, def: v[k] };
+            const c = v[k];
+            if (c && typeof c === 'object') {
+                if (!Array.isArray(v) && (c.name === last || c.name === ref)) return { path: path + '/' + k, def: c };
+                queue.push({ v: c, path: path + '/' + k });
+            }
+        }
+    }
+    return null;
+}
 
 /**
  * detail(db) -> lines: the catalog's own description of the window lifter interface (every field and method, as the
@@ -62,13 +85,14 @@ const json = (x) => { try { return JSON.stringify(x); } catch (e) { return Strin
 function detail(db, pattern) {
     const re = pattern || /windowmaster\.WindowLifter$/;
     const root = db && typeof db === 'object' ? db : {};
-    const lines = [];
+    const lines = [], refs = [];
     const add = (arr) => arr.forEach((l) => { if (lines.length < 240) lines.push(l); });
     add(wrap('keys: ', Object.keys(root).join(', ')));
     const ifaces = root.interfaces && typeof root.interfaces === 'object' ? root.interfaces : {};
     for (const iface of Object.keys(ifaces).sort()) {
         if (!re.test(iface)) continue;
         const u = ifaces[iface] || {};
+        (JSON.stringify(u).match(REF) || []).forEach((m) => { if (refs.indexOf(m) < 0) refs.push(m); });
         add(['# ' + short(iface)]);
         const inst = root.instanceIDs && root.instanceIDs[iface];
         if (inst !== undefined) add(wrap('instances: ', json(inst)));
@@ -80,6 +104,11 @@ function detail(db, pattern) {
                 v.forEach((e) => add(wrap(part[0].toUpperCase() + ' ' + (e && e.name) + ' ', json(e))));
             } else add(wrap(part + ': ', json(v)));
         }
+    }
+    // the types the interface uses, as the catalog defines them
+    for (const r of refs.slice(0, 20)) {
+        const f = findDef(root, r);
+        add(wrap('T ' + tight(r) + ' ', f ? json(f.def) + ' @' + f.path : '(not found in the catalog)'));
     }
     return lines;
 }
