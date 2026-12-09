@@ -82,17 +82,19 @@ function findDef(root, ref) {
  * detail(db) -> lines: the catalog's own description of the window lifter interface (every field and method, as the
  * catalog has it: the types of the parameters and the values), its instances, and the catalog's top-level keys.
  */
-function detail(db, pattern) {
+function detail(db, pattern, opts) {
+    const only = !!(opts && opts.typesOnly), cap = (opts && opts.cap) || 400;
     const re = pattern || /(windowmaster\.WindowLifter|windowmaster\.WindowLifterMaster|lsc\.LSCDataSink|doorsandwindows\.WindowsRoofMaster)$/;
     const root = db && typeof db === 'object' ? db : {};
     const lines = [], refs = [];
-    const add = (arr) => arr.forEach((l) => { if (lines.length < 400) lines.push(l); });
-    add(wrap('keys: ', Object.keys(root).join(', ')));
+    const add = (arr) => arr.forEach((l) => { if (lines.length < cap) lines.push(l); });
+    if (!only) add(wrap('keys: ', Object.keys(root).join(', ')));
     const ifaces = root.interfaces && typeof root.interfaces === 'object' ? root.interfaces : {};
     for (const iface of Object.keys(ifaces).sort()) {
         if (!re.test(iface)) continue;
         const u = ifaces[iface] || {};
         (JSON.stringify(u).match(REF) || []).forEach((m) => { if (refs.indexOf(m) < 0) refs.push(m); });
+        if (only) continue;
         add(['# ' + short(iface)]);
         const inst = root.instanceIDs && root.instanceIDs[iface];
         if (inst !== undefined) add(wrap('instances: ', json(inst)));
@@ -105,10 +107,15 @@ function detail(db, pattern) {
             } else add(wrap(part + ': ', json(v)));
         }
     }
-    // the types the interface uses, as the catalog defines them
-    for (const r of refs.slice(0, 20)) {
+    // the types the interface uses, as the catalog defines them, and the types those use (up to 60)
+    const seen = {};
+    for (let i = 0; i < refs.length && i < 60; i++) {
+        const r = refs[i];
+        if (seen[r]) continue;
+        seen[r] = true;
         const f = findDef(root, r);
         add(wrap('T ' + tight(r) + ' ', f ? json(f.def) + ' @' + f.path : '(not found in the catalog)'));
+        if (f) (JSON.stringify(f.def).match(REF) || []).forEach((m) => { if (refs.indexOf(m) < 0) refs.push(m); });
     }
     return lines;
 }

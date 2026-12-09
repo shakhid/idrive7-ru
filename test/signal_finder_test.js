@@ -114,3 +114,13 @@ console.log('signal_finder: tests passed');
     assert(/# body.windowmaster.WindowLifter/.test(l) && !/windowComfortEntry/.test(l), l);
     console.log('signal_finder: master/lifter detail tests passed');
 }
+{
+    const { detail } = require('../apps/signal_finder/finder');
+    const W = 'de.bmw.body.windowmastertypes.WindowMasterTypes.';
+    const db = { interfaces: { 'de.bmw.body.windowmaster.WindowLifterMaster': { methods: { moveWindow: { inputs: [{ dataRef: W + 'ControlStruct', name: 'windowControl' }] } } } },
+        datatypes: { [W + 'ControlStruct']: { members: [{ dataRef: W + 'IdEnum', name: 'windowId' }], type: 'struct' }, [W + 'IdEnum']: { items: { DRIVER: 0 }, type: 'enum' } } };
+    const t = detail(db, /WindowLifterMaster$/, { typesOnly: true, cap: 600 }).join('\n').replace(/\n  /g, '');
+    assert(/T ~ControlStruct /.test(t) && /T ~IdEnum \{"items":\{"DRIVER":0\}/.test(t), t);
+    assert(!/keys:|# body|moveWindow/.test(t), 'types only');
+    console.log('signal_finder: nested types tests passed');
+}

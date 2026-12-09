@@ -34,7 +34,7 @@ function scan(log) {
     catalog = db;
     const r = search(db);
     r.detail = detail(db);
-    r.master = detail(db, /windowmaster\.WindowLifterMaster$/);   // the second window interface alone, short
+    r.master = detail(db, /windowmaster\.WindowLifterMaster$/, { typesOnly: true, cap: 600 });   // the second window interface: only its types, nested ones too
     r.lifter = detail(db, /windowmaster\.WindowLifter$/);         // the first one alone: moveWindow and its types
     log.info('catalog: ' + r.total + ' interfaces, ' + r.lines.length + ' lines' + (r.truncated ? ' (cut)' : '') + ', ' + r.detail.length + ' detail lines');
     return r;
@@ -88,7 +88,7 @@ mgu.run({
         const sets = () => [pages(r.detail || []), pages(r.lines), pages(ctx.background.live().length ? ctx.background.live() : ['(no values yet: press a window switch)']), pages(r.master || []), pages(r.lifter || [])];
         let m = 2, n = 0;
         let num = 0, all = false;                                  // the command number and the window picked for Send                                          // 2: the live values first
-        const NAMES = ['window lifter details. Switch', 'search. Switch', 'live values. Switch', 'second lifter. Switch', 'first lifter. Switch'];
+        const NAMES = ['window lifter details. Switch', 'search. Switch', 'live values. Switch', 'second lifter types. Switch', 'first lifter. Switch'];
         const show = async () => {
             const pg = sets()[m];
             if (n >= pg.length) n = 0;
