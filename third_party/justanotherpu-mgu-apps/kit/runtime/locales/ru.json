@@ -2209,6 +2209,8 @@
   "SINCE REFUEL": "С ЗАПРАВКИ",
   "SINCE CHARGE": "С ЗАРЯДКИ",
   "SINCE FACTORY": "С ЗАВОДА",
+  "AVG SPEED": "СР. СКОРОСТЬ",
+  "AVG SPEED ZONE": "ЗОНА СР. СКОРОСТИ",
   "iDrive Monitor": "Монитор iDrive",
   "Test pop-up": "Проверить уведомление",
   "Pop-up when the iDrive is short of resources": "Уведомлять, когда iDrive не хватает ресурсов",
