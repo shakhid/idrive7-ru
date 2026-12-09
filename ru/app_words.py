@@ -55,16 +55,4 @@ AUTO_DRIVE_MODE = {
     "Switches the drive mode by speed. • Pick the low and high speed modes, for example Hybrid and Sport Individual. • Separate speeds for switching up and down, with a delay. • Sets your mode when the car starts. • A mode you pick yourself is left alone until you are back in one of the two.": "Переключает режим движения по скорости. • Выбор режимов для низкой и высокой скорости, например Hybrid и Sport Individual. • Отдельные скорости для переключения вверх и вниз, с задержкой. • Ставит нужный режим при запуске машины. • Режим, выбранный вручную, не трогает, пока ты не вернёшься в один из двух.",
 }
 
-SIGNAL_FINDER = {
-    'Signal Finder Test': 'Signal Finder Test',
-    'Next page': 'Следующая страница',
-    'Switch': 'Переключить',
-    'Position': 'Положение',
-    'Key': 'Ключ',
-    'inside': 'в салоне',
-    'near': 'рядом',
-    'Send': 'Отправить',
-    "A test program for the developer. Looks through the car's signal list for windows, sunroof and closing and shows what it finds, a page at a time, and the windows live: their movement and positions when you press a window switch. Reads only, except the Send button: it asks the driver's window to go to a position you pick. • Open the app. • Press a window switch and read the values.": "Тестовая программа для разработчика. Ищет в списке сигналов машины окна, люк и закрытие и показывает найденное по страницам, а также окна вживую: их движение и положение, когда нажимаешь кнопку окна. Только чтение, кроме кнопки «Отправить»: она просит окно водителя занять выбранное тобой положение. • Открой приложение. • Нажми кнопку окна и смотри значения.",
-}
-
-APP_WORDS = {'ambient_config': AMBIENT_CONFIG, 'vr_hud_turn': VR_HUD_TURN, 'auto_drive_mode': AUTO_DRIVE_MODE, 'signal_finder': SIGNAL_FINDER}
+APP_WORDS = {'ambient_config': AMBIENT_CONFIG, 'vr_hud_turn': VR_HUD_TURN, 'auto_drive_mode': AUTO_DRIVE_MODE}
