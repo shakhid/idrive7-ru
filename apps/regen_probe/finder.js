@@ -146,4 +146,4 @@ function services(subs) {
     return out.length ? out : ['(no services yet)'];
 }
 
-module.exports = { scan, detail, findDef, TARGETS, pages, eventLines, services, KEY, PAGE };
+module.exports = { scan, detail, findDef, refsOf, TARGETS, pages, eventLines, services, KEY, PAGE };

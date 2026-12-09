@@ -5,17 +5,20 @@
  * may set or call; what the catalog says about the settable ones; and the few values of that kind the car reports, live.
  * The QR page puts the whole report into QR codes (the kit's QR log: kit/runtime/qrlog.js) for phone photos;
  * kit/tools/qrlog_decode.py turns the photos back into the text.
- * It reads a file and subscribes to values; it asks the car for nothing and writes nothing to it. A diagnostic for
- * finding out whether "no recuperation when the foot is off the pedal" can be asked of the car at all.
+ * It reads a file and subscribes to values. Since 0.4 the "Test write" page can also send ONE value of the car's
+ * driving-strategy setting (sailing allowed / not allowed, Eco Pro sailing on / off) when the button is pressed;
+ * nothing is sent otherwise (writer.js). A diagnostic for finding out whether "no recuperation when the foot is off
+ * the pedal" can be asked of the car at all.
  */
 const fs = require('fs');
 const mgu = require('./kit/mgu');
 const qr = require('./kit/qr');
 const qrlog = require('./kit/qrlog');
 const { scan, detail, pages, eventLines, services } = require('./finder');
+const { build, OPTIONS, IFACE, FIELD } = require('./writer');
 
 const CATALOG = process.env.MGU_SOMEIP_CATALOG || '/etc/oap/someip/someip-interfaces.json';
-const VERSION = '0.3.1';
+const VERSION = '0.4.0';
 const AUTO_MS = 3000;     // the QR page's slide show: a page every 3 seconds, round and round
 // what the live view subscribes to (read only): the sailing state, the recuperation display, the driving mode
 const LIVE = [
@@ -24,8 +27,8 @@ const LIVE = [
 ];
 const MAX_EVENTS = 40;
 const SHOWN = ['statusPowerTrainSailing', 'statusPowerRelativRecuperation', 'statusFESVehicleDynamicSwitchHMI'];
-const SECTIONS = ['Writable', 'Fields', 'Interfaces', 'Details', 'Live values', 'Services', 'QR codes'];
-const LIVE_VIEW = 4, QR_VIEW = 6;
+const SECTIONS = ['Writable', 'Fields', 'Interfaces', 'Details', 'Live values', 'Services', 'QR codes', 'Test write'];
+const LIVE_VIEW = 4, QR_VIEW = 6, WRITE_VIEW = 7;
 const W = 1600, H = 520, PITCH = 33, TOP = 112, LINES = 12;
 const SIZES = ['large', 'medium', 'small'];
 
@@ -85,6 +88,15 @@ function background(bg) {
             });
             return out.concat(['-- changes, newest first:'], [].concat(...events));
         },
+        // one request, on the button only: the value built from the catalog, sent to the FES proxy
+        send: (i) => {
+            const opt = OPTIONS[i];
+            const b = build(catalog, opt);
+            if (!b.ok) return Promise.reject(new Error('not sent: ' + b.why));
+            const sub = subs[IFACE];
+            if (!sub || !sub.proxy || typeof bg.signals.set !== 'function') return Promise.reject(new Error('not sent: no FES proxy'));
+            return bg.signals.set(sub.proxy, FIELD, b.value, 4000);
+        },
         services: () => services(LIVE.reduce((o, it) => { o[it.iface] = subs[it.iface]; return o; }, {})),
         setListener: (fn) => { listener = fn; },
     };
@@ -96,13 +108,16 @@ mgu.run({
         const { ui, log } = ctx;
         const r = ctx.background.result();
         const none = (t) => [t];
-        const lines = (m) => [r.writable.length ? r.writable : none('(nothing writable found)'), r.fields.length ? r.fields : none('(no matching fields)'),
+        let sel = 0, sentLine = 'Pick a value, then press Send. Nothing is sent before that.';
+        const writeLines = () => ['Sends one value of ' + FIELD + ' (the rest: "no change").', 'Next / Previous pick the value, Send sends it.'].concat(
+            OPTIONS.map((o, i) => (i === sel ? '>> ' : '   ') + o.label + '   (' + o.value + ')'), [sentLine, '-- live:'], ctx.background.live().slice(0, 3));
+        const lines = (m) => m === WRITE_VIEW ? writeLines() : [r.writable.length ? r.writable : none('(nothing writable found)'), r.fields.length ? r.fields : none('(no matching fields)'),
             r.ifaces.length ? r.ifaces : none('(no matching interfaces)'), r.details, ctx.background.live(), ctx.background.services()][m];
         /* the whole report as text, for the QR codes: every section, the lines as on the screen */
         const report = () => [].concat(...SECTIONS.slice(0, QR_VIEW).map((n, m) => ['== ' + n].concat(lines(m)))).join('\n');
         let m = 0, n = 0, size = 1, qrList = null, qrCodes = {}, dirty = true, auto = false, flipAt = 0;
         const qrLoad = () => { qrList = qrlog.pages(report(), SIZES[size], 'regen_probe ' + VERSION); qrCodes = {}; n = Math.min(n, qrList.length - 1); };
-        const pageCount = () => (m === QR_VIEW ? (qrList ? qrList.length : 1) : Math.max(1, Math.ceil(lines(m).length / LINES)));
+        const pageCount = () => (m === WRITE_VIEW ? 1 : m === QR_VIEW ? (qrList ? qrList.length : 1) : Math.max(1, Math.ceil(lines(m).length / LINES)));
 
         function drawQr(cv, t) {
             if (!qrList) qrLoad();
@@ -125,7 +140,7 @@ mgu.run({
                 }
             }
             const tx = x0 + box + 60;
-            cv.text('Page ' + (n + 1) + ' of ' + qrList.length, tx, 150, 34, t.text, { font: 'bold' });
+            cv.text('Page ' + (n + 1) + ' / ' + qrList.length, tx, 150, 34, t.text, { font: 'bold' });
             ['Easiest: press Auto and film the screen', 'for one round (every page, 3 s each).', 'Or photograph every page.', '', 'Size: large is the easiest to scan,', 'small holds the most text per code.'].forEach((h, i) => cv.text(h, tx, 206 + i * 34, 24, t.dim));
             cv.text('Size: ' + SIZES[size] + (auto ? '     Auto: on' : '     Auto: off'), tx, 440, 28, t.accent, { font: 'bold' });
         }
@@ -142,12 +157,19 @@ mgu.run({
             dirty = false;
         }
         const go = () => { dirty = true; return render(); };
-        ui.onClick('BTN_NEXT', () => { n = (n + 1) % pageCount(); return go(); });
-        ui.onClick('BTN_PREV', () => { n = (n + pageCount() - 1) % pageCount(); return go(); });
+        ui.onClick('BTN_NEXT', () => { if (m === WRITE_VIEW) sel = (sel + 1) % OPTIONS.length; else n = (n + 1) % pageCount(); return go(); });
+        ui.onClick('BTN_PREV', () => { if (m === WRITE_VIEW) sel = (sel + OPTIONS.length - 1) % OPTIONS.length; else n = (n + pageCount() - 1) % pageCount(); return go(); });
+        ui.onClick('BTN_SEND', () => {
+            if (m !== WRITE_VIEW) { m = WRITE_VIEW; n = 0; auto = false; return go(); }
+            const o = OPTIONS[sel];
+            sentLine = 'Sending ' + o.value + ' ...';
+            go();
+            return ctx.background.send(sel).then(() => { sentLine = 'Sent ' + o.value + ': the car took it'; }, (e) => { sentLine = String(e && e.message || e).slice(0, 80); }).then(go);
+        });
         ui.onClick('BTN_MODE', () => { m = (m + 1) % SECTIONS.length; n = 0; auto = false; if (m === QR_VIEW) qrLoad(); return go(); });
         ui.onClick('BTN_SIZE', () => { size = (size + 1) % SIZES.length; if (m === QR_VIEW) { n = 0; qrLoad(); } return go(); });
         ui.onClick('BTN_AUTO', () => { auto = !auto; flipAt = Date.now(); if (auto && m !== QR_VIEW) { m = QR_VIEW; n = 0; qrLoad(); } return go(); });
-        ctx.background.setListener(() => { if (m === LIVE_VIEW) dirty = true; });
+        ctx.background.setListener(() => { if (m === LIVE_VIEW || m === WRITE_VIEW) dirty = true; });
         // redraws only when something changed (a button, or a new live value on the live page)
         ctx.loop('MAIN', 4, () => {
             if (auto && m === QR_VIEW && Date.now() - flipAt >= AUTO_MS) { flipAt = Date.now(); n = (n + 1) % pageCount(); dirty = true; }
