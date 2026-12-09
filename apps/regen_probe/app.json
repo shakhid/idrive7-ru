@@ -1,8 +1,8 @@
 {
   "id": "regen_probe",
   "title": "Regen Probe",
-  "description": "A test program for the developer. Looks through the car's signal list for recuperation, coasting (sailing) and drive-mode signals and shows which of them can only be read and which can be set, a page at a time, what the catalog says about the settable ones, and the few such values the car reports live. Reads only: it asks the car for nothing and writes nothing to it. • Open the app. • Switch the pages and photograph them.",
-  "version": "0.2.1",
+  "description": "A test program for the developer. Looks through the car's signal list for recuperation, coasting (sailing) and drive-mode signals and shows which of them can only be read and which can be set, what the catalog says about the settable ones, and the few such values the car reports live. The QR page puts the whole report into a few QR codes: take a photo of each and send the photos. Reads only: it asks the car for nothing and writes nothing to it. • Open the app. • Switch to the QR page and photograph the codes.",
+  "version": "0.3.0",
   "autostart": false,
   "license": "MIT",
   "vendor": "custom",
@@ -32,49 +32,24 @@
   "screens": [
     {
       "name": "MAIN",
-      "kind": "menu",
+      "kind": "canvas",
       "title": "Regen Probe",
-      "settings": false,
-      "items": [
+      "buttons": [
         [
-          "text",
-          "L1",
-          ""
-        ],
-        [
-          "text",
-          "L2",
-          ""
-        ],
-        [
-          "text",
-          "L3",
-          ""
-        ],
-        [
-          "text",
-          "L4",
-          ""
-        ],
-        [
-          "text",
-          "L5",
-          ""
-        ],
-        [
-          "text",
-          "L6",
-          ""
-        ],
-        [
-          "button",
-          "NEXT",
+          "BTN_NEXT",
           "Next page"
         ],
         [
-          "button",
-          "MODE",
+          "BTN_PREV",
+          "Previous page"
+        ],
+        [
+          "BTN_MODE",
           "Switch"
+        ],
+        [
+          "BTN_SIZE",
+          "Size"
         ]
       ]
     }
