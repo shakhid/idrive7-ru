@@ -116,4 +116,37 @@ function detail(db, pattern) {
 /** one live value as screen lines: 'HH:MM:SS name {json}' wrapped. */
 const eventLines = (time, name, value) => wrap(time + ' ' + name + ' ', json(value === undefined ? null : value));
 
-module.exports = { search, detail, eventLines, pages, WORDS, PAGE };
+
+const LIFTER = 'de.bmw.body.windowmaster.WindowLifter';
+const enumOf = (db, input) => {
+    const f = input && input.dataRef ? findDef(db, input.dataRef) : null;
+    const e = f && f.def && f.def.enumerators;
+    return e && typeof e === 'object' ? e : null;
+};
+/** the one name that matches `yes` and not `no`; when it is none or many, the error says which names the catalog has */
+function pick(en, yes, no, what) {
+    const all = Object.keys(en);
+    const hit = all.filter((n) => yes.test(n) && !no.test(n));
+    if (hit.length === 1) return { name: hit[0] };
+    return { error: what + (hit.length ? ' unclear: ' + hit.join(',') : ' not found') + ' of ' + all.join(',') };
+}
+/**
+ * closeCall(db) -> { params } or { error }: the arguments of WindowLifter.moveWindow that close the driver's window,
+ * taken by name from the catalog's own value lists. Nothing is guessed: when a name is not one clear match, no call.
+ */
+function closeCall(db) {
+    const m = db && db.interfaces && db.interfaces[LIFTER] && db.interfaces[LIFTER].methods && db.interfaces[LIFTER].methods.moveWindow;
+    const ins = m && Array.isArray(m.inputs) ? m.inputs : null;
+    if (!ins) return { error: 'moveWindow: no inputs in the catalog' };
+    const id = ins.find((i) => i.name === 'windowId'), ctl = ins.find((i) => i.name === 'windowControl');
+    if (!id || !ctl || ins.length !== 2) return { error: 'moveWindow inputs: ' + ins.map((i) => i.name).join(',') };
+    const ie = enumOf(db, id), ce = enumOf(db, ctl);
+    if (!ie || !ce) return { error: 'moveWindow: value lists not found' };
+    const w = pick(ie, /DRD|DRIVER|FRONT.?LEFT|LEFT.?FRONT|^FL$/i, /REAR|HINTEN|DRDR|RL$|_R$/i, 'driver window');
+    if (w.error) return w;
+    const c = pick(ce, /UP|CLOS/i, /DOWN|OPEN|STOP|NO_|INVALID|UNKNOWN/i, 'close command');
+    if (c.error) return c;
+    return { params: { windowId: w.name, windowControl: c.name } };
+}
+
+module.exports = { search, detail, eventLines, pages, closeCall, WORDS, PAGE };
