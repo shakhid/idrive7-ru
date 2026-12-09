@@ -6,7 +6,7 @@
  */
 const fs = require('fs');
 const mgu = require('./kit/mgu');
-const { search, detail, eventLines, pages, masterCall } = require('./finder');
+const { search, detail, eventLines, pages, masterCall, outline, services } = require('./finder');
 
 const CATALOG = process.env.MGU_SOMEIP_CATALOG || '/etc/oap/someip/someip-interfaces.json';
 // what the live view subscribes to (read only): the window lifter, its master, the four window positions
@@ -36,6 +36,7 @@ function scan(log) {
     const r = search(db);
     r.detail = detail(db);
     r.master = detail(db, /windowmaster\.WindowLifterMaster$/, { typesOnly: true, cap: 600 });   // the second window interface: only its types, nested ones too
+    r.comfort = outline(db, /(ComfortFunction|CentralLocking|Comfort)/i);   // other interfaces that might close the windows
     r.lifter = detail(db, /windowmaster\.WindowLifter$/);         // the first one alone: moveWindow and its types
     log.info('catalog: ' + r.total + ' interfaces, ' + r.lines.length + ' lines' + (r.truncated ? ' (cut)' : '') + ', ' + r.detail.length + ' detail lines');
     return r;
@@ -46,6 +47,7 @@ function background(bg) {
     const events = [];            // newest first, each a list of screen lines
     const last = {};              // the last value of each field: the car repeats itself, the screen shows a change once
     let listener = null;
+    const subs = {};              // interface -> what the watch returned (available, error)
     let master = null;            // the window lifter master's proxy, for the one button
     const handler = (name) => (v) => {
         const key = JSON.stringify(v);
@@ -62,11 +64,12 @@ function background(bg) {
         const handlers = {};
         it.fields.forEach((f) => { handlers[f] = handler(it.label + f); });
         return bg.signals.watch(it.iface, instanceOf(it.iface), handlers, bg.log)
-            .then((sub) => { if (sub && sub.proxy && it.iface.endsWith('.WindowLifterMaster')) master = sub.proxy; if (sub && sub.error) events.unshift(['no ' + it.iface.split('.').pop() + ': ' + String(sub.error).slice(0, 60)]); });
+            .then((sub) => { subs[it.iface] = sub || null; if (sub && sub.proxy && it.iface.endsWith('.WindowLifterMaster')) master = sub.proxy; if (sub && sub.error) events.unshift(['no ' + it.iface.split('.').pop() + ': ' + String(sub.error).slice(0, 60)]); });
     }).catch((e) => events.unshift(['watch: ' + String(e && e.message || e).slice(0, 80)])), Promise.resolve());
     return {
         result: () => result || (result = scan(bg.log)),
         live: () => [].concat(...events),
+        services: () => services(LIVE.reduce((o, it) => { o[it.iface] = subs[it.iface]; return o; }, {})),
         // the only write: WindowLifterMaster.moveWindow(driver window, position), once per press of Send, never repeated
         send: async (position, key) => {
             const say = (t) => { events.unshift(eventLines(new Date().toTimeString().slice(0, 8), 'send', t)); if (listener) { try { listener(); } catch (e) { /* gone */ } } };
@@ -86,10 +89,10 @@ mgu.run({
     async start(ctx) {
         const { ui } = ctx;
         const r = ctx.background.result();
-        const sets = () => [pages(r.detail || []), pages(r.lines), pages(ctx.background.live().length ? ctx.background.live() : ['(no values yet: press a window switch)']), pages(r.master || []), pages(r.lifter || [])];
+        const sets = () => [pages(r.detail || []), pages(r.lines), pages(ctx.background.live().length ? ctx.background.live() : ['(no values yet: press a window switch)']), pages(r.master || []), pages(r.lifter || []), pages(ctx.background.services()), pages(r.comfort && r.comfort.length ? r.comfort : ['(no comfort interfaces)'])];
         let m = 2, n = 0;
         let pos = 0, near = false;                                 // the position and the key mode picked for Send
-        const NAMES = ['window lifter details. Switch', 'search. Switch', 'live values. Switch', 'second lifter types. Switch', 'first lifter. Switch'];
+        const NAMES = ['window lifter details. Switch', 'search. Switch', 'live values. Switch', 'second lifter types. Switch', 'first lifter. Switch', 'services. Switch', 'comfort. Switch'];
         const show = async () => {
             const pg = sets()[m];
             if (n >= pg.length) n = 0;
@@ -104,7 +107,7 @@ mgu.run({
         ui.onClick('NUM', async () => { pos = (pos + 1) % POSITIONS.length; await show(); return null; });
         ui.onClick('KEY', async () => { near = !near; await show(); return null; });
         ui.onClick('SEND', async () => { m = 2; n = 0; await show(); await ctx.background.send(POSITIONS[pos], near ? 'near' : 'inside'); await show(); return null; });
-        ui.onClick('MODE', async () => { m = (m + 1) % 5; n = 0; await show(); return null; });
+        ui.onClick('MODE', async () => { m = (m + 1) % 7; n = 0; await show(); return null; });
         ctx.background.setListener(() => { if (m === 2 && n === 0) show().catch(() => {}); });
         await show();
     },
