@@ -2,7 +2,7 @@
   "id": "signal_finder",
   "title": "Signal Finder Test",
   "description": "A test program for the developer. Looks through the car's signal list for windows, sunroof and closing and shows what it finds, a page at a time, and the windows live: their movement and positions when you press a window switch. Reads only, except one button that asks the driver's window to close. • Open the app. • Press a window switch and read the values.",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "autostart": false,
   "license": "MIT",
   "vendor": "custom",
