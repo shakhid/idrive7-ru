@@ -9,10 +9,22 @@ const mgu = require('./kit/mgu');
 const { search, detail, eventLines, pages } = require('./finder');
 
 const CATALOG = process.env.MGU_SOMEIP_CATALOG || '/etc/oap/someip/someip-interfaces.json';
-const WL = 'de.bmw.body.windowmaster.WindowLifter';
-const LIVE_FIELDS = ['windowStatus', 'windowControl', 'windowMovement', 'windowOpeningWidth', 'windowLifterDriveRequest', 'windowAvailable'];
-const MAX_EVENTS = 40;
+// what the live view subscribes to (read only): the window lifter, its master, the four window positions, the window statuses
+const LIVE = [
+    { iface: 'de.bmw.body.windowmaster.WindowLifter', label: '', fields: ['windowStatus', 'windowControl', 'windowMovement', 'windowOpeningWidth', 'windowLifterDriveRequest', 'windowAvailable'] },
+    { iface: 'de.bmw.body.windowmaster.WindowLifterMaster', label: 'M.', fields: ['windowStatus', 'windowComfortEntry'] },
+    { iface: 'de.bmw.infotainment.lsc.LSCDataSink', label: '', fields: ['positionWindowRegulatorDRD', 'positionWindowRegulatorDRDR', 'positionWindowRegulatorPSD', 'positionWindowRegulatorPSDR'] },
+    { iface: 'de.bmw.body.doorsandwindows.WindowsRoofMaster', label: '', fields: ['statusWindowRoofMasterDRD', 'statusWindowRoofMasterDVDR', 'statusWindowRoofMasterPSD', 'statusWindowRoofMasterPSDR'] },
+];
+const MAX_EVENTS = 60;
 const ROWS = ['L1', 'L2', 'L3', 'L4', 'L5', 'L6'];
+
+let catalog = null;
+const instanceOf = (iface) => {
+    const ids = catalog && catalog.instanceIDs && catalog.instanceIDs[iface];
+    const names = ids && typeof ids === 'object' ? Object.keys(ids) : [];
+    return names.length ? names[0] : '1';
+};
 
 function scan(log) {
     let db;
@@ -20,6 +32,7 @@ function scan(log) {
         log.warn('catalog: ' + (e && e.message || e));
         return { total: 0, lines: [], error: String(e && e.message || e) };
     }
+    catalog = db;
     const r = search(db);
     r.detail = detail(db);
     log.info('catalog: ' + r.total + ' interfaces, ' + r.lines.length + ' lines' + (r.truncated ? ' (cut)' : '') + ', ' + r.detail.length + ' detail lines');
@@ -29,20 +42,25 @@ function scan(log) {
 function background(bg) {
     let result = null;
     const events = [];            // newest first, each a list of screen lines
+    const last = {};              // the last value of each field: the car repeats itself, the screen shows a change once
     let listener = null;
-    const handlers = {};
-    LIVE_FIELDS.forEach((f) => {
-        handlers[f] = (v) => {
-            events.unshift(eventLines(new Date().toTimeString().slice(0, 8), f, v));
-            if (events.length > MAX_EVENTS) events.pop();
-            if (listener) { try { listener(); } catch (e) { /* the screen is gone */ } }
-        };
-    });
-    // read only: subscribes to the window lifter's values and reads them once; asks the car for nothing
-    Promise.resolve()
-        .then(() => bg.signals.watch(WL, '1', handlers, bg.log))
-        .then((sub) => { if (sub && sub.error) events.unshift(['no window lifter: ' + String(sub.error).slice(0, 80)]); })
-        .catch((e) => events.unshift(['watch: ' + String(e && e.message || e).slice(0, 80)]));
+    const handler = (name) => (v) => {
+        const key = JSON.stringify(v);
+        if (last[name] === key) return;
+        last[name] = key;
+        events.unshift(eventLines(new Date().toTimeString().slice(0, 8), name, v));
+        if (events.length > MAX_EVENTS) events.pop();
+        if (listener) { try { listener(); } catch (e) { /* the screen is gone */ } }
+    };
+    // read only: subscribes to the values and reads them once; asks the car for nothing. One interface at a time
+    // (signals.js); the instance is the catalog's own.
+    result = scan(bg.log);
+    LIVE.reduce((p, it) => p.then(() => {
+        const handlers = {};
+        it.fields.forEach((f) => { handlers[f] = handler(it.label + f); });
+        return bg.signals.watch(it.iface, instanceOf(it.iface), handlers, bg.log)
+            .then((sub) => { if (sub && sub.error) events.unshift(['no ' + it.iface.split('.').pop() + ': ' + String(sub.error).slice(0, 60)]); });
+    }).catch((e) => events.unshift(['watch: ' + String(e && e.message || e).slice(0, 80)])), Promise.resolve());
     return {
         result: () => result || (result = scan(bg.log)),
         live: () => [].concat(...events),

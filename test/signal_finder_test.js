@@ -72,3 +72,19 @@ console.log('signal_finder: tests passed');
     assert(eventLines('t', 'x', undefined).join('') === 't x null');
     console.log('signal_finder: live tests passed');
 }
+
+// detail now also describes the positions and the master interface, with any ...types... reference looked up
+{
+    const { detail } = require('../apps/signal_finder/finder');
+    const db = { instanceIDs: { 'de.bmw.infotainment.lsc.LSCDataSink': { Inst1: 1 } }, interfaces: {
+        'de.bmw.infotainment.lsc.LSCDataSink': { fields: { positionWindowRegulatorDRD: { dataRef: 'de.bmw.infotainment.lsctypes.LscTypes.PositionType', notifier: { id: 5 } } } },
+        'de.bmw.body.windowmaster.WindowLifterMaster': { fields: { windowComfortEntry: { dataRef: 'de.bmw.body.windowmastertypes.WindowMasterTypes.ComfortType', getter: { id: 1 } } } },
+        'de.bmw.body.Light': { fields: { x: {} } } },
+    datatypes: { 'de.bmw.infotainment.lsctypes.LscTypes.PositionType': { type: 'typedef', dataRef: 'Int16' } } };
+    const t = detail(db).join('\n').replace(/\n  /g, '');
+    assert(/# infotainment\.lsc\.LSCDataSink/.test(t) && /instances: \{"Inst1":1\}/.test(t));
+    assert(/# body\.windowmaster\.WindowLifterMaster/.test(t) && /F windowComfortEntry/.test(t));
+    assert(/T de\.bmw\.infotainment\.lsctypes\.LscTypes\.PositionType \{"type":"typedef","dataRef":"Int16"\}/.test(t), t);
+    assert(!/Light/.test(t));
+    console.log('signal_finder: position tests passed');
+}
