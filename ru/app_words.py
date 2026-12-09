@@ -62,7 +62,18 @@ REGEN_PROBE = {
     'Switch': 'Переключить',
     'Size': 'Размер',
     'Auto': 'Авто',
-    "A test program for the developer. Looks through the car's signal list for recuperation, coasting (sailing) and drive-mode signals and shows which of them can only be read and which can be set, what the catalog says about the settable ones, and the few such values the car reports live. The QR page puts the whole report into a few QR codes: press Auto and film the screen for one round (or photograph each code). Reads only: it asks the car for nothing and writes nothing to it. • Open the app. • Press Auto and film the screen for one round.": 'Тестовая программа для разработчика. Ищет в списке сигналов машины рекуперацию, парусение (накат) и режимы движения и показывает, какие из них можно только читать, а какие — задавать, что о задаваемых полях говорит каталог, а также несколько таких значений вживую. Страница QR складывает весь отчёт в несколько QR-кодов: нажми «Авто» и сними экран на видео за один круг (или сфотографируй каждый код). Только чтение: ничего не просит у машины и ничего в неё не пишет. • Открой приложение. • Нажми «Авто» и сними экран на видео за один круг.',
+    "A test program for the developer. Looks through the car's signal list for recuperation, coasting (sailing) and drive-mode signals and shows which of them can only be read and which can be set, what the catalog says about the settable ones, and the few such values the car reports live. The QR page puts the whole report into a few QR codes: press Auto and film the screen for one round (or photograph each code). It reads; the only thing it ever sends is one test value of the driving-strategy (sailing) setting, and only when you press Send on the Test write page. • Open the app. • Press Auto and film the screen for one round.": 'Тестовая программа для разработчика. Ищет в списке сигналов машины рекуперацию, парусение (накат) и режимы движения и показывает, какие из них можно только читать, а какие — задавать, что о задаваемых полях говорит каталог, а также несколько таких значений вживую. Страница QR складывает весь отчёт в несколько QR-кодов: нажми «Авто» и сними экран на видео за один круг (или сфотографируй каждый код). Программа читает; единственное, что она отправляет, — одно пробное значение настройки стратегии движения (накат), и только когда ты нажмёшь «Отправить» на странице «Тест записи». • Открой приложение. • Нажми «Авто» и сними экран на видео за один круг.',
+    'Send': 'Отправить',
+    'Writable': 'Записываемые', 'Fields': 'Поля', 'Interfaces': 'Интерфейсы', 'Details': 'Детали', 'Live values': 'Живые значения', 'Services': 'Службы', 'QR codes': 'QR-коды', 'Test write': 'Тест записи',
+    'Page': 'Страница',
+    'Easiest: press Auto and film the screen': 'Проще всего: нажми «Авто» и сними экран',
+    'for one round (every page, 3 s each).': 'на один круг (каждая страница 3 с).',
+    'Or photograph every page.': 'Или сфотографируй каждую страницу.',
+    'Size: large is the easiest to scan,': 'Размер: большой читается проще всего,',
+    'small holds the most text per code.': 'маленький вмещает больше текста в код.',
+    'Next / Previous pick the value, Send sends it.': 'Далее / Назад выбирают значение, «Отправить» отправляет.',
+    'Pick a value, then press Send. Nothing is sent before that.': 'Выбери значение и нажми «Отправить». До этого ничего не отправляется.',
+    'Sailing: allowed': 'Накат: разрешён', 'Sailing: not allowed': 'Накат: запрещён', 'Eco Pro sailing: on': 'Накат Eco Pro: вкл', 'Eco Pro sailing: off': 'Накат Eco Pro: выкл',
 }
 
 APP_WORDS = {'ambient_config': AMBIENT_CONFIG, 'vr_hud_turn': VR_HUD_TURN, 'auto_drive_mode': AUTO_DRIVE_MODE, 'regen_probe': REGEN_PROBE}

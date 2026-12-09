@@ -43,8 +43,28 @@ assert.deepStrictEqual(pages([]), [[]]);
 assert.strictEqual(pages(Array.from({ length: 13 }, (_, i) => 'l' + i)).length, 2);
 assert(eventLines('12:00:00', 'x', { a: 1 }).join('').indexOf('{"a":1}') > 0);
 assert(services({ 'de.bmw.a.B': { available: true }, 'de.bmw.a.C': null }).join().includes('B: available'));
-// read only: nothing is written or called, no write permission is asked for
-assert(!/\.call\(|\.send\(|\.set\(|signals\.set|\.write\(|writeFile/.test(main.replace(/\/\*[\s\S]*?\*\//, '')), 'main.js does not write to the car');
-Object.values(spec.signals).forEach((sig) => Object.keys(sig).filter((k) => k[0] !== '_').forEach((k) => assert(!/w/.test(sig[k]), k + ' must not ask for write access')));
+// the only write: one value on the Send button (writer.js), asked for in the spec as fesDriveStrategy "w" and nothing else
+assert(/signals\.set\(sub\.proxy, FIELD/.test(main), 'the one write is the FIELD request');
+assert((main.match(/signals\.set\(/g) || []).length === 1, 'exactly one write call');
+assert(/ui\.onClick\('BTN_SEND'/.test(main), 'sent from the Send button only');
+const ws = Object.entries(spec.signals).map(([i, sig]) => Object.keys(sig).filter((k) => k[0] !== '_' && /w/.test(sig[k])).map((k) => i.split('.').pop() + '.' + k));
+assert.deepStrictEqual([].concat(...ws), ['FES.fesDriveStrategy'], 'write access is asked for fesDriveStrategy only');
+// writer.js: the request is built from the catalog, "no change" everywhere else, and refused when it cannot be
+const { build, OPTIONS } = require('../apps/regen_probe/writer');
+const cat = { interfaces: { 'de.bmw.infotainment.drivingexcitement.FES': { fields: { fesDriveStrategy: { getter: 1, notifier: 1, setter: 1, dataRef: 'X.Wrap' } } } },
+    types: {
+        Wrap: { members: [{ name: 'a', dataRef: 'X.Sail' }, { name: 'b', dataRef: 'X.Msa' }, { name: 'c', dataRef: 'X.Eco' }] },
+        Sail: { items: ['SEGELN_ERLAUBT', 'SEGELN_NICHT_ERLAUBT', 'SIGNAL_UNBEFUELLT'] },
+        Msa: { items: ['X', 'SIGNAL_UNGUELTIG'] },
+        Eco: { items: ['SEGELN_AN', 'SEGELN_AUS', 'SIGNAL_UNGUELTIG'] },
+    } };
+cat.types.AdjustSailingVehicle = cat.types.Sail; cat.types.ECOFunctionSailingDrivingExperience = cat.types.Eco;
+cat.types.Wrap.members = [{ name: 'a', dataRef: 'X.AdjustSailingVehicle' }, { name: 'b', dataRef: 'X.Msa' }, { name: 'c', dataRef: 'X.ECOFunctionSailingDrivingExperience' }];
+cat.interfaces['de.bmw.infotainment.drivingexcitement.FES'].fields.fesDriveStrategy.dataRef = 'X.Wrap';
+assert.deepStrictEqual(build(cat, OPTIONS[0]), { ok: true, value: { a: 'SEGELN_ERLAUBT', b: 'SIGNAL_UNGUELTIG', c: 'SIGNAL_UNGUELTIG' } });
+assert.deepStrictEqual(build(cat, OPTIONS[3]).value, { a: 'SIGNAL_UNBEFUELLT', b: 'SIGNAL_UNGUELTIG', c: 'SEGELN_AUS' });
+assert(!build(null, OPTIONS[0]).ok && !build({ interfaces: {} }, OPTIONS[0]).ok, 'no catalog, no request');
+cat.types.Msa = { items: ['X', 'Y'] };
+assert(!build(cat, OPTIONS[0]).ok && /no change/.test(build(cat, OPTIONS[0]).why), 'a member without "no change" stops the request');
 assert.strictEqual(spec.id, 'regen_probe');
 console.log('regen probe: ok');
