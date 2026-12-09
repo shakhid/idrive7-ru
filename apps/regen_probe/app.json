@@ -2,7 +2,7 @@
   "id": "regen_probe",
   "title": "Regen Probe",
   "description": "A test program for the developer. Looks through the car's signal list for recuperation, coasting (sailing) and drive-mode signals and shows which of them can only be read and which can be set, what the catalog says about the settable ones, and the few such values the car reports live. The QR page puts the whole report into a few QR codes: press Auto and film the screen for one round (or photograph each code). It reads; the only thing it ever sends is one test value of the driving-strategy (sailing) setting, and only when you press Send on the Test write page. • Open the app. • Press Auto and film the screen for one round.",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "autostart": false,
   "license": "MIT",
   "vendor": "custom",
@@ -41,8 +41,8 @@
           "Next page"
         ],
         [
-          "BTN_PREV",
-          "Previous page"
+          "BTN_SEND",
+          "Send"
         ],
         [
           "BTN_MODE",
@@ -57,8 +57,8 @@
           "Auto"
         ],
         [
-          "BTN_SEND",
-          "Send"
+          "BTN_PREV",
+          "Previous page"
         ]
       ]
     }
