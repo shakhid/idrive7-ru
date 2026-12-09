@@ -47,4 +47,41 @@ function search(db) {
     return { total: keys.length, lines, truncated: lines.length >= MAX_LINES };
 }
 
-module.exports = { search, pages, WORDS, PAGE };
+const WIDTH = 44;
+const wrap = (prefix, text) => {
+    const out = [];
+    for (let i = 0; i < text.length; i += WIDTH) out.push((i ? '  ' : prefix) + text.slice(i, i + WIDTH));
+    return out.length ? out : [prefix];
+};
+const json = (x) => { try { return JSON.stringify(x); } catch (e) { return String(x); } };
+
+/**
+ * detail(db) -> lines: the catalog's own description of the window lifter interface (every field and method, as the
+ * catalog has it: the types of the parameters and the values), its instances, and the catalog's top-level keys.
+ */
+function detail(db, pattern) {
+    const re = pattern || /windowmaster\.WindowLifter$/;
+    const root = db && typeof db === 'object' ? db : {};
+    const lines = [];
+    const add = (arr) => arr.forEach((l) => { if (lines.length < 240) lines.push(l); });
+    add(wrap('keys: ', Object.keys(root).join(', ')));
+    const ifaces = root.interfaces && typeof root.interfaces === 'object' ? root.interfaces : {};
+    for (const iface of Object.keys(ifaces).sort()) {
+        if (!re.test(iface)) continue;
+        const u = ifaces[iface] || {};
+        add(['# ' + short(iface)]);
+        const inst = root.instanceIDs && root.instanceIDs[iface];
+        if (inst !== undefined) add(wrap('instances: ', json(inst)));
+        for (const part of Object.keys(u)) {
+            const v = u[part];
+            if (v && typeof v === 'object' && !Array.isArray(v) && ['fields', 'methods', 'events', 'broadcasts'].indexOf(part) >= 0) {
+                for (const n of Object.keys(v)) add(wrap(part[0].toUpperCase() + ' ' + n + ' ', json(v[n])));
+            } else if (Array.isArray(v) && ['methods', 'events', 'broadcasts'].indexOf(part) >= 0) {
+                v.forEach((e) => add(wrap(part[0].toUpperCase() + ' ' + (e && e.name) + ' ', json(e))));
+            } else add(wrap(part + ': ', json(v)));
+        }
+    }
+    return lines;
+}
+
+module.exports = { search, detail, pages, WORDS, PAGE };

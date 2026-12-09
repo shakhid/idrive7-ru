@@ -32,3 +32,17 @@ const pg = pages(b.lines);
 assert(pg.length === 15 && pg.every((x) => x.length === 6));
 assert.deepStrictEqual(pages([]), [[]]);
 console.log('signal_finder: tests passed');
+
+// detail: the window lifter described, its instances, the catalog keys
+{
+    const { detail } = require('../apps/signal_finder/finder');
+    const d = detail({ keys: 1, instanceIDs: { 'de.bmw.body.windowmaster.WindowLifter': { A: 1 } }, interfaces: {
+        'de.bmw.body.windowmaster.WindowLifter': { fields: { windowStatus: { getter: true, type: 'Status' } }, methods: [{ name: 'moveWindow', params: [{ name: 'w', type: 'u8' }] }] },
+        'de.bmw.body.Light': { fields: { x: {} } } } });
+    const t = d.join('\n');
+    assert(/^keys: /.test(t) && /# body\.windowmaster\.WindowLifter/.test(t) && /instances: \{"A":1\}/.test(t));
+    assert(/F windowStatus \{"getter":true/.test(t) && /M moveWindow \{"name":"moveWindow"/.test(t));
+    assert(!/Light/.test(t));
+    assert(Array.isArray(detail(null)) && detail(null).length === 1);
+    console.log('signal_finder: detail tests passed');
+}
