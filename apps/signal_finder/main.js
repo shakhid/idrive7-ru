@@ -36,6 +36,7 @@ function scan(log) {
     const r = search(db);
     r.detail = detail(db);
     r.master = detail(db, /windowmaster\.WindowLifterMaster$/, { typesOnly: true, cap: 600 });   // the second window interface: only its types, nested ones too
+    r.lock = detail(db, /centrallockingsystem\.CentralLockingSystemGW$/, { cap: 300 });   // the lock request and its value types
     r.comfort = outline(db, /(ComfortFunction|CentralLocking|Comfort)/i);   // other interfaces that might close the windows
     r.lifter = detail(db, /windowmaster\.WindowLifter$/);         // the first one alone: moveWindow and its types
     log.info('catalog: ' + r.total + ' interfaces, ' + r.lines.length + ' lines' + (r.truncated ? ' (cut)' : '') + ', ' + r.detail.length + ' detail lines');
@@ -89,10 +90,10 @@ mgu.run({
     async start(ctx) {
         const { ui } = ctx;
         const r = ctx.background.result();
-        const sets = () => [pages(r.detail || []), pages(r.lines), pages(ctx.background.live().length ? ctx.background.live() : ['(no values yet: press a window switch)']), pages(r.master || []), pages(r.lifter || []), pages(ctx.background.services()), pages(r.comfort && r.comfort.length ? r.comfort : ['(no comfort interfaces)'])];
+        const sets = () => [pages(r.detail || []), pages(r.lines), pages(ctx.background.live().length ? ctx.background.live() : ['(no values yet: press a window switch)']), pages(r.master || []), pages(r.lifter || []), pages(ctx.background.services()), pages(r.comfort && r.comfort.length ? r.comfort : ['(no comfort interfaces)']), pages(r.lock && r.lock.length ? r.lock : ['(no lock interface)'])];
         let m = 2, n = 0;
         let pos = 0, near = false;                                 // the position and the key mode picked for Send
-        const NAMES = ['window lifter details. Switch', 'search. Switch', 'live values. Switch', 'second lifter types. Switch', 'first lifter. Switch', 'services. Switch', 'comfort. Switch'];
+        const NAMES = ['window lifter details. Switch', 'search. Switch', 'live values. Switch', 'second lifter types. Switch', 'first lifter. Switch', 'services. Switch', 'comfort. Switch', 'lock types. Switch'];
         const show = async () => {
             const pg = sets()[m];
             if (n >= pg.length) n = 0;
@@ -107,7 +108,7 @@ mgu.run({
         ui.onClick('NUM', async () => { pos = (pos + 1) % POSITIONS.length; await show(); return null; });
         ui.onClick('KEY', async () => { near = !near; await show(); return null; });
         ui.onClick('SEND', async () => { m = 2; n = 0; await show(); await ctx.background.send(POSITIONS[pos], near ? 'near' : 'inside'); await show(); return null; });
-        ui.onClick('MODE', async () => { m = (m + 1) % 7; n = 0; await show(); return null; });
+        ui.onClick('MODE', async () => { m = (m + 1) % 8; n = 0; await show(); return null; });
         ctx.background.setListener(() => { if (m === 2 && n === 0) show().catch(() => {}); });
         await show();
     },

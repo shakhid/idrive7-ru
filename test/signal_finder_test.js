@@ -148,3 +148,13 @@ console.log('signal_finder: tests passed');
     assert.deepStrictEqual(services({}), ['(no services yet)']);
     console.log('signal_finder: outline/services tests passed');
 }
+{
+    const { detail } = require('../apps/signal_finder/finder');
+    const L = 'de.bmw.body.centrallockingsystemtypes.Types.';
+    const db = { interfaces: { 'de.bmw.body.centrallockingsystem.CentralLockingSystemGW': { fields: { requestCentralLockingSystem: { getter: 1, setter: 1, dataRef: L + 'Request' } } },
+        'de.bmw.body.centrallockingsystem.Other': { fields: { x: {} } } },
+        datatypes: { [L + 'Request']: { items: { LOCK: 1, UNLOCK: 2 }, type: 'enum' } } };
+    const t = detail(db, /centrallockingsystem\.CentralLockingSystemGW$/, { cap: 300 }).join('\n').replace(/\n  /g, '');
+    assert(/requestCentralLockingSystem/.test(t) && /"LOCK":1/.test(t) && !/Other/.test(t), t);
+    console.log('signal_finder: lock detail tests passed');
+}
