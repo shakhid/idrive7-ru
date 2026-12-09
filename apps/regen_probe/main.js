@@ -6,7 +6,7 @@
  * The QR page puts the whole report into QR codes (the kit's QR log: kit/runtime/qrlog.js) for phone photos;
  * kit/tools/qrlog_decode.py turns the photos back into the text.
  * It reads a file and subscribes to values. Since 0.4 the "Test write" page can also send ONE value of the car's
- * driving-strategy setting (sailing) or recuperation level when the button is pressed, and reads it back;
+ * driving-strategy setting (sailing) when the button is pressed, and reads it back;
  * nothing is sent otherwise (writer.js). A diagnostic for finding out whether "no recuperation when the foot is off
  * the pedal" can be asked of the car at all.
  */
@@ -18,13 +18,12 @@ const { scan, detail, pages, eventLines, services } = require('./finder');
 const { build, pick, OPTIONS } = require('./writer');
 
 const CATALOG = process.env.MGU_SOMEIP_CATALOG || '/etc/oap/someip/someip-interfaces.json';
-const VERSION = '0.5.0';
+const VERSION = '0.5.1';
 const AUTO_MS = 3000;     // the QR page's slide show: a page every 3 seconds, round and round
 // what the live view subscribes to (read only): the sailing state, the recuperation display, the driving mode
 const LIVE = [
     { iface: 'de.bmw.infotainment.drivingexcitement.Efficiencytainment', fields: ['statusPowerTrainSailing', 'statusPowerRelativRecuperation'] },
     { iface: 'de.bmw.infotainment.drivingexcitement.FES', fields: ['statusFESVehicleDynamicSwitchHMI'] },
-    { iface: 'de.bmw.infotainment.drivingexcitement.Efficiencytainment2', fields: [] },   // only for the test write
 ];
 const MAX_EVENTS = 40;
 const SHOWN = ['statusPowerTrainSailing', 'statusPowerRelativRecuperation', 'statusFESVehicleDynamicSwitchHMI'];

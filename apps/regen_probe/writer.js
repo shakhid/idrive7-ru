@@ -1,7 +1,7 @@
 'use strict';
 /*
  * writer.js - the test requests Regen Probe 0.5 can send, one value at a time: a single member of a car setting that
- * is a struct (fesDriveStrategy, socHoldConfiguration). Built from the catalog: the member asked for gets the value,
+ * is a struct (fesDriveStrategy). Built from the catalog: the member asked for gets the value,
  * every other member gets its "no change" value when it has one, otherwise the value the car reports now (read first),
  * and when it has neither the request is not built: nothing is sent rather than guessed. No car code here: main.js
  * sends what build() returns.
@@ -9,17 +9,12 @@
 const { findDef, refsOf } = require('./finder');
 
 const FES = 'de.bmw.infotainment.drivingexcitement.FES';
-const EFF2 = 'de.bmw.infotainment.drivingexcitement.Efficiencytainment2';
 /* the values that can be asked for: the setting, the member's type, the value */
 const OPTIONS = [
     { iface: FES, field: 'fesDriveStrategy', type: 'AdjustSailingVehicle', value: 'SEGELN_ERLAUBT', label: 'Sailing: allowed' },
     { iface: FES, field: 'fesDriveStrategy', type: 'AdjustSailingVehicle', value: 'SEGELN_NICHT_ERLAUBT', label: 'Sailing: not allowed' },
     { iface: FES, field: 'fesDriveStrategy', type: 'ECOFunctionSailingDrivingExperience', value: 'SEGELN_AN', label: 'Eco Pro sailing: on' },
     { iface: FES, field: 'fesDriveStrategy', type: 'ECOFunctionSailingDrivingExperience', value: 'SEGELN_AUS', label: 'Eco Pro sailing: off' },
-    { iface: EFF2, field: 'socHoldConfiguration', type: 'SetupRecuperationLevel', value: 'REKUNIVEAU_1', label: 'Recuperation: level 1' },
-    { iface: EFF2, field: 'socHoldConfiguration', type: 'SetupRecuperationLevel', value: 'REKUNIVEAU_2', label: 'Recuperation: level 2' },
-    { iface: EFF2, field: 'socHoldConfiguration', type: 'SetupRecuperationLevel', value: 'REKUNIVEAU_3', label: 'Recuperation: level 3' },
-    { iface: EFF2, field: 'socHoldConfiguration', type: 'SetupRecuperationLevel', value: 'AUTOMATISCHE_EINSTELLUNG', label: 'Recuperation: automatic' },
 ];
 /* what a member says when it means "leave it as it is", in the order tried */
 const NEUTRAL = ['SIGNAL_UNGUELTIG', 'SIGNAL_UNBEFUELLT', 'KEINE_AENDERUNG', 'KEIN_RESET', 'KEINE_AKTION', 'NO_ACTION'];
