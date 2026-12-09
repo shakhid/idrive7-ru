@@ -118,3 +118,7 @@ test/ shared/ scripts/ bench/   тесты и вспомогательное
 * интерфейсы `ComfortFunction*` — только сиденья, массаж, подсветка, подогрев руля.
 Вывод: из головного устройства закрыть окна на этой машине, похоже, нельзя; сторонний модуль M1/M2 делает это по шине кузова. Исходники последней версии — в истории git (тег `signal_finder@0.11.0`).
 
+## Regen Probe (regen_probe)
+
+Тестовая диагностика, ничего не пишет в машину: читает каталог SOME/IP (`/etc/oap/someip/someip-interfaces.json`) и показывает по страницам, какие сигналы про рекуперацию, парусение (накат) и режимы движения можно только читать, а какие — задавать или вызывать (экраны «writable», «fields», «interfaces»), плюс живые значения (`Efficiencytainment.statusPowerTrainSailing`, `statusPowerRelativRecuperation`, `FES.statusFESVehicleDynamicSwitchHMI`). Цель — выяснить, можно ли вообще попросить машину «без рекуперации при сбросе газа».
+* Исходники — `apps/regen_probe/` (`finder.js` — разбор каталога, `main.js` — экран). Сборка: `python3 ru/build_auto.py third_party/cauliflowermossgrape-idrive7-apps regen_probe --app-root . --no-sdk`. Релиз: тег `regen_probe@0.1.0`. Тест: `node test/regen_probe_test.js` (в нём проверяется, что приложение не запрашивает запись).
