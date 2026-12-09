@@ -15,7 +15,8 @@ const qrlog = require('./kit/qrlog');
 const { scan, detail, pages, eventLines, services } = require('./finder');
 
 const CATALOG = process.env.MGU_SOMEIP_CATALOG || '/etc/oap/someip/someip-interfaces.json';
-const VERSION = '0.3.0';
+const VERSION = '0.3.1';
+const AUTO_MS = 3000;     // the QR page's slide show: a page every 3 seconds, round and round
 // what the live view subscribes to (read only): the sailing state, the recuperation display, the driving mode
 const LIVE = [
     { iface: 'de.bmw.infotainment.drivingexcitement.Efficiencytainment', fields: ['statusPowerTrainSailing', 'statusPowerRelativRecuperation'] },
@@ -99,7 +100,7 @@ mgu.run({
             r.ifaces.length ? r.ifaces : none('(no matching interfaces)'), r.details, ctx.background.live(), ctx.background.services()][m];
         /* the whole report as text, for the QR codes: every section, the lines as on the screen */
         const report = () => [].concat(...SECTIONS.slice(0, QR_VIEW).map((n, m) => ['== ' + n].concat(lines(m)))).join('\n');
-        let m = 0, n = 0, size = 1, qrList = null, qrCodes = {}, dirty = true;
+        let m = 0, n = 0, size = 1, qrList = null, qrCodes = {}, dirty = true, auto = false, flipAt = 0;
         const qrLoad = () => { qrList = qrlog.pages(report(), SIZES[size], 'regen_probe ' + VERSION); qrCodes = {}; n = Math.min(n, qrList.length - 1); };
         const pageCount = () => (m === QR_VIEW ? (qrList ? qrList.length : 1) : Math.max(1, Math.ceil(lines(m).length / LINES)));
 
@@ -125,8 +126,8 @@ mgu.run({
             }
             const tx = x0 + box + 60;
             cv.text('Page ' + (n + 1) + ' of ' + qrList.length, tx, 150, 34, t.text, { font: 'bold' });
-            ['Photograph every page (QR code) and send', 'the photos. Page 1 has the newest lines.', '', 'Next page / Previous page: turn the page.', 'Size: large is the easiest to scan,', 'small holds the most text per code.'].forEach((h, i) => cv.text(h, tx, 206 + i * 34, 24, t.dim));
-            cv.text('Size: ' + SIZES[size], tx, 440, 28, t.accent, { font: 'bold' });
+            ['Easiest: press Auto and film the screen', 'for one round (every page, 3 s each).', 'Or photograph every page.', '', 'Size: large is the easiest to scan,', 'small holds the most text per code.'].forEach((h, i) => cv.text(h, tx, 206 + i * 34, 24, t.dim));
+            cv.text('Size: ' + SIZES[size] + (auto ? '     Auto: on' : '     Auto: off'), tx, 440, 28, t.accent, { font: 'bold' });
         }
 
         async function render() {
@@ -143,11 +144,15 @@ mgu.run({
         const go = () => { dirty = true; return render(); };
         ui.onClick('BTN_NEXT', () => { n = (n + 1) % pageCount(); return go(); });
         ui.onClick('BTN_PREV', () => { n = (n + pageCount() - 1) % pageCount(); return go(); });
-        ui.onClick('BTN_MODE', () => { m = (m + 1) % SECTIONS.length; n = 0; if (m === QR_VIEW) qrLoad(); return go(); });
+        ui.onClick('BTN_MODE', () => { m = (m + 1) % SECTIONS.length; n = 0; auto = false; if (m === QR_VIEW) qrLoad(); return go(); });
         ui.onClick('BTN_SIZE', () => { size = (size + 1) % SIZES.length; if (m === QR_VIEW) { n = 0; qrLoad(); } return go(); });
+        ui.onClick('BTN_AUTO', () => { auto = !auto; flipAt = Date.now(); if (auto && m !== QR_VIEW) { m = QR_VIEW; n = 0; qrLoad(); } return go(); });
         ctx.background.setListener(() => { if (m === LIVE_VIEW) dirty = true; });
         // redraws only when something changed (a button, or a new live value on the live page)
-        ctx.loop('MAIN', 4, () => (dirty ? render() : null));
+        ctx.loop('MAIN', 4, () => {
+            if (auto && m === QR_VIEW && Date.now() - flipAt >= AUTO_MS) { flipAt = Date.now(); n = (n + 1) % pageCount(); dirty = true; }
+            return dirty ? render() : null;
+        });
         render().then(() => log.info('first frame done')).catch((e) => log.warn('first render: ' + e));
     },
 });
