@@ -62,3 +62,13 @@ console.log('signal_finder: tests passed');
     assert(/F windowStatus \{"dataRef":"~StatusType"/.test(t));
     console.log('signal_finder: type tests passed');
 }
+
+// live values as screen lines
+{
+    const { eventLines } = require('../apps/signal_finder/finder');
+    const l = eventLines('08:15:01', 'windowControl', 2).join('');
+    assert(l === '08:15:01 windowControl 2', l);
+    assert(eventLines('08:15:02', 'windowStatus', { windowId: 6, windowPosition: 0 }).join('\n').indexOf('windowPosition') > 0);
+    assert(eventLines('t', 'x', undefined).join('') === 't x null');
+    console.log('signal_finder: live tests passed');
+}
