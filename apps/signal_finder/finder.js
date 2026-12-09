@@ -1,17 +1,21 @@
 'use strict';
 /*
  * finder.js - what a head unit's SOME/IP interface catalog (/etc/oap/someip/someip-interfaces.json) says about the
- * things a car app could look at or ask for: windows, sunroof, mirrors, closing, rain. Read only; no car code here.
+ * things a car app could look at or ask for: windows, sunroof, closing. Read only; no car code here.
  *
  *   search(db)  -> { total, lines[] }   the catalog's interfaces, as short text lines for the log (and the QR log)
  *
  * The catalog: { interfaces: { '<interface>': { fields: { name: { getter, notifier, setter } }, methods, events } } };
  * methods and events are a list of { name } or an object keyed by name; both are accepted.
  */
-const WORDS = /(window|fenster|fh[_a-z]|sunroof|schiebedach|roof|dach|mirror|spiegel|comfort|komfort|clos|schliess|schlie[sß]|rain|regen|wiper|wisch|lift|heber|glass|scheibe|pinch|klemm)/i;
+const WORDS = /(window|fenster|fh[_a-z]|sunroof|schiebedach|roof|dach|comfort|komfort|clos|schliess|schlie[sß]|lift|heber|glass|scheibe|pinch|klemm)/i;
 const BODY = /^de\.bmw\.body\./;
 const FULL = /DoorsWindowsRoofMirrors/;
-const MAX_LINES = 400;
+const MAX_LINES = 90;
+const PAGE = 6;
+
+/** The lines in pages of PAGE (the screen shows a page at a time). */
+const pages = (lines) => { const out = []; for (let i = 0; i < lines.length; i += PAGE) out.push(lines.slice(i, i + PAGE)); return out.length ? out : [[]]; };
 
 const short = (iface) => iface.replace(/^de\.bmw\./, '');
 const names = (x) => (x && typeof x === 'object' ? (Array.isArray(x) ? x.map((e) => e && e.name).filter(Boolean) : Object.keys(x)) : []);
@@ -43,4 +47,4 @@ function search(db) {
     return { total: keys.length, lines, truncated: lines.length >= MAX_LINES };
 }
 
-module.exports = { search, WORDS };
+module.exports = { search, pages, WORDS, PAGE };

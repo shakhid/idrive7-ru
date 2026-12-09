@@ -1,8 +1,8 @@
 {
   "id": "signal_finder",
   "title": "Signal Finder Test",
-  "description": "A test program for the developer. Looks through the car's signal list for windows, sunroof, mirrors and closing, and writes what it finds to the log. Read only. • Open the app, then Settings > QR log. • Photograph the codes and send them.",
-  "version": "0.1.0",
+  "description": "A test program for the developer. Looks through the car's signal list for windows, sunroof and closing and shows what it finds, a page at a time. Read only. • Open the app. • Press Next page and photograph each page.",
+  "version": "0.1.2",
   "autostart": false,
   "license": "MIT",
   "vendor": "custom",
@@ -24,19 +24,45 @@
       "name": "MAIN",
       "kind": "menu",
       "title": "Signal Finder Test",
-      "settings": true,
+      "settings": false,
       "items": [
-        ["text", "STATUS", ""],
-        ["text", "HINT", ""]
+        [
+          "text",
+          "L1",
+          ""
+        ],
+        [
+          "text",
+          "L2",
+          ""
+        ],
+        [
+          "text",
+          "L3",
+          ""
+        ],
+        [
+          "text",
+          "L4",
+          ""
+        ],
+        [
+          "text",
+          "L5",
+          ""
+        ],
+        [
+          "text",
+          "L6",
+          ""
+        ],
+        [
+          "button",
+          "NEXT",
+          "Next page"
+        ]
       ]
     }
   ],
-  "settings": [
-    {
-      "key": "enabled",
-      "label": "Enabled",
-      "type": "bool",
-      "default": true
-    }
-  ]
+  "settings": []
 }

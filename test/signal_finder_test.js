@@ -1,6 +1,6 @@
 'use strict';
 const assert = require('assert');
-const { search } = require('../apps/signal_finder/finder');
+const { search, pages } = require('../apps/signal_finder/finder');
 
 const db = { interfaces: {
     'de.bmw.body.DoorsWindowsRoofMirrors': {
@@ -19,6 +19,7 @@ assert(/F CentralLockingSystemAndPanelStatus rs/.test(t), 'all of its fields, ke
 assert(/F statusWindowFL rsw/.test(t) && /M controlWindow/.test(t) && /E windowMoved/.test(t));
 assert(/F statusSunroofPosition s/.test(t), 'a keyword field of another interface');
 assert(!/statusCarSpeed2/.test(t) && !/Steering/.test(t), 'no noise');
+assert(!/mirror|wiper|rain/i.test(search({ interfaces: { 'de.bmw.body.Mirror': { fields: { mirrorFold: { getter: 1 } } } } }).lines.join('\n').split('# body interfaces')[0]), 'mirrors are not looked for');
 assert(/# body interfaces/.test(t) && /body\.Light \(1f 0m 0e\)/.test(t), 'the body interfaces by name');
 // odd or empty catalogs do not throw
 assert.deepStrictEqual(search(null).lines, []);
@@ -26,5 +27,8 @@ assert.deepStrictEqual(search({ interfaces: { x: null } }).lines, []);
 // a big one is cut
 const big = { interfaces: { 'de.bmw.body.Big': { fields: Object.fromEntries(Array.from({ length: 900 }, (_, i) => ['window' + i, { getter: 1 }])) } } };
 const b = search(big);
-assert(b.lines.length === 400 && b.truncated);
+assert(b.lines.length === 90 && b.truncated);
+const pg = pages(b.lines);
+assert(pg.length === 15 && pg.every((x) => x.length === 6));
+assert.deepStrictEqual(pages([]), [[]]);
 console.log('signal_finder: tests passed');
