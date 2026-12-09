@@ -104,3 +104,9 @@ console.log('signal_finder: tests passed');
     assert(closeCall(null).error && closeCall(mk({ DRD: 1 }, { UP: 1 }, [{ name: 'windowId' }])).error);
     console.log('signal_finder: close tests passed');
 }
+{
+    const { closeCall } = require('../apps/signal_finder/finder');
+    const r = closeCall({ interfaces: { 'de.bmw.body.windowmaster.WindowLifter': { methods: { moveWindow: { inputs: [{ dataRef: 'x.WindowIdType', name: 'windowId' }, { dataRef: 'x.CtlType', name: 'windowControl' }] } } } }, datatypes: { 'x.CtlType': { type: 'u8' } } });
+    assert(r.error && /windowId .*> no definition/.test(r.error) && /windowControl .*> \{"type":"u8"\}/.test(r.error), JSON.stringify(r));
+    console.log('signal_finder: close diagnostic tests passed');
+}

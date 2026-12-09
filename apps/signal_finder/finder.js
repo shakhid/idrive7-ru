@@ -141,7 +141,11 @@ function closeCall(db) {
     const id = ins.find((i) => i.name === 'windowId'), ctl = ins.find((i) => i.name === 'windowControl');
     if (!id || !ctl || ins.length !== 2) return { error: 'moveWindow inputs: ' + ins.map((i) => i.name).join(',') };
     const ie = enumOf(db, id), ce = enumOf(db, ctl);
-    if (!ie || !ce) return { error: 'moveWindow: value lists not found' };
+    if (!ie || !ce) {
+        // say what the catalog has instead, so the names can be read off the screen
+        const what = (i) => { const f = i.dataRef ? findDef(db, i.dataRef) : null; return i.name + ' ' + json(i).slice(0, 90) + ' > ' + (f ? json(f.def).slice(0, 160) : 'no definition'); };
+        return { error: 'moveWindow value lists not found: ' + ins.map(what).join(' | ') };
+    }
     const w = pick(ie, /DRD|DRIVER|FRONT.?LEFT|LEFT.?FRONT|^FL$/i, /REAR|HINTEN|DRDR|RL$|_R$/i, 'driver window');
     if (w.error) return w;
     const c = pick(ce, /UP|CLOS/i, /DOWN|OPEN|STOP|NO_|INVALID|UNKNOWN/i, 'close command');
