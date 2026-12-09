@@ -134,3 +134,17 @@ console.log('signal_finder: tests passed');
     assert(!/keys:|# body|moveWindow/.test(t), 'types only');
     console.log('signal_finder: nested types tests passed');
 }
+{
+    const { outline, services } = require('../apps/signal_finder/finder');
+    const db = { interfaces: {
+        'de.bmw.body.ComfortFunction': { fields: { comfortClose: { setter: 1, getter: 1 } }, methods: [{ name: 'closeAll' }] },
+        'de.bmw.body.CentralLocking': { fields: { lockState: { notifier: 1 } }, methods: {} },
+        'de.bmw.chassis.Steering': { fields: { angle: { getter: 1 } } } } };
+    const o = outline(db, /(ComfortFunction|CentralLocking|Comfort)/i).join('\n');
+    assert(/# body.ComfortFunction\nF comfortClose rw\nM closeAll/.test(o) && /F lockState s/.test(o) && !/Steering/.test(o), o);
+    assert.strictEqual(outline(db, /ComfortFunction/, 2).length, 2);
+    const s = services({ 'a.b.WindowLifter': { available: true }, 'a.b.WindowLifterMaster': { available: false }, 'a.b.LSCDataSink': { error: 'boom' }, 'a.b.X': null }).join('\n');
+    assert(/WindowLifter: available/.test(s) && /WindowLifterMaster: NOT available/.test(s) && /LSCDataSink: error boom/.test(s) && /X: not connected/.test(s), s);
+    assert.deepStrictEqual(services({}), ['(no services yet)']);
+    console.log('signal_finder: outline/services tests passed');
+}

@@ -21,6 +21,35 @@ const short = (iface) => iface.replace(/^de\.bmw\./, '');
 const names = (x) => (x && typeof x === 'object' ? (Array.isArray(x) ? x.map((e) => e && e.name).filter(Boolean) : Object.keys(x)) : []);
 const access = (f) => (f && typeof f === 'object' ? (f.getter ? 'r' : '') + (f.notifier ? 's' : '') + (f.setter ? 'w' : '') : '');
 
+// the fields and methods of the interfaces whose name matches `re`, one line each: a way to see what else the car offers
+function outline(db, re, cap) {
+    const ifaces = db && typeof db === 'object' && db.interfaces && typeof db.interfaces === 'object' ? db.interfaces : {};
+    const lines = [];
+    const max = cap || 120;
+    for (const iface of Object.keys(ifaces).sort()) {
+        if (!re.test(iface) || lines.length >= max) continue;
+        const u = ifaces[iface] || {};
+        lines.push('# ' + short(iface));
+        const fields = u.fields && typeof u.fields === 'object' ? Object.keys(u.fields) : [];
+        fields.forEach((n) => { if (lines.length < max) lines.push('F ' + n + ' ' + access(u.fields[n])); });
+        names(u.methods).forEach((n) => { if (lines.length < max) lines.push('M ' + n); });
+    }
+    return lines;
+}
+
+// one line per interface: does the car offer it right now (read only: what the watch reported)
+function services(subs) {
+    const out = [];
+    for (const k of Object.keys(subs || {})) {
+        const s = subs[k];
+        const name = k.split('.').pop();
+        if (!s) out.push(name + ': not connected');
+        else if (s.error) out.push(name + ': error ' + String(s.error).slice(0, 50));
+        else out.push(name + ': ' + (s.available ? 'available' : 'NOT available'));
+    }
+    return out.length ? out : ['(no services yet)'];
+}
+
 function search(db) {
     const ifaces = db && typeof db === 'object' && db.interfaces && typeof db.interfaces === 'object' ? db.interfaces : {};
     const keys = Object.keys(ifaces).sort();
@@ -173,4 +202,4 @@ function masterCall(db, position, key) {
     return { params };
 }
 
-module.exports = { search, detail, eventLines, pages, masterCall, WORDS, PAGE };
+module.exports = { outline, services, search, detail, eventLines, pages, masterCall, WORDS, PAGE };
