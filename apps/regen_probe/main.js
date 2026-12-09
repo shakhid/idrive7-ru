@@ -18,7 +18,7 @@ const { scan, detail, pages, eventLines, services } = require('./finder');
 const { build, OPTIONS, IFACE, FIELD } = require('./writer');
 
 const CATALOG = process.env.MGU_SOMEIP_CATALOG || '/etc/oap/someip/someip-interfaces.json';
-const VERSION = '0.4.0';
+const VERSION = '0.4.1';
 const AUTO_MS = 3000;     // the QR page's slide show: a page every 3 seconds, round and round
 // what the live view subscribes to (read only): the sailing state, the recuperation display, the driving mode
 const LIVE = [
