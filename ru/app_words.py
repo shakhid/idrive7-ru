@@ -59,7 +59,7 @@ SIGNAL_FINDER = {
     'Signal Finder Test': 'Signal Finder Test',
     'Next page': 'Следующая страница',
     'Switch': 'Переключить',
-    "A test program for the developer. Looks through the car's signal list for windows, sunroof and closing and shows what it finds, a page at a time, and the window lifter live: what its values are when you press a window switch. Read only. • Open the app. • Press a window switch and read the values.": "Тестовая программа для разработчика. Ищет в списке сигналов машины окна, люк и закрытие и показывает найденное по страницам, а также стеклоподъёмники вживую: какие у них значения, когда нажимаешь кнопку окна. Только чтение. • Открой приложение. • Нажми кнопку окна и смотри значения.",
+    "A test program for the developer. Looks through the car's signal list for windows, sunroof and closing and shows what it finds, a page at a time, and the windows live: their movement and positions when you press a window switch. Read only. • Open the app. • Press a window switch and read the values.": "Тестовая программа для разработчика. Ищет в списке сигналов машины окна, люк и закрытие и показывает найденное по страницам, а также окна вживую: их движение и положение, когда нажимаешь кнопку окна. Только чтение. • Открой приложение. • Нажми кнопку окна и смотри значения.",
 }
 
 APP_WORDS = {'ambient_config': AMBIENT_CONFIG, 'vr_hud_turn': VR_HUD_TURN, 'auto_drive_mode': AUTO_DRIVE_MODE, 'signal_finder': SIGNAL_FINDER}

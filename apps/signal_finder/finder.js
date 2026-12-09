@@ -53,7 +53,7 @@ const wrap = (prefix, text) => {
     for (let i = 0; i < text.length; i += WIDTH) out.push((i ? '  ' : prefix) + text.slice(i, i + WIDTH));
     return out.length ? out : [prefix];
 };
-const REF = /de\.bmw\.body\.windowmastertypes\.[A-Za-z0-9_.]+/g;
+const REF = /de\.bmw\.[A-Za-z0-9_.]*types[A-Za-z0-9_.]*\.[A-Za-z0-9_.]+/g;
 // shorter on a small screen: the types' common prefix as ~, no "reliable":false
 const tight = (t) => t.replace(/de\.bmw\.body\.windowmastertypes\.WindowMasterTypes\./g, '~').replace(/,?"reliable":false/g, '').replace(/"eventgroups":\[1\],?/g, '');
 const json = (x) => { try { return tight(JSON.stringify(x)); } catch (e) { return String(x); } };
@@ -83,10 +83,10 @@ function findDef(root, ref) {
  * catalog has it: the types of the parameters and the values), its instances, and the catalog's top-level keys.
  */
 function detail(db, pattern) {
-    const re = pattern || /windowmaster\.WindowLifter$/;
+    const re = pattern || /(windowmaster\.WindowLifter|windowmaster\.WindowLifterMaster|lsc\.LSCDataSink|doorsandwindows\.WindowsRoofMaster)$/;
     const root = db && typeof db === 'object' ? db : {};
     const lines = [], refs = [];
-    const add = (arr) => arr.forEach((l) => { if (lines.length < 240) lines.push(l); });
+    const add = (arr) => arr.forEach((l) => { if (lines.length < 400) lines.push(l); });
     add(wrap('keys: ', Object.keys(root).join(', ')));
     const ifaces = root.interfaces && typeof root.interfaces === 'object' ? root.interfaces : {};
     for (const iface of Object.keys(ifaces).sort()) {
