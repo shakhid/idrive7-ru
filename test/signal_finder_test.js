@@ -89,33 +89,20 @@ console.log('signal_finder: tests passed');
     console.log('signal_finder: position tests passed');
 }
 
-// closeCall: the close arguments are taken by name from the catalog, and never guessed
+// moveCall: the window id comes by name from the catalog, the command is the picked number, nothing else is allowed
 {
-    const { closeCall } = require('../apps/signal_finder/finder');
+    const { moveCall } = require('../apps/signal_finder/finder');
     const W = 'de.bmw.body.windowmastertypes.WindowMasterTypes.';
-    const mk = (ids, ctl, inputs) => ({ interfaces: { 'de.bmw.body.windowmaster.WindowLifter': { methods: { moveWindow: { inputs: inputs || [{ dataRef: W + 'WindowIdType', name: 'windowId' }, { dataRef: W + 'ControlType', name: 'windowControl' }] } } } },
-        datatypes: { [W + 'WindowIdType']: { enumerators: ids }, [W + 'ControlType']: { enumerators: ctl } } });
-    const ok = closeCall(mk({ DRD: 1, PSD: 2, DRDR: 3, PSDR: 4 }, { STOP: 0, UP: 1, DOWN: 2 }));
-    assert(ok.params && ok.params.windowId === 'DRD' && ok.params.windowControl === 'UP', JSON.stringify(ok));
-    const none = closeCall(mk({ A: 1, B: 2 }, { UP: 1 }));
-    assert(none.error && /driver window not found of A,B/.test(none.error), JSON.stringify(none));
-    const many = closeCall(mk({ DRD: 1 }, { AUTO_UP: 1, UP: 2, CLOSE: 3, DOWN: 4 }));
-    assert(many.error && /unclear: AUTO_UP,UP,CLOSE/.test(many.error), JSON.stringify(many));
-    assert(closeCall(null).error && closeCall(mk({ DRD: 1 }, { UP: 1 }, [{ name: 'windowId' }])).error);
-    console.log('signal_finder: close tests passed');
-}
-{
-    const { closeCall } = require('../apps/signal_finder/finder');
-    const r = closeCall({ interfaces: { 'de.bmw.body.windowmaster.WindowLifter': { methods: { moveWindow: { inputs: [{ dataRef: 'x.WindowIdType', name: 'windowId' }, { dataRef: 'x.CtlType', name: 'windowControl' }] } } } }, datatypes: { 'x.CtlType': { type: 'u8' } } });
-    assert(r.error && /windowId .*> no definition/.test(r.error) && /windowControl .*> \{"type":"u8"\}/.test(r.error), JSON.stringify(r));
-    console.log('signal_finder: close diagnostic tests passed');
-}
-{
-    const { closeCall } = require('../apps/signal_finder/finder');
-    const W = 'de.bmw.body.windowmastertypes.WindowMasterTypes.';
-    const r = closeCall({ interfaces: { 'de.bmw.body.windowmaster.WindowLifter': { methods: { moveWindow: { inputs: [{ dataRef: 'de.bmw.body.windowmastertypes.WindowMasterTypes.WindowIdType', name: 'windowId' }, { dataRef: 'de.bmw.body.windowmastertypes.WindowMasterTypes.ControlType', name: 'windowControl' }] } } } },
+    const db = { interfaces: { 'de.bmw.body.windowmaster.WindowLifter': { methods: { moveWindow: { inputs: [{ dataRef: W + 'WindowIdType', name: 'windowId' }, { dataRef: W + 'ControlType', name: 'windowControl' }] } } } },
         datatypes: { [W + 'WindowIdType']: { enumWidth: 1, items: { ALL_WINDOWS: 6, DRIVER: 0, DRIVER_REAR: 2, FRONT_WINDOW: 4, PASSENGER: 1, PASSENGER_REAR: 3, REAR_WINDOW: 5 } },
-            [W + 'ControlType']: { enumWidth: 1, items: { NO_MOVEMENT: 0, UP: 1, DOWN: 2 } } } });
-    assert(r.params && r.params.windowId === 'DRIVER' && r.params.windowControl === 'UP', JSON.stringify(r));
-    console.log('signal_finder: items tests passed');
+            [W + 'ControlType']: { dataRef: 'UInt8', name: 'ControlType', type: 'typedef' } } };
+    const ok = moveCall(db, 'DRIVER', 1);
+    assert(ok.params && ok.params.windowId === 'DRIVER' && ok.params.windowControl === 1, JSON.stringify(ok));
+    assert(moveCall(db, 'ALL_WINDOWS', 5).params.windowId === 'ALL_WINDOWS');
+    assert(moveCall(db, 'PASSENGER', 1).error, 'only the driver or all windows');
+    assert(moveCall(db, 'DRIVER', 6).error && moveCall(db, 'DRIVER', -1).error && moveCall(db, 'DRIVER', 1.5).error && moveCall(db, 'DRIVER', '1').error);
+    assert(moveCall(null, 'DRIVER', 1).error);
+    assert(moveCall({ interfaces: db.interfaces, datatypes: {} }, 'DRIVER', 1).error, 'no window list');
+    assert(moveCall({ interfaces: { 'de.bmw.body.windowmaster.WindowLifter': { methods: { moveWindow: { inputs: [{ name: 'windowId' }] } } } } }, 'DRIVER', 1).error);
+    console.log('signal_finder: move tests passed');
 }

@@ -131,26 +131,22 @@ function pick(en, yes, no, what) {
     return { error: what + (hit.length ? ' unclear: ' + hit.join(',') : ' not found') + ' of ' + all.join(',') };
 }
 /**
- * closeCall(db) -> { params } or { error }: the arguments of WindowLifter.moveWindow that close the driver's window,
- * taken by name from the catalog's own value lists. Nothing is guessed: when a name is not one clear match, no call.
+ * moveCall(db, target, num) -> { params } or { error }: the arguments of WindowLifter.moveWindow for the driver's
+ * window (target "DRIVER") or all windows ("ALL_WINDOWS") and a command number 0..5. The window id is taken by name
+ * from the catalog's own value list; the command is a plain number there (UInt8, no names), so the person picks it.
  */
-function closeCall(db) {
+function moveCall(db, target, num) {
     const m = db && db.interfaces && db.interfaces[LIFTER] && db.interfaces[LIFTER].methods && db.interfaces[LIFTER].methods.moveWindow;
     const ins = m && Array.isArray(m.inputs) ? m.inputs : null;
     if (!ins) return { error: 'moveWindow: no inputs in the catalog' };
     const id = ins.find((i) => i.name === 'windowId'), ctl = ins.find((i) => i.name === 'windowControl');
     if (!id || !ctl || ins.length !== 2) return { error: 'moveWindow inputs: ' + ins.map((i) => i.name).join(',') };
-    const ie = enumOf(db, id), ce = enumOf(db, ctl);
-    if (!ie || !ce) {
-        // say what the catalog has instead, so the names can be read off the screen
-        const what = (i) => { const f = i.dataRef ? findDef(db, i.dataRef) : null; return i.name + ' ' + json(i).slice(0, 90) + ' > ' + (f ? json(f.def).slice(0, 160) : 'no definition'); };
-        return { error: 'moveWindow value lists not found: ' + ins.map(what).join(' | ') };
-    }
-    const w = pick(ie, /DRD|DRIVER|FRONT.?LEFT|LEFT.?FRONT|^FL$/i, /REAR|HINTEN|DRDR|RL$|_R$/i, 'driver window');
-    if (w.error) return w;
-    const c = pick(ce, /UP|CLOS/i, /DOWN|OPEN|STOP|NO_|INVALID|UNKNOWN/i, 'close command');
-    if (c.error) return c;
-    return { params: { windowId: w.name, windowControl: c.name } };
+    const ie = enumOf(db, id);
+    if (!ie) return { error: 'moveWindow: window list not found' };
+    if (target !== 'DRIVER' && target !== 'ALL_WINDOWS') return { error: 'window ' + target + ' not allowed' };
+    if (!Object.prototype.hasOwnProperty.call(ie, target)) return { error: 'window ' + target + ' not in ' + Object.keys(ie).join(',') };
+    if (!Number.isInteger(num) || num < 0 || num > 5) return { error: 'command ' + num + ' not allowed (0..5)' };
+    return { params: { windowId: target, windowControl: num } };
 }
 
-module.exports = { search, detail, eventLines, pages, closeCall, WORDS, PAGE };
+module.exports = { search, detail, eventLines, pages, moveCall, WORDS, PAGE };
