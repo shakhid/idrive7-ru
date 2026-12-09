@@ -124,7 +124,6 @@ function detail(db, pattern, opts) {
 const eventLines = (time, name, value) => wrap(time + ' ' + name + ' ', json(value === undefined ? null : value));
 
 
-const LIFTER = 'de.bmw.body.windowmaster.WindowLifter';
 const enumOf = (db, input) => {
     const f = input && input.dataRef ? findDef(db, input.dataRef) : null;
     const e = f && f.def && (f.def.items || f.def.enumerators);   // the unit's catalog calls the value list "items"
@@ -137,23 +136,41 @@ function pick(en, yes, no, what) {
     if (hit.length === 1) return { name: hit[0] };
     return { error: what + (hit.length ? ' unclear: ' + hit.join(',') : ' not found') + ' of ' + all.join(',') };
 }
+const MASTER = 'de.bmw.body.windowmaster.WindowLifterMaster';
+const KEYS = { inside: 'KEY_INTERIOR_REQUIRED', near: 'KEY_CLOSE_RANGE_REQUIRED' };
 /**
- * moveCall(db, target, num) -> { params } or { error }: the arguments of WindowLifter.moveWindow for the driver's
- * window (target "DRIVER") or all windows ("ALL_WINDOWS") and a command number 0..5. The window id is taken by name
- * from the catalog's own value list; the command is a plain number there (UInt8, no names), so the person picks it.
+ * masterCall(db, position, key) -> { params } or { error }: the arguments of WindowLifterMaster.moveWindow that ask
+ * the driver's window to go to `position` (0..255, the catalog's UInt8; what the number means is found out on the car).
+ * Every name is looked up in the catalog's own value lists; when one is missing, nothing is built.
+ *   priorityGroup CUSTOMEROPERATIONSOFTKEY (operation from the screen), consumerId HMIFRONT (the front display),
+ *   windowControl {windowId DRIVER, windowPosition}, windowKeySearch: key inside the car, or near it.
  */
-function moveCall(db, target, num) {
-    const m = db && db.interfaces && db.interfaces[LIFTER] && db.interfaces[LIFTER].methods && db.interfaces[LIFTER].methods.moveWindow;
+function masterCall(db, position, key) {
+    const m = db && db.interfaces && db.interfaces[MASTER] && db.interfaces[MASTER].methods && db.interfaces[MASTER].methods.moveWindow;
     const ins = m && Array.isArray(m.inputs) ? m.inputs : null;
     if (!ins) return { error: 'moveWindow: no inputs in the catalog' };
-    const id = ins.find((i) => i.name === 'windowId'), ctl = ins.find((i) => i.name === 'windowControl');
-    if (!id || !ctl || ins.length !== 2) return { error: 'moveWindow inputs: ' + ins.map((i) => i.name).join(',') };
-    const ie = enumOf(db, id);
-    if (!ie) return { error: 'moveWindow: window list not found' };
-    if (target !== 'DRIVER' && target !== 'ALL_WINDOWS') return { error: 'window ' + target + ' not allowed' };
-    if (!Object.prototype.hasOwnProperty.call(ie, target)) return { error: 'window ' + target + ' not in ' + Object.keys(ie).join(',') };
-    if (!Number.isInteger(num) || num < 0 || num > 5) return { error: 'command ' + num + ' not allowed (0..5)' };
-    return { params: { windowId: target, windowControl: num } };
+    const by = (n) => ins.find((i) => i.name === n);
+    const need = ['priorityGroup', 'consumerId', 'windowControl', 'windowKeySearch'];
+    if (ins.length !== 4 || need.some((n) => !by(n))) return { error: 'moveWindow inputs: ' + ins.map((i) => i.name).join(',') };
+    if (!Number.isInteger(position) || position < 0 || position > 255) return { error: 'position ' + position + ' not allowed' };
+    if (!KEYS[key]) return { error: 'key mode ' + key + ' not allowed' };
+    const names = [['priorityGroup', 'CUSTOMEROPERATIONSOFTKEY', by('priorityGroup')], ['consumerId', 'HMIFRONT', by('consumerId')], ['windowKeySearch', KEYS[key], by('windowKeySearch')]];
+    const params = {};
+    for (const [n, v, input] of names) {
+        const e = enumOf(db, input);
+        if (!e) return { error: n + ': value list not found' };
+        if (!Object.prototype.hasOwnProperty.call(e, v)) return { error: n + ': ' + v + ' not in ' + Object.keys(e).join(',') };
+        params[n] = v;
+    }
+    const st = by('windowControl').dataRef ? findDef(db, by('windowControl').dataRef) : null;
+    const members = st && st.def && Array.isArray(st.def.members) ? st.def.members : null;
+    const idm = members && members.find((x) => x && x.name === 'windowId');
+    const posm = members && members.find((x) => x && x.name === 'windowPosition');
+    if (!idm || !posm || members.length !== 2) return { error: 'windowControl members: ' + (members ? members.map((x) => x && x.name).join(',') : 'not found') };
+    const ie = enumOf(db, idm);
+    if (!ie || !Object.prototype.hasOwnProperty.call(ie, 'DRIVER')) return { error: 'windowId: DRIVER not found' };
+    params.windowControl = { windowId: 'DRIVER', windowPosition: position };
+    return { params };
 }
 
-module.exports = { search, detail, eventLines, pages, moveCall, WORDS, PAGE };
+module.exports = { search, detail, eventLines, pages, masterCall, WORDS, PAGE };
