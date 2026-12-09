@@ -113,4 +113,7 @@ function detail(db, pattern) {
     return lines;
 }
 
-module.exports = { search, detail, pages, WORDS, PAGE };
+/** one live value as screen lines: 'HH:MM:SS name {json}' wrapped. */
+const eventLines = (time, name, value) => wrap(time + ' ' + name + ' ', json(value === undefined ? null : value));
+
+module.exports = { search, detail, eventLines, pages, WORDS, PAGE };
