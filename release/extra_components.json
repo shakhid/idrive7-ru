@@ -204,7 +204,7 @@
         ],
         "output": "dist/{id}@{version}.tgz"
       },
-      "description": "English: A test program for the developer. Looks through the car's signal list for windows, sunroof, mirrors and closing, and writes what it finds to the log. Read only. • Open the app, then Settings > QR log. • Photograph the codes and send them. Русский: Тестовая программа для разработчика. Ищет в списке сигналов машины окна, люк, зеркала и закрытие и записывает найденное в лог. Только чтение. • Открой приложение, затем Настройки > QR log. • Сфотографируй коды и отправь их."
+      "description": "English: A test program for the developer. Looks through the car's signal list for windows, sunroof and closing and shows what it finds, a page at a time. Read only. • Open the app. • Press Next page and photograph each page. Русский: Тестовая программа для разработчика. Ищет в списке сигналов машины окна, люк и закрытие и показывает найденное по страницам. Только чтение. • Открой приложение. • Нажимай Next page и фотографируй каждую страницу."
     }
   ],
   "removed": [

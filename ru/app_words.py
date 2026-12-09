@@ -57,10 +57,8 @@ AUTO_DRIVE_MODE = {
 
 SIGNAL_FINDER = {
     'Signal Finder Test': 'Signal Finder Test',
-    'Enabled': 'Включено',
-    'Off (Settings > Enabled)': 'Выключено (Настройки > Включено)',
-    'Settings > QR log: photograph the codes and send them': 'Настройки > QR log: сфотографируй коды и отправь их',
-    "A test program for the developer. Looks through the car's signal list for windows, sunroof, mirrors and closing, and writes what it finds to the log. Read only. • Open the app, then Settings > QR log. • Photograph the codes and send them.": "Тестовая программа для разработчика. Ищет в списке сигналов машины окна, люк, зеркала и закрытие и записывает найденное в лог. Только чтение. • Открой приложение, затем Настройки > QR log. • Сфотографируй коды и отправь их.",
+    'Next page': 'Следующая страница',
+    "A test program for the developer. Looks through the car's signal list for windows, sunroof and closing and shows what it finds, a page at a time. Read only. • Open the app. • Press Next page and photograph each page.": "Тестовая программа для разработчика. Ищет в списке сигналов машины окна, люк и закрытие и показывает найденное по страницам. Только чтение. • Открой приложение. • Нажимай Next page и фотографируй каждую страницу.",
 }
 
 APP_WORDS = {'ambient_config': AMBIENT_CONFIG, 'vr_hud_turn': VR_HUD_TURN, 'auto_drive_mode': AUTO_DRIVE_MODE, 'signal_finder': SIGNAL_FINDER}

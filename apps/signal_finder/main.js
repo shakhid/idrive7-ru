@@ -1,15 +1,15 @@
 'use strict';
 /*
- * signal_finder - "Signal Finder": reads the head unit's own list of car signals and writes the ones about windows,
- * sunroof, mirrors, closing and rain to the app's log (Settings > QR log shows it as codes to photograph). It only
- * reads a file; it asks the car for nothing and writes nothing to it. A diagnostic for finding out what can be done
- * about closing the windows, not a feature.
+ * signal_finder - "Signal Finder Test": reads the head unit's own list of car signals and shows the ones about windows,
+ * sunroof and closing on the screen, a page at a time (Next page), to photograph. It only reads a file; it asks the car
+ * for nothing and writes nothing to it. A diagnostic for finding out what can be done about closing the windows.
  */
 const fs = require('fs');
 const mgu = require('./kit/mgu');
-const { search } = require('./finder');
+const { search, pages } = require('./finder');
 
 const CATALOG = process.env.MGU_SOMEIP_CATALOG || '/etc/oap/someip/someip-interfaces.json';
+const ROWS = ['L1', 'L2', 'L3', 'L4', 'L5', 'L6'];
 
 function scan(log) {
     let db;
@@ -19,26 +19,27 @@ function scan(log) {
     }
     const r = search(db);
     log.info('catalog: ' + r.total + ' interfaces, ' + r.lines.length + ' lines' + (r.truncated ? ' (cut)' : ''));
-    r.lines.forEach((l) => log.info(l));
     return r;
 }
 
 function background(bg) {
-    const { settings, log } = bg;
     let result = null;
-    if (settings.get('enabled')) result = scan(log);
-    return { result: () => result };
+    return { result: () => result || (result = scan(bg.log)) };
 }
 
 mgu.run({
     background,
     async start(ctx) {
-        const r = ctx.background && ctx.background.result();
-        const ui = ctx.ui;
-        const text = !r ? 'Off (Settings > Enabled)'
-            : r.error ? 'No catalog: ' + r.error
-                : r.total + ' interfaces, ' + r.lines.length + ' lines written to the log';
-        await ui.text('STATUS', text);
-        await ui.text('HINT', 'Settings > QR log: photograph the codes and send them');
+        const { ui } = ctx;
+        const r = ctx.background.result();
+        const pg = pages(r.lines);
+        let n = 0;
+        const show = async () => {
+            const rows = pg[n];
+            for (let i = 0; i < ROWS.length; i++) await ui.text(ROWS[i], rows[i] || '');
+            await ui.text('NEXT', r.error ? 'No catalog' : 'Next page ' + (n + 1) + '/' + pg.length + ' (' + r.total + ' interfaces)');
+        };
+        ui.onClick('NEXT', async () => { n = (n + 1) % pg.length; await show(); return null; });
+        await show();
     },
 });
