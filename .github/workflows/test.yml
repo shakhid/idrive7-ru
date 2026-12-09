@@ -53,6 +53,9 @@ jobs:
       - name: Auto Drive Mode test
         run: node test/auto_drive_mode_test.js
 
+      - name: Regen Probe tests
+        run: node test/regen_probe_test.js
+
       - name: iDrive Monitor tests
         run: node third_party/justanotherpu-mgu-apps/kit/tools/test_sysmon.js
 

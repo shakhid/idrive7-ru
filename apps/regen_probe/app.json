@@ -1,0 +1,83 @@
+{
+  "id": "regen_probe",
+  "title": "Regen Probe",
+  "description": "A test program for the developer. Looks through the car's signal list for recuperation, coasting (sailing) and drive-mode signals and shows which of them can only be read and which can be set, a page at a time, and the few such values the car reports live. Reads only: it asks the car for nothing and writes nothing to it. • Open the app. • Switch the pages and photograph them.",
+  "version": "0.1.0",
+  "autostart": false,
+  "license": "MIT",
+  "vendor": "custom",
+  "repoTitle": "GitHub Repository",
+  "repoLink": "github.com/shakhid/idrive7-ru",
+  "bundleNotices": [
+    "Regen Probe - MIT License. Copyright (c) 2026 shakhid (https://github.com/shakhid/idrive7-ru).",
+    "",
+    "Bundled runtime: kit/*: MIT License (cauliflowermossgrape/idrive7-apps)."
+  ],
+  "loggingId": "RGPR",
+  "iconGlyph": "FIND",
+  "mguHmi": [
+    "ID7"
+  ],
+  "signals": {
+    "de.bmw.infotainment.drivingexcitement.Efficiencytainment": {
+      "_optional": "the sailing state and the recuperation display, shown live (read only)",
+      "statusPowerTrainSailing": "rs",
+      "statusPowerRelativRecuperation": "rs"
+    },
+    "de.bmw.infotainment.drivingexcitement.FES": {
+      "_optional": "the driving mode, shown live (read only)",
+      "statusFESVehicleDynamicSwitchHMI": "rs"
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "menu",
+      "title": "Regen Probe",
+      "settings": false,
+      "items": [
+        [
+          "text",
+          "L1",
+          ""
+        ],
+        [
+          "text",
+          "L2",
+          ""
+        ],
+        [
+          "text",
+          "L3",
+          ""
+        ],
+        [
+          "text",
+          "L4",
+          ""
+        ],
+        [
+          "text",
+          "L5",
+          ""
+        ],
+        [
+          "text",
+          "L6",
+          ""
+        ],
+        [
+          "button",
+          "NEXT",
+          "Next page"
+        ],
+        [
+          "button",
+          "MODE",
+          "Switch"
+        ]
+      ]
+    }
+  ],
+  "settings": []
+}
