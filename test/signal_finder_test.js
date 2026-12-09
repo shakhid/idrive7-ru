@@ -89,22 +89,32 @@ console.log('signal_finder: tests passed');
     console.log('signal_finder: position tests passed');
 }
 
-// moveCall: the window id comes by name from the catalog, the command is the picked number, nothing else is allowed
+// masterCall: every name comes from the catalog's own value lists; nothing is built when one is missing
 {
-    const { moveCall } = require('../apps/signal_finder/finder');
-    const W = 'de.bmw.body.windowmastertypes.WindowMasterTypes.';
-    const db = { interfaces: { 'de.bmw.body.windowmaster.WindowLifter': { methods: { moveWindow: { inputs: [{ dataRef: W + 'WindowIdType', name: 'windowId' }, { dataRef: W + 'ControlType', name: 'windowControl' }] } } } },
-        datatypes: { [W + 'WindowIdType']: { enumWidth: 1, items: { ALL_WINDOWS: 6, DRIVER: 0, DRIVER_REAR: 2, FRONT_WINDOW: 4, PASSENGER: 1, PASSENGER_REAR: 3, REAR_WINDOW: 5 } },
-            [W + 'ControlType']: { dataRef: 'UInt8', name: 'ControlType', type: 'typedef' } } };
-    const ok = moveCall(db, 'DRIVER', 1);
-    assert(ok.params && ok.params.windowId === 'DRIVER' && ok.params.windowControl === 1, JSON.stringify(ok));
-    assert(moveCall(db, 'ALL_WINDOWS', 5).params.windowId === 'ALL_WINDOWS');
-    assert(moveCall(db, 'PASSENGER', 1).error, 'only the driver or all windows');
-    assert(moveCall(db, 'DRIVER', 6).error && moveCall(db, 'DRIVER', -1).error && moveCall(db, 'DRIVER', 1.5).error && moveCall(db, 'DRIVER', '1').error);
-    assert(moveCall(null, 'DRIVER', 1).error);
-    assert(moveCall({ interfaces: db.interfaces, datatypes: {} }, 'DRIVER', 1).error, 'no window list');
-    assert(moveCall({ interfaces: { 'de.bmw.body.windowmaster.WindowLifter': { methods: { moveWindow: { inputs: [{ name: 'windowId' }] } } } } }, 'DRIVER', 1).error);
-    console.log('signal_finder: move tests passed');
+    const { masterCall } = require('../apps/signal_finder/finder');
+    const W = 'de.bmw.body.windowmastertypes.WindowMasterTypes.', M = 'de.bmw.body.multiconsumertypes.MultiConsumerTypes.';
+    const db = { interfaces: { 'de.bmw.body.windowmaster.WindowLifterMaster': { methods: { moveWindow: { inputs: [
+            { dataRef: M + 'PriorityGroupType', name: 'priorityGroup' }, { dataRef: M + 'ConsumerIdType', name: 'consumerId' },
+            { dataRef: W + 'WindowControlTypeStruct', name: 'windowControl' }, { dataRef: W + 'WindowKeySearchTypeEnum', name: 'windowKeySearch' }] } } } },
+        datatypes: {
+            [M + 'PriorityGroupType']: { items: { CUSTOMEROPERATIONSOFTKEY: 4, VEHICLECOMFORT: 10 }, type: 'enum' },
+            [M + 'ConsumerIdType']: { items: { HMIFRONT: 1, HMIDRIVER: 2 }, type: 'enum' },
+            [W + 'WindowKeySearchTypeEnum']: { items: { KEY_CLOSE_RANGE_REQUIRED: 1, KEY_INTERIOR_REQUIRED: 0 }, type: 'enum' },
+            [W + 'WindowMasterIdTypeEnum']: { items: { DRIVER: 0, PASSENGER: 1, DRIVERREAR: 2, PASSENGERREAR: 3 }, type: 'enum' },
+            [W + 'WindowControlTypeStruct']: { members: [{ dataRef: W + 'WindowMasterIdTypeEnum', name: 'windowId' }, { dataRef: W + 'WindowPositionTypeTypedef', name: 'windowPosition' }], type: 'struct' } } };
+    const ok = masterCall(db, 50, 'inside');
+    assert(ok.params && ok.params.priorityGroup === 'CUSTOMEROPERATIONSOFTKEY' && ok.params.consumerId === 'HMIFRONT' && ok.params.windowKeySearch === 'KEY_INTERIOR_REQUIRED'
+        && ok.params.windowControl.windowId === 'DRIVER' && ok.params.windowControl.windowPosition === 50, JSON.stringify(ok));
+    assert(masterCall(db, 0, 'near').params.windowKeySearch === 'KEY_CLOSE_RANGE_REQUIRED');
+    assert(masterCall(db, 256, 'inside').error && masterCall(db, -1, 'inside').error && masterCall(db, 1.5, 'inside').error && masterCall(db, '1', 'inside').error);
+    assert(masterCall(db, 0, 'both').error && masterCall(null, 0, 'inside').error);
+    const lost = JSON.parse(JSON.stringify(db)); delete lost.datatypes[M + 'ConsumerIdType'].items.HMIFRONT;
+    assert(/HMIFRONT not in/.test(masterCall(lost, 0, 'inside').error));
+    const noStruct = JSON.parse(JSON.stringify(db)); delete noStruct.datatypes[W + 'WindowControlTypeStruct'];
+    assert(masterCall(noStruct, 0, 'inside').error);
+    const fewInputs = JSON.parse(JSON.stringify(db)); fewInputs.interfaces['de.bmw.body.windowmaster.WindowLifterMaster'].methods.moveWindow.inputs.pop();
+    assert(masterCall(fewInputs, 0, 'inside').error);
+    console.log('signal_finder: master call tests passed');
 }
 {
     const { detail } = require('../apps/signal_finder/finder');
