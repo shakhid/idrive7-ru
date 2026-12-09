@@ -6,7 +6,7 @@
  * The QR page puts the whole report into QR codes (the kit's QR log: kit/runtime/qrlog.js) for phone photos;
  * kit/tools/qrlog_decode.py turns the photos back into the text.
  * It reads a file and subscribes to values. Since 0.4 the "Test write" page can also send ONE value of the car's
- * driving-strategy setting (sailing allowed / not allowed, Eco Pro sailing on / off) when the button is pressed;
+ * driving-strategy setting (sailing) or recuperation level when the button is pressed, and reads it back;
  * nothing is sent otherwise (writer.js). A diagnostic for finding out whether "no recuperation when the foot is off
  * the pedal" can be asked of the car at all.
  */
@@ -15,15 +15,16 @@ const mgu = require('./kit/mgu');
 const qr = require('./kit/qr');
 const qrlog = require('./kit/qrlog');
 const { scan, detail, pages, eventLines, services } = require('./finder');
-const { build, OPTIONS, IFACE, FIELD } = require('./writer');
+const { build, pick, OPTIONS } = require('./writer');
 
 const CATALOG = process.env.MGU_SOMEIP_CATALOG || '/etc/oap/someip/someip-interfaces.json';
-const VERSION = '0.4.1';
+const VERSION = '0.5.0';
 const AUTO_MS = 3000;     // the QR page's slide show: a page every 3 seconds, round and round
 // what the live view subscribes to (read only): the sailing state, the recuperation display, the driving mode
 const LIVE = [
     { iface: 'de.bmw.infotainment.drivingexcitement.Efficiencytainment', fields: ['statusPowerTrainSailing', 'statusPowerRelativRecuperation'] },
     { iface: 'de.bmw.infotainment.drivingexcitement.FES', fields: ['statusFESVehicleDynamicSwitchHMI'] },
+    { iface: 'de.bmw.infotainment.drivingexcitement.Efficiencytainment2', fields: [] },   // only for the test write
 ];
 const MAX_EVENTS = 40;
 const SHOWN = ['statusPowerTrainSailing', 'statusPowerRelativRecuperation', 'statusFESVehicleDynamicSwitchHMI'];
@@ -88,14 +89,20 @@ function background(bg) {
             });
             return out.concat(['-- changes, newest first:'], [].concat(...events));
         },
-        // one request, on the button only: the value built from the catalog, sent to the FES proxy
+        // one request, on the button only: read what the car reports, build the value from the catalog, send it, read it back
         send: (i) => {
             const opt = OPTIONS[i];
-            const b = build(catalog, opt);
-            if (!b.ok) return Promise.reject(new Error('not sent: ' + b.why));
-            const sub = subs[IFACE];
-            if (!sub || !sub.proxy || typeof bg.signals.set !== 'function') return Promise.reject(new Error('not sent: no FES proxy'));
-            return bg.signals.set(sub.proxy, FIELD, b.value, 4000);
+            const sub = subs[opt.iface];
+            if (!sub || !sub.proxy || typeof bg.signals.set !== 'function') return Promise.reject(new Error('not sent: no proxy for ' + opt.iface.split('.').pop()));
+            const read = () => Promise.resolve().then(() => sub.proxy.getValue(opt.field, 3000)).catch(() => null);
+            return read().then((cur) => {
+                const b = build(catalog, opt, cur);
+                if (!b.ok) throw new Error('not sent: ' + b.why);
+                return bg.signals.set(sub.proxy, opt.field, b.value, 4000)
+                    .then(() => new Promise((r) => setTimeout(r, 800)))
+                    .then(read)
+                    .then((now) => 'Sent ' + opt.value + '; the car now reports ' + (now ? pick(now, b.key) : '(no answer)'));
+            });
         },
         services: () => services(LIVE.reduce((o, it) => { o[it.iface] = subs[it.iface]; return o; }, {})),
         setListener: (fn) => { listener = fn; },
@@ -109,8 +116,8 @@ mgu.run({
         const r = ctx.background.result();
         const none = (t) => [t];
         let sel = 0, sentLine = 'Pick a value, then press Send. Nothing is sent before that.';
-        const writeLines = () => ['Sends one value of ' + FIELD + ' (the rest: "no change").', 'Next / Previous pick the value, Send sends it.'].concat(
-            OPTIONS.map((o, i) => (i === sel ? '>> ' : '   ') + o.label + '   (' + o.value + ')'), [sentLine, '-- live:'], ctx.background.live().slice(0, 3));
+        const writeLines = () => ['Next picks the value, Send sends it (the rest: "no change").'].concat(
+            OPTIONS.map((o, i) => (i === sel ? '>> ' : '   ') + o.label + '   (' + o.value + ')'), [sentLine, '-- live:'], ctx.background.live().slice(0, 1));
         const lines = (m) => m === WRITE_VIEW ? writeLines() : [r.writable.length ? r.writable : none('(nothing writable found)'), r.fields.length ? r.fields : none('(no matching fields)'),
             r.ifaces.length ? r.ifaces : none('(no matching interfaces)'), r.details, ctx.background.live(), ctx.background.services()][m];
         /* the whole report as text, for the QR codes: every section, the lines as on the screen */
@@ -164,7 +171,7 @@ mgu.run({
             const o = OPTIONS[sel];
             sentLine = 'Sending ' + o.value + ' ...';
             go();
-            return ctx.background.send(sel).then(() => { sentLine = 'Sent ' + o.value + ': the car took it'; }, (e) => { sentLine = String(e && e.message || e).slice(0, 80); }).then(go);
+            return ctx.background.send(sel).then((t) => { sentLine = String(t).slice(0, 84); }, (e) => { sentLine = String(e && e.message || e).slice(0, 84); }).then(go);
         });
         ui.onClick('BTN_MODE', () => { m = (m + 1) % SECTIONS.length; n = 0; auto = false; if (m === QR_VIEW) qrLoad(); return go(); });
         ui.onClick('BTN_SIZE', () => { size = (size + 1) % SIZES.length; if (m === QR_VIEW) { n = 0; qrLoad(); } return go(); });
