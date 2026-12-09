@@ -2,7 +2,7 @@
 
 ## Выпуск версии
 
-Тег `cluster_metrics@<x.y.z>` (например `cluster_metrics@0.9.4`) запускает GitHub Actions «Publish MGU Store Release»:
+Тег `cluster_metrics@<x.y.z>` (например `cluster_metrics@0.9.14`) запускает GitHub Actions «Publish MGU Store Release»:
 собирает пакет без `oap-sdk`, публикует его в релиз с тем же именем и обновляет общий релиз `catalog`.
 Версия в теге должна совпадать с версией в `app.json`. Локально: `node release/build_catalog.js` (результат в `out/`).
 
@@ -37,7 +37,7 @@ test/ shared/ scripts/ bench/   тесты и вспомогательное
 
 ## Версия
 
-Версия Cluster+ совпадает с оригиналом (**0.9.4**), Cockpit — **3.1.7** (как у оригинала). При новой версии оригинала меняется `UPSTREAM_VERSION`.
+Версия Cluster+ совпадает с оригиналом (**0.9.14**), Cockpit — **3.1.7** (как у оригинала). При новой версии оригинала меняется `UPSTREAM_VERSION`.
 
 ## Обновление до новой версии Cluster+
 
