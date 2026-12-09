@@ -168,13 +168,17 @@ def patch_app():
           'диагностика без перевода')
     ov = APP / 'overlay_renderer.js'
     patch(ov,
-          "drawTextClean(cv, tInfo.text, fgCx, 338, tInfo.size, COL.white, { font: 'bold', align: 'center' });",
-          "drawTextClean(cv, tInfo.text, fgCx, 338, tInfo.size, COL.white, { font: 'bold', align: 'center', literal: true });",
+          "drawTextClean(cv, tInfo.text, fgCx, showAlbum ? 296 : 338, tInfo.size, COL.white, { font: 'bold', align: 'center' });",
+          "drawTextClean(cv, tInfo.text, fgCx, showAlbum ? 296 : 338, tInfo.size, COL.white, { font: 'bold', align: 'center', literal: true });",
           'название трека без перевода')
     patch(ov,
-          "drawTextClean(cv, aFit.text, fgCx, 382, aFit.size, '#dde3ec', { font: 'label', align: 'center' });",
-          "drawTextClean(cv, aFit.text, fgCx, 382, aFit.size, '#dde3ec', { font: 'label', align: 'center', literal: true });",
+          "drawTextClean(cv, aFit.text, fgCx, showAlbum ? 336 : 382, aFit.size, '#dde3ec', { font: 'label', align: 'center' });",
+          "drawTextClean(cv, aFit.text, fgCx, showAlbum ? 336 : 382, aFit.size, '#dde3ec', { font: 'label', align: 'center', literal: true });",
           'исполнитель без перевода')
+    patch(ov,
+          "drawTextClean(cv, alFit.text, fgCx, 372, alFit.size, '#a6b9cf', { font: 'label', align: 'center' });",
+          "drawTextClean(cv, alFit.text, fgCx, 372, alFit.size, '#a6b9cf', { font: 'label', align: 'center', literal: true });",
+          'название альбома без перевода')
     # upstream рисует все надписи наложения с literal:true -> перевод никогда не применялся
     patch(ov,
           "function drawTextOutline(cv, str, x, y, size, color, opts) {\n    const o = Object.assign({ literal: true }, opts || {});",
