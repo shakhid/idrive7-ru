@@ -110,3 +110,12 @@ console.log('signal_finder: tests passed');
     assert(r.error && /windowId .*> no definition/.test(r.error) && /windowControl .*> \{"type":"u8"\}/.test(r.error), JSON.stringify(r));
     console.log('signal_finder: close diagnostic tests passed');
 }
+{
+    const { closeCall } = require('../apps/signal_finder/finder');
+    const W = 'de.bmw.body.windowmastertypes.WindowMasterTypes.';
+    const r = closeCall({ interfaces: { 'de.bmw.body.windowmaster.WindowLifter': { methods: { moveWindow: { inputs: [{ dataRef: 'de.bmw.body.windowmastertypes.WindowMasterTypes.WindowIdType', name: 'windowId' }, { dataRef: 'de.bmw.body.windowmastertypes.WindowMasterTypes.ControlType', name: 'windowControl' }] } } } },
+        datatypes: { [W + 'WindowIdType']: { enumWidth: 1, items: { ALL_WINDOWS: 6, DRIVER: 0, DRIVER_REAR: 2, FRONT_WINDOW: 4, PASSENGER: 1, PASSENGER_REAR: 3, REAR_WINDOW: 5 } },
+            [W + 'ControlType']: { enumWidth: 1, items: { NO_MOVEMENT: 0, UP: 1, DOWN: 2 } } } });
+    assert(r.params && r.params.windowId === 'DRIVER' && r.params.windowControl === 'UP', JSON.stringify(r));
+    console.log('signal_finder: items tests passed');
+}

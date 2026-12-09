@@ -120,7 +120,7 @@ const eventLines = (time, name, value) => wrap(time + ' ' + name + ' ', json(val
 const LIFTER = 'de.bmw.body.windowmaster.WindowLifter';
 const enumOf = (db, input) => {
     const f = input && input.dataRef ? findDef(db, input.dataRef) : null;
-    const e = f && f.def && f.def.enumerators;
+    const e = f && f.def && (f.def.items || f.def.enumerators);   // the unit's catalog calls the value list "items"
     return e && typeof e === 'object' ? e : null;
 };
 /** the one name that matches `yes` and not `no`; when it is none or many, the error says which names the catalog has */
