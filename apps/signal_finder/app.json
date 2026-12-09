@@ -2,7 +2,7 @@
   "id": "signal_finder",
   "title": "Signal Finder Test",
   "description": "A test program for the developer. Looks through the car's signal list for windows, sunroof and closing and shows what it finds, a page at a time, and the window lifter live: what its values are when you press a window switch. Read only. • Open the app. • Press a window switch and read the values.",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "autostart": false,
   "license": "MIT",
   "vendor": "custom",
@@ -21,7 +21,7 @@
   "signals": {
     "de.bmw.body.windowmaster.WindowLifter": {
       "_optional": "the window lifter's values, shown live (read only)",
-      "windowStatus": "rs",
+      "windowStatus": "s",
       "windowControl": "rs",
       "windowMovement": "s",
       "windowOpeningWidth": "s",
