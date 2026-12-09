@@ -9,12 +9,11 @@ const mgu = require('./kit/mgu');
 const { search, detail, eventLines, pages } = require('./finder');
 
 const CATALOG = process.env.MGU_SOMEIP_CATALOG || '/etc/oap/someip/someip-interfaces.json';
-// what the live view subscribes to (read only): the window lifter, its master, the four window positions, the window statuses
+// what the live view subscribes to (read only): the window lifter, its master, the four window positions
 const LIVE = [
     { iface: 'de.bmw.body.windowmaster.WindowLifter', label: '', fields: ['windowStatus', 'windowControl', 'windowMovement', 'windowOpeningWidth', 'windowLifterDriveRequest', 'windowAvailable'] },
     { iface: 'de.bmw.body.windowmaster.WindowLifterMaster', label: 'M.', fields: ['windowStatus', 'windowComfortEntry'] },
     { iface: 'de.bmw.infotainment.lsc.LSCDataSink', label: '', fields: ['positionWindowRegulatorDRD', 'positionWindowRegulatorDRDR', 'positionWindowRegulatorPSD', 'positionWindowRegulatorPSDR'] },
-    { iface: 'de.bmw.body.doorsandwindows.WindowsRoofMaster', label: '', fields: ['statusWindowRoofMasterDRD', 'statusWindowRoofMasterDVDR', 'statusWindowRoofMasterPSD', 'statusWindowRoofMasterPSDR'] },
 ];
 const MAX_EVENTS = 60;
 const ROWS = ['L1', 'L2', 'L3', 'L4', 'L5', 'L6'];
