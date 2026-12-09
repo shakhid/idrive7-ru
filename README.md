@@ -49,7 +49,7 @@ Screenshots from the app's demo mode (not photos from the car):
 1. In MGU Store: **Settings → Add source**, enter `shakhid/idrive7-ru`, channel **Releases**.
 2. Open the **Store** tab (or **Settings → Check now**), pick **Auto Drive Mode**, **Turn signals on HUD** or **Cockpit Plus**, **Install**.
 
-Apps in this repository by other authors, with a Russian translation added (Cluster+, Cockpit, System Monitor, iDrive Monitor, Side View, Ambient config, Live Data, Redline, Engine Config): they are English when the head unit is not in Russian. Authors and licences are in the notices of each folder in `third_party/`. The Cockpit code is PolyForm Noncommercial 1.0.0 (noncommercial use only).
+Apps in this repository by other authors, with a Russian translation added (Cluster+, Cluster Themes, HUD Widgets, Cluster Centre, Cluster Info, Cluster Layouts, Cockpit, System Monitor, iDrive Monitor, Side View, Ambient config, Live Data, Redline, Engine Config): they are English when the head unit is not in Russian. Authors and licences are in the notices of each folder in `third_party/`. The Cockpit and Cluster Centre / Cluster Info / Cluster Layouts code is PolyForm Noncommercial 1.0.0 (noncommercial use only).
 
 ---
 
@@ -142,7 +142,7 @@ Apps in this repository by other authors, with a Russian translation added (Clus
 
 ## Лицензия
 
-GPL-3.0 (как у Cluster+). Автор Cluster+ — chyiz; набор и приложения cauliflowermossgrape — Ambient config, Live Data, Redline, Engine Config (MIT); Cockpit — snorkmitzumi (PolyForm Noncommercial); System Monitor — hexlay (GPL-3.0-or-later); iDrive Monitor — JustAnotherPU (MIT); Side View — M850i-amn (MIT); русский перевод — shakhid. Авторы и лицензии каждого приложения — в уведомлениях папок `third_party/` и в колонке «Основа» таблицы приложений.
+GPL-3.0 (как у Cluster+). Автор Cluster+ — chyiz; набор и приложения cauliflowermossgrape — Ambient config, Live Data, Redline, Engine Config (MIT); Cockpit — snorkmitzumi (PolyForm Noncommercial); Cluster Themes и HUD Widgets — bimmer-lab (MIT); Cluster Centre, Cluster Info и Cluster Layouts — eroobeeroo (PolyForm Noncommercial); русские словари и кириллические шрифты этих пяти приложений — из DarkMuse1/idrive7-apps-ru (MIT) с моими дополнениями; System Monitor — hexlay (GPL-3.0-or-later); iDrive Monitor — JustAnotherPU (MIT); Side View — M850i-amn (MIT); русский перевод — shakhid. Авторы и лицензии каждого приложения — в уведомлениях папок `third_party/` и в колонке «Основа» таблицы приложений.
 
 ## Приложения
 
@@ -150,6 +150,11 @@ GPL-3.0 (как у Cluster+). Автор Cluster+ — chyiz; набор и пр�
 |---|---|---|
 | **Авто режим** — режим движения переключается по скорости (например Hybrid медленно, Sport Individual быстрее), мой собственный; выбор режимов и скоростей, задержка, режим при запуске машины | 0.1.6 | моё приложение |
 | **Cluster+** — приборка и HUD в стиле Stock+ | 0.9.14 | [chyiz/idrive7-cluster-plus](https://github.com/chyiz/idrive7-cluster-plus) 0.9.14 |
+| **Cluster Themes** — темы приборной панели: GT3, M, Вектор, Спорт, Трек, Дрэг, Ралли, Круиз, Лента и другие | 0.19.11 | [bimmer-lab/apps](https://github.com/bimmer-lab/apps) 0.19.11 |
+| **HUD Widgets** — передача, индикаторы переключения, наддув, температуры, перегрузки и песня на проекционном дисплее | 0.15.10 | [bimmer-lab/apps](https://github.com/bimmer-lab/apps) 0.15.10 |
+| **Cluster Centre** — данные двигателя, коробки и eDrive в центре штатной приборной панели | 0.12.1 | [eroobeeroo/idrive7-cluster-info](https://github.com/eroobeeroo/idrive7-cluster-info) 0.12.1 |
+| **Cluster Info** — панель до трёх показателей поверх карты на приборной панели или проекционном дисплее | 1.6.11 | [eroobeeroo/idrive7-cluster-info](https://github.com/eroobeeroo/idrive7-cluster-info) 1.6.11 |
+| **Cluster Layouts** — собственное оформление всей приборной панели | 0.31.1 | [eroobeeroo/idrive7-cluster-info](https://github.com/eroobeeroo/idrive7-cluster-info) 0.31.1 |
 | **Cockpit** — приборы, динамометр, сиденья, M View, поездки, подсветка (оригинал, русский перевод) | 3.1.7 | [snorkmitzumi/idrive-apps](https://github.com/snorkmitzumi/idrive-apps) 3.1.7 |
 | **Cockpit Plus** — Cockpit, доработанный мной: на «Движении» температуры масла и ОЖ вместо xDrive, ВВ-батарея (высоковольтная) гибрида вместо 48 В | 1.5.1 | [snorkmitzumi/idrive-apps](https://github.com/snorkmitzumi/idrive-apps) 3.1.7 |
 | **System Monitor** — что занимает память и процессор головного устройства | 1.0.9 | [hexlay/idrive7-system-monitor](https://github.com/hexlay/idrive7-system-monitor) 1.0.9 |
@@ -165,7 +170,7 @@ GPL-3.0 (как у Cluster+). Автор Cluster+ — chyiz; набор и пр�
 
 1. В MGU Store: **Settings → Add source**, ввести `shakhid/idrive7-ru`, канал **Releases**.
 2. Вкладка **Store** (или **Settings → Check now**), выбрать приложение, **Install**.
-3. Нужные утилиты ставятся вместе с приложением: для Cluster+ и Side View это `cluster-render` (источник `robertnisipeanu/idrive-apps`), для Ambient config, Live Data, Redline, Engine Config, System Monitor и iDrive Monitor — `idrive7-renderd` и `mgu-inputgate` (источник `cauliflowermossgrape/idrive7-apps`, он должен быть добавлен в MGU Store). Не ставьте одно приложение из двух источников сразу.
+3. Нужные утилиты ставятся вместе с приложением: для Cluster+, Side View, Cluster Themes, HUD Widgets, Cluster Centre, Cluster Info и Cluster Layouts это `cluster-render` (источник `robertnisipeanu/idrive-apps`), для Ambient config, Live Data, Redline, Engine Config, System Monitor и iDrive Monitor — `idrive7-renderd` и `mgu-inputgate` (источник `cauliflowermossgrape/idrive7-apps`, он должен быть добавлен в MGU Store). Не ставьте одно приложение из двух источников сразу.
 
 Без интернета: `catalog.json` и `cluster_metrics.png` (релиз `catalog`) и нужный `<id>@<версия>.tgz` положить на USB в папку `mgu-repo/idrive7-ru/` и ставить из **MGU Store → USB**.
 

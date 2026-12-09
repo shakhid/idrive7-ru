@@ -189,6 +189,91 @@
         "output": "dist/{id}@{version}.tgz"
       },
       "description": "English: Switches the drive mode by speed. • Pick the low and high speed modes, for example Hybrid and Sport Individual. • Separate speeds for switching up and down, with a delay. • Sets your mode when the car starts. • A mode you pick yourself is left alone until you are back in one of the two. Русский: Переключает режим движения по скорости. • Выбор режимов для низкой и высокой скорости, например Hybrid и Sport Individual. • Отдельные скорости для переключения вверх и вниз, с задержкой. • Ставит нужный режим при запуске машины. • Режим, выбранный вручную, не трогает, пока ты не вернёшься в один из двух."
+    },
+    {
+      "id": "cluster_themes",
+      "path": "third_party/bimmer-lab-apps/apps/cluster_themes",
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0",
+        "cluster-render": "0.5.1"
+      },
+      "build": {
+        "python": "ru/build_source.py",
+        "sdkFlag": "--no-sdk",
+        "args": [
+          "{id}"
+        ],
+        "output": "third_party/bimmer-lab-apps/dist/{id}@{version}.tgz"
+      }
+    },
+    {
+      "id": "idrive_hud_widgets",
+      "path": "third_party/bimmer-lab-apps/apps/idrive_hud_widgets",
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0",
+        "cluster-render": "0.5.1"
+      },
+      "build": {
+        "python": "ru/build_source.py",
+        "sdkFlag": "--no-sdk",
+        "args": [
+          "{id}"
+        ],
+        "output": "third_party/bimmer-lab-apps/dist/{id}@{version}.tgz"
+      }
+    },
+    {
+      "id": "cluster_centre",
+      "path": "third_party/eroobeeroo-idrive7-cluster-info/apps/cluster_centre",
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0",
+        "cluster-render": "0.8.0"
+      },
+      "build": {
+        "python": "ru/build_source.py",
+        "sdkFlag": "--no-sdk",
+        "args": [
+          "{id}"
+        ],
+        "output": "third_party/eroobeeroo-idrive7-cluster-info/dist/{id}@{version}.tgz"
+      }
+    },
+    {
+      "id": "cluster_info",
+      "path": "third_party/eroobeeroo-idrive7-cluster-info/apps/cluster_info",
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0",
+        "cluster-render": "0.8.0"
+      },
+      "build": {
+        "python": "ru/build_source.py",
+        "sdkFlag": "--no-sdk",
+        "args": [
+          "{id}"
+        ],
+        "output": "third_party/eroobeeroo-idrive7-cluster-info/dist/{id}@{version}.tgz"
+      }
+    },
+    {
+      "id": "cluster_layouts",
+      "path": "third_party/eroobeeroo-idrive7-cluster-info/apps/cluster_layouts",
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0",
+        "cluster-render": "0.8.0"
+      },
+      "build": {
+        "python": "ru/build_source.py",
+        "sdkFlag": "--no-sdk",
+        "args": [
+          "{id}"
+        ],
+        "output": "third_party/eroobeeroo-idrive7-cluster-info/dist/{id}@{version}.tgz"
+      }
     }
   ],
   "removed": [

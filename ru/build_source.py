@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""Сборка Cluster Themes, HUD Widgets, Cluster Centre/Info/Layouts с автоматическим языком (en / ru).
+
+    python3 ru/build_source.py <app_id> [--no-sdk]
+
+Оригиналы лежат в third_party/bimmer-lab-apps и third_party/eroobeeroo-idrive7-cluster-info вместе с ядром (kit) авторов,
+оно не меняется. Русские слова и кириллические ресурсы — в ru/source_apps (по идее и сборке DarkMuse1/idrive7-apps-ru,
+лицензия MIT; см. NOTICE там же), дополнения к словарям — ru/source_words.py. Версия пакета без суффиксов (x.y.z).
+"""
+import argparse
+import json
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+LOCAL = HERE / 'source_apps'
+sys.path.insert(0, str(HERE / 'auto_language'))
+sys.path.insert(0, str(HERE))
+import auto_language  # noqa: E402
+from source_words import EXTRA_WORDS  # noqa: E402
+
+PROVIDERS = {
+    'cluster_info': ('eroobeeroo-cluster', 'third_party/eroobeeroo-idrive7-cluster-info'),
+    'cluster_layouts': ('eroobeeroo-cluster', 'third_party/eroobeeroo-idrive7-cluster-info'),
+    'cluster_centre': ('eroobeeroo-cluster', 'third_party/eroobeeroo-idrive7-cluster-info'),
+    'cluster_themes': ('bimmer-lab', 'third_party/bimmer-lab-apps'),
+    'idrive_hud_widgets': ('bimmer-lab', 'third_party/bimmer-lab-apps'),
+}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('app', choices=sorted(PROVIDERS))
+    ap.add_argument('--no-sdk', action='store_true')
+    ap.add_argument('--sdk', default=str(ROOT / 'oap-sdk'))
+    ap.add_argument('--dist', default=None)
+    args = ap.parse_args()
+    provider, rel = PROVIDERS[args.app]
+    source = ROOT / rel
+    dist = Path(args.dist) if args.dist else source / 'dist'
+    sys.path.insert(0, str(source / 'kit' / 'tools'))
+    import build as author
+    import localize
+    localize.LOCALES = LOCAL / 'localization' / provider
+    localize.package_version = lambda version, language: version
+    author.package_version = localize.package_version
+    author.DIST = str(dist.resolve())
+    author.SDK = str(Path(args.sdk).resolve())
+    if args.no_sdk:  # пустая заглушка: SDK не распространяется, в пакет он не попадёт
+        stub = Path(tempfile.mkdtemp(prefix='mgu-sdk-stub-'))
+        (stub / 'index.js').write_text('', encoding='utf-8')
+        (stub / 'package.json').write_text('{"name":"oap-sdk","version":"0.0.0"}', encoding='utf-8')
+        author.SDK = str(stub)
+
+    def only_russian(kit, overlay=None):
+        words = json.loads((Path(overlay) / 'ru.json').read_text(encoding='utf-8'))
+        words.update(EXTRA_WORDS.get(provider, {}))
+        words.update(EXTRA_WORDS.get(args.app, {}))
+        return {'en': {}, 'ru': words}
+    auto_language.collect_languages = only_russian
+
+    assets = LOCAL / 'localization/assets'
+    if provider == 'bimmer-lab':
+        # В дереве автора нет кириллического ресурса: кладём его во временную копию kit.
+        with tempfile.TemporaryDirectory(prefix='mgu-ru-kit-') as temp:
+            kit = Path(temp) / 'kit'
+            shutil.copytree(str(source / 'kit'), str(kit))
+            dest = kit / 'localization/fonts/cyrillic-ru.json'
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(assets / 'bimmer-kit/cyrillic-ru.json', dest)
+            author.KIT = str(kit)
+            author.build(args.app, 'en')
+            author.KIT = str(source / 'kit')
+    else:
+        author.build(args.app, 'en')
+
+    stage = Path(author.DIST) / args.app
+    js = stage / 'source/javascript'
+    if args.no_sdk:  # SDK не распространяется: машина подставляет свой
+        shutil.rmtree(stage / 'source/node_modules/oap-sdk', ignore_errors=True)
+    shutil.copyfile(LOCAL / 'ru-display.js', js / 'ru-display.js')
+    shutil.copyfile(LOCAL / 'ru-text.js', js / 'ru-text.js')
+    if provider == 'eroobeeroo-cluster':
+        for p in (assets / 'cluster-kit').glob('*.json'):
+            if p.name != 'index.json':
+                shutil.copyfile(p, js / 'kit/fonts' / p.name)
+        shutil.copyfile(assets / 'cluster-kit/index.json', js / 'ru-fonts.json')
+        shutil.copyfile(LOCAL / 'ru-fonts.js', js / 'ru-fonts.js')
+        entry = js / 'app.js'
+        body = entry.read_bytes()
+        assert body.startswith(b"'use strict';")
+        entry.write_bytes(body.replace(b"'use strict';", b"'use strict';\nrequire('./ru-fonts');", 1))
+        if args.app in ('cluster_layouts', 'cluster_centre'):
+            body = entry.read_text(encoding='utf8')
+            marker = '    async start(ctx) {'
+            hook = "        require('./ru-display')(ctx);"
+            if hook not in body:
+                if body.count(marker) != 1:
+                    raise ValueError('Не найдено место для перевода надписей: ' + args.app)
+                entry.write_text(body.replace(marker, marker + '\n' + hook, 1), encoding='utf8')
+            for p in (assets / 'cluster-sdf').iterdir():
+                shutil.copyfile(p, js / p.name)
+    else:
+        import pack_data
+        with tempfile.TemporaryDirectory(prefix='mgu-ru-hud-') as temp:
+            hud = Path(temp) / 'hud'
+            shutil.copytree(source / 'apps' / args.app / 'hud', hud)
+            overlay = assets / 'bimmer-hud' / args.app
+            for p in overlay.rglob('*'):
+                if p.is_file():
+                    dest = hud / p.relative_to(overlay)
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(p, dest)
+            pack_data.pack(str(hud), str(js / 'hud.pack'))
+    shutil.copyfile(LOCAL / 'localization/fonts/OFL-NotoSans.txt', js / 'OFL-NotoSans.txt')
+
+    spec = json.loads((source / 'apps' / args.app / 'app.json').read_text(encoding='utf-8'))
+    fonts = {}
+    if provider == 'bimmer-lab':
+        fonts['cyrillic'] = assets / 'bimmer-kit/cyrillic-ru.json'
+    audit = auto_language.configure_author_stage(author, args.app, spec, LOCAL / 'localization' / provider, fonts)
+    print('auto-language: %s %s, языки %s' % (args.app, spec['version'], audit['languages']))
+
+
+if __name__ == '__main__':
+    main()
