@@ -18,7 +18,7 @@ const { scan, detail, pages, eventLines, services } = require('./finder');
 const { build, pick, OPTIONS } = require('./writer');
 
 const CATALOG = process.env.MGU_SOMEIP_CATALOG || '/etc/oap/someip/someip-interfaces.json';
-const VERSION = '0.5.1';
+const VERSION = '0.5.2';
 const AUTO_MS = 3000;     // the QR page's slide show: a page every 3 seconds, round and round
 // what the live view subscribes to (read only): the sailing state, the recuperation display, the driving mode
 const LIVE = [
@@ -88,7 +88,7 @@ function background(bg) {
             });
             return out.concat(['-- changes, newest first:'], [].concat(...events));
         },
-        // one request, on the button only: read what the car reports, build the value from the catalog, send it, read it back
+        // one request, on the button only: build the value from the catalog, send it; the read before and after only answers when the install lets the app read the field (it does not: the Store refuses a read flag here)
         send: (i) => {
             const opt = OPTIONS[i];
             const sub = subs[opt.iface];
@@ -100,7 +100,7 @@ function background(bg) {
                 return bg.signals.set(sub.proxy, opt.field, b.value, 4000)
                     .then(() => new Promise((r) => setTimeout(r, 800)))
                     .then(read)
-                    .then((now) => 'Sent ' + opt.value + '; the car now reports ' + (now ? pick(now, b.key) : '(no answer)'));
+                    .then((now) => 'Sent ' + opt.value + '; the car now reports ' + (now ? pick(now, b.key) : '(not readable)'));
             });
         },
         services: () => services(LIVE.reduce((o, it) => { o[it.iface] = subs[it.iface]; return o; }, {})),
