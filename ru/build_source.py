@@ -49,6 +49,11 @@ def main():
     author.package_version = localize.package_version
     author.DIST = str(dist.resolve())
     author.SDK = str(Path(args.sdk).resolve())
+    if args.no_sdk:  # пустая заглушка: SDK не распространяется, в пакет он не попадёт
+        stub = Path(tempfile.mkdtemp(prefix='mgu-sdk-stub-'))
+        (stub / 'index.js').write_text('', encoding='utf-8')
+        (stub / 'package.json').write_text('{"name":"oap-sdk","version":"0.0.0"}', encoding='utf-8')
+        author.SDK = str(stub)
 
     def only_russian(kit, overlay=None):
         words = json.loads((Path(overlay) / 'ru.json').read_text(encoding='utf-8'))
