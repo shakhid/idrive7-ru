@@ -28,7 +28,7 @@ const db2 = { interfaces: {
     'de.bmw.infotainment.drivingexcitement.FES': { fields: { fesDriveStrategy: { setter: 1, dataRef: 'de.bmw.x.types.Strategy' } } },
 }, typeCollections: { 'de.bmw.x.types': { EffCfg: { type: 'struct', members: [{ name: 'mode', dataRef: 'de.bmw.x.types.Mode' }] }, Mode: { type: 'enum', items: { A: 1, B: 2 } }, Strategy: { type: 'enum', items: { COAST: 0, REGEN: 1 } } } } };
 const dt = detail(db2).join('\n').replace(/\n  /g, '');   // lines wrapped for the screen
-assert(/# Efficiencytainment2.efficientModeConfiguration/.test(dt) && /T EffCfg /.test(dt) && /T Mode /.test(dt) && /COAST/.test(dt), 'fields, their types and the types those use');
+assert(/# Efficiencytainment2.efficientModeConfiguration rw : EffCfg/.test(dt) && /T EffCfg struct mode:Mode/.test(dt) && /T Mode enum A,B/.test(dt) && /T Strategy enum COAST,REGEN/.test(dt) && !/"items"/.test(dt), 'the fields and their types, short');
 assert(/fesDriveDynamics: not in the catalog/.test(dt), 'a missing field is said so');
 assert.deepStrictEqual(detail(null), ['(none of those fields in the catalog)']);
 // noisy writable interfaces are left out of the writable list
