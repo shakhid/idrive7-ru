@@ -88,3 +88,19 @@ console.log('signal_finder: tests passed');
     assert(!/Light/.test(t));
     console.log('signal_finder: position tests passed');
 }
+
+// closeCall: the close arguments are taken by name from the catalog, and never guessed
+{
+    const { closeCall } = require('../apps/signal_finder/finder');
+    const W = 'de.bmw.body.windowmastertypes.WindowMasterTypes.';
+    const mk = (ids, ctl, inputs) => ({ interfaces: { 'de.bmw.body.windowmaster.WindowLifter': { methods: { moveWindow: { inputs: inputs || [{ dataRef: W + 'WindowIdType', name: 'windowId' }, { dataRef: W + 'ControlType', name: 'windowControl' }] } } } },
+        datatypes: { [W + 'WindowIdType']: { enumerators: ids }, [W + 'ControlType']: { enumerators: ctl } } });
+    const ok = closeCall(mk({ DRD: 1, PSD: 2, DRDR: 3, PSDR: 4 }, { STOP: 0, UP: 1, DOWN: 2 }));
+    assert(ok.params && ok.params.windowId === 'DRD' && ok.params.windowControl === 'UP', JSON.stringify(ok));
+    const none = closeCall(mk({ A: 1, B: 2 }, { UP: 1 }));
+    assert(none.error && /driver window not found of A,B/.test(none.error), JSON.stringify(none));
+    const many = closeCall(mk({ DRD: 1 }, { AUTO_UP: 1, UP: 2, CLOSE: 3, DOWN: 4 }));
+    assert(many.error && /unclear: AUTO_UP,UP,CLOSE/.test(many.error), JSON.stringify(many));
+    assert(closeCall(null).error && closeCall(mk({ DRD: 1 }, { UP: 1 }, [{ name: 'windowId' }])).error);
+    console.log('signal_finder: close tests passed');
+}
