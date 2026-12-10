@@ -38,9 +38,30 @@ def main():
     localize.package_version = lambda version, language: version
     build.package_version = localize.package_version
 
+    # "repoLink" с {version}: строка репозитория в меню показывает версию приложения (по-русски «версия»)
+    app_dir = Path(args.app_root or root) / 'apps' / args.app
+    raw = json.loads((app_dir / 'app.json').read_text(encoding='utf-8'))
+    link_words = {}
+    if '{version}' in raw.get('repoLink', ''):
+        link = raw['repoLink'].format(version=raw['version'])
+        link_words[link] = link.replace('version', 'версия')
+        real_json = build.json
+
+        class _Json:
+            def __getattr__(self, name):
+                return getattr(real_json, name)
+
+            def load(self, f, *a, **k):
+                d = real_json.load(f, *a, **k)
+                if isinstance(d, dict) and d.get('id') == args.app and '{version}' in d.get('repoLink', ''):
+                    d['repoLink'] = d['repoLink'].format(version=d['version'])
+                return d
+        build.json = _Json()
+
     def only_russian(kit, overlay=None):
         words = json.loads((Path(kit) / 'runtime' / 'locales' / 'ru.json').read_text(encoding='utf-8'))
         words.update(APP_WORDS.get(args.app, {}))
+        words.update(link_words)
         return {'en': {}, 'ru': words}
     auto_language.collect_languages = only_russian
 
@@ -55,6 +76,8 @@ def main():
     if args.preview_only:
         return
     spec = json.loads((Path(args.app_root or root) / 'apps' / args.app / 'app.json').read_text(encoding='utf-8'))
+    if '{version}' in spec.get('repoLink', ''):
+        spec['repoLink'] = spec['repoLink'].format(version=spec['version'])
     audit = auto_language.configure_author_stage(build, args.app, spec)
     print('auto-language: %s %s, языки %s' % (args.app, spec['version'], audit['languages']))
 
