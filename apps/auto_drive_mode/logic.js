@@ -9,6 +9,8 @@
  *     chosen by hand (not the start default) is left as it is.
  *   - the speed rule: at or above "Switch up at" the high speed mode, at or below "Switch down at" (only when in the
  *     high speed mode) the low speed mode; in between nothing changes. The wish has to hold for "Delay" seconds.
+ *   - the same mode for low and high speed: no speed rule; that mode is held. It is asked for whenever the car is in another
+ *     one (also after the settings are changed while driving), unless a manual choice stands.
  *   - "Manual choice wins": a mode the car reports that was not asked for here is the driver's; nothing more is sent
  *     for the rest of the drive cycle.
  * Only a plug-in hybrid (its modes are PHEV_*). Sending is the car's own switch, as eDrive's Battery Control does: up
@@ -73,7 +75,8 @@ function createController(deps) {
         if (!on() || state !== 10 || !cycle || !phev || mode === undefined || speed === null) return null;
         // a moving car does not wait for the start step (it is for a car that stands at its start)
         if ((!cycle.startDone && speed < 3) || (cycle.manual && manualWins())) return null;
-        if (low() === high()) return null;
+        // the same mode low and high: no speed rule, the mode is held (put back whenever it is another one, unless a manual choice stands)
+        if (low() === high()) return mode !== low() ? low() : null;
         if (speed >= up() && mode !== high()) return high();
         if (speed <= down() && mode === high()) return low();
         return null;
