@@ -288,16 +288,34 @@ test('a head unit that starts while the car is already moving does not run the s
     assert.deepStrictEqual(r.sent, ['PHEV_SPORT_INDIVIDUAL']);   // only the speed rule, not the start step
 });
 
-test('not a plug-in hybrid, or disabled, or both modes the same: nothing', () => {
+test('not a plug-in hybrid, or disabled: nothing', () => {
     const a = rig({ delay: 0, low: 'PHEV_ELECTRIC_STANDARD' });
     a.state(2); a.mode('COMFORT_STANDARD'); a.speed(0); a.state(8); a.state(10); a.wait(10000); a.speed(90);
     assert.deepStrictEqual(a.sent, []);
     const b = rig({ delay: 0, enabled: false });
     b.drive(); b.speed(90);
     assert.deepStrictEqual(b.sent, []);
-    const c = rig({ delay: 0, low: 'PHEV_SPORT_PLUS', high: 'PHEV_SPORT_PLUS', atStart: false });
-    c.drive(); c.speed(90);
-    assert.deepStrictEqual(c.sent, []);
+});
+
+test('both modes the same: that mode is held, at the start and after the settings change while driving', () => {
+    const a = rig({ delay: 0, low: 'PHEV_SPORT_PLUS', high: 'PHEV_SPORT_PLUS' });
+    a.drive(); a.speed(90);
+    assert.deepStrictEqual(a.sent, ['PHEV_SPORT_PLUS']);          // the start step, once; the speed rule adds nothing
+    // the settings changed with the car in Hybrid (the case of the first report)
+    const b = rig({ delay: 0, atStart: false });
+    b.drive();
+    b.cfg.low = 'PHEV_SPORT_PLUS'; b.cfg.high = 'PHEV_SPORT_PLUS'; b.c.reload(); b.wait(1000);
+    assert.deepStrictEqual(b.sent, ['PHEV_SPORT_PLUS']);
+    b.speed(90); b.speed(0); b.wait(5000);
+    assert.deepStrictEqual(b.sent, ['PHEV_SPORT_PLUS']);          // already in it: nothing more
+    // the car drops it: a manual choice (left alone) or, with "Manual choice wins" off, put back
+    b.mode('PHEV_HYBRID_STANDARD'); b.wait(5000);
+    assert.deepStrictEqual(b.sent, ['PHEV_SPORT_PLUS']);
+    const c = rig({ delay: 0, atStart: false, manual: false, low: 'PHEV_SPORT_PLUS', high: 'PHEV_SPORT_PLUS' });
+    c.drive(); c.wait(1000);
+    c.mode('PHEV_SPORT_PLUS'); c.sent.length = 0;
+    c.mode('PHEV_HYBRID_STANDARD'); c.wait(1000);
+    assert.deepStrictEqual(c.sent, ['PHEV_SPORT_PLUS']);
 });
 
 test('a setting changed while driving takes effect', () => {
@@ -347,7 +365,7 @@ test('speeds: 1 km/h steps up to 40 (down also 0), then 5; saved values stay val
 
 test('app.json: version, signals (one setter), settings and their defaults', () => {
     assert.strictEqual(spec.id, 'auto_drive_mode');
-    assert.strictEqual(spec.version, '0.1.6');
+    assert.strictEqual(spec.version, '0.1.7');
     assert.strictEqual(spec.autostart, true);
     const w = [];
     Object.keys(spec.signals).forEach((i) => Object.keys(spec.signals[i]).forEach((f) => { if (/w/.test(spec.signals[i][f]) && f[0] !== '_') w.push(i + '.' + f); }));
