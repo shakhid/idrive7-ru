@@ -2,7 +2,7 @@
   "id": "auto_drive_mode",
   "title": "Auto Drive Mode",
   "description": "Switches the drive mode by speed. • Pick the low and high speed modes, for example Hybrid and Sport Individual. • Separate speeds for switching up and down, with a delay. • Sets your mode when the car starts. • A mode you pick yourself is left alone until you are back in one of the two.",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "autostart": true,
   "license": "MIT",
   "vendor": "custom",
@@ -285,12 +285,17 @@
       "default": 2,
       "steps": [
         0,
+        0.3,
         0.5,
+        0.8,
         1,
         1.5,
         2,
+        2.5,
         3,
+        3.5,
         4,
+        4.5,
         5
       ]
     },
