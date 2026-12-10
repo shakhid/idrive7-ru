@@ -2,7 +2,7 @@
   "id": "live_data",
   "title": "Live Data",
   "description": "Живые данные автомобиля и его блоков только для чтения, бортовой компьютер со стоимостью топлива и собственные экраны со шкалами, один из них как виджет главного экрана.",
-  "version": "1.2.16",
+  "version": "1.2.17",
   "vendor": "custom",
   "loggingId": "OA9D",
   "iconGlyph": "gauge",
@@ -91,7 +91,7 @@
       "statusTargetTyrePressure": "rs"
     },
     "de.bmw.infotainment.displaydataserver.DisplayDataServer": {
-      "_optional": "the cluster's display data: its gear, raw (issue #301)",
+      "_optional": "the cluster's display data: its gear (a G8x manual's, issue #301)",
       "functionalLibraryData": "rs"
     },
     "de.bmw.infotainment.displaydata.DisplayDataServer2": {
