@@ -108,7 +108,7 @@ test/ shared/ scripts/ bench/   тесты и вспомогательное
 
 ## Ambient config, Live Data, Redline, Engine Config
 
-* Исходники — `third_party/cauliflowermossgrape-apps/` (нужные части оригинала), доработка — `ru/apply_cmg.py` и `ru/cmg_translations.py`. Сборка: `python3 ru/build_auto.py third_party/cauliflowermossgrape-apps <id> --no-sdk`. Релиз: теги вида `<id>@<версия оригинала>` (например `ambient_config@2.8.13`, `live_data@1.2.16`, `redline@2.1.16`, `live_adjustments@0.9.25`); идентификаторы такие же, как у автора.
+* Исходники — `third_party/cauliflowermossgrape-apps/` (нужные части оригинала), доработка — `ru/apply_cmg.py` и `ru/cmg_translations.py`. Сборка: `python3 ru/build_auto.py third_party/cauliflowermossgrape-apps <id> --no-sdk`. Релиз: теги вида `<id>@<версия оригинала>` (например `ambient_config@2.8.13`, `live_data@1.2.17`, `redline@2.1.17`, `live_adjustments@0.9.25`); идентификаторы такие же, как у автора.
 
 ## Signal Finder Test (signal_finder) — убран из Store
 
