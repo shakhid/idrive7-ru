@@ -365,7 +365,7 @@ test('speeds: 1 km/h steps up to 40 (down also 0), then 5; saved values stay val
 
 test('app.json: version, signals (one setter), settings and their defaults', () => {
     assert.strictEqual(spec.id, 'auto_drive_mode');
-    assert.strictEqual(spec.version, '0.1.8');
+    assert.strictEqual(spec.version, '0.1.9');
     assert.strictEqual(spec.repoLink, 'github.com/shakhid/idrive7-ru • version {version}');   // ru/build_auto.py ставит версию (по-русски «версия»)
     assert.strictEqual(spec.autostart, true);
     const w = [];
@@ -419,9 +419,10 @@ test('the speed rule compares whole km/h: 29.6 is 30 (up at 30)', () => {
     assert.deepStrictEqual(r.sent, ['PHEV_SPORT_INDIVIDUAL']);
 });
 
-test('delay: steps 0, 0.5, 1, 1.5, 2, 3, 4, 5; half a second works as half a second', () => {
+test('delay: steps 0, 0.3, 0.5, 0.8, 1, then every half second to 5 (the old values stay valid); half a second works as half a second', () => {
     const by = {}; spec.settings.forEach((s) => { by[s.key] = s; });
-    assert.deepStrictEqual(by.delay.steps, [0, 0.5, 1, 1.5, 2, 3, 4, 5]);
+    assert.deepStrictEqual(by.delay.steps, [0, 0.3, 0.5, 0.8, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5]);
+    [0, 0.5, 1, 1.5, 2, 3, 4, 5].forEach((v) => assert.ok(by.delay.steps.indexOf(v) >= 0, v));
     assert.ok(by.delay.steps.indexOf(by.delay.default) >= 0);
     const r = rig({ delay: 0.5 });
     r.drive();
