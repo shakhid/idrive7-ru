@@ -21,7 +21,7 @@
 const MODES = { 15: 'PHEV_SPORT_STANDARD', 16: 'PHEV_SPORT_INDIVIDUAL', 17: 'PHEV_HYBRID_STANDARD', 18: 'PHEV_HYBRID_ECO', 19: 'PHEV_HYBRID_COMFORT',
     20: 'PHEV_ELECTRIC_STANDARD', 21: 'PHEV_ELECTRIC_INDIVIDUAL', 22: 'PHEV_BATTERYCONTROL', 23: 'PHEV_SPORT_PLUS' };
 const START_DEFAULT = 'PHEV_HYBRID_STANDARD';
-const TRIES = 3, TRY_MS = 5000, RETRY_AFTER_MS = 30000, START_WINDOW_MS = 60000, START_DELAY_MS = 3000, SETTLE_MS = 8000, OWN_MS = 30000;
+const TRIES = 5, TRY_MS = 2000, RETRY_AFTER_MS = 10000, START_WINDOW_MS = 60000, START_DELAY_MS = 1000, SETTLE_MS = 8000, OWN_MS = 30000;
 const NO_VALUE = /^(INITIALISIERUNG|SIGNAL_|RESERVIERT)/;
 const SPEED_FACTOR = 0.015625;     // statusCarSpeed2: 1/64 km/h, 65535 not available
 
@@ -147,7 +147,7 @@ function createController(deps) {
         cycle.startDone = true;
         if (mode === low()) { log('start: already in ' + mode); return; }
         if (mode !== START_DEFAULT) {
-            if (manualWins()) { cycle.manual = true; log('start: left as it is (' + mode + ' is not the start default)'); return; }
+            if (manualWins()) { cycle.manual = true; cycle.startLeft = true; log('start: left as it is (' + mode + ' is not the start default)'); return; }
         }
         request(low(), 'start', () => cycle !== null && !cycle.manual);
     }
@@ -180,7 +180,11 @@ function createController(deps) {
             const t = now();
             if (pending && m === pending.target) { log('the car reports ' + m + ' after ' + pending.tries + (pending.tries === 1 ? ' request' : ' requests')); note('switched', m); clearPending(); own = null; }
             else if (own && m === own.mode && t < own.until) { note('switched', m); own = null; }
-            else if (cycle && before !== undefined && t - cycle.since > SETTLE_MS && !pending) {
+            else if (cycle && cycle.startLeft && t - cycle.since <= SETTLE_MS && !pending) {
+                // the start step looked early and saw the last mode; the car now reports its start mode: look again
+                cycle.startLeft = false; cycle.manual = false; cycle.startDone = false;
+                log('start: the car settles in ' + m + ', the start step looks again');
+            } else if (cycle && before !== undefined && t - cycle.since > SETTLE_MS && !pending) {
                 // a mode of the pair (the low or the high one) is not a manual choice: the driver is back in the rule, which goes on
                 if (m === low() || m === high()) { if (cycle.manual) { cycle.manual = false; clearCand(); log('back in ' + m + ': the speed rule works again'); } }
                 else if (manualWins()) { cycle.manual = true; clearCand(); log('manual choice ' + m + ': left alone until you are back in ' + low() + ' or ' + high() + ', or the next start'); note('manual', m); }
