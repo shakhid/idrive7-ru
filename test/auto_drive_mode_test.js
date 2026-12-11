@@ -240,19 +240,32 @@ test('a mode the car reports in the first seconds is its start, not a choice', (
     assert.deepStrictEqual(r.sent, ['PHEV_SPORT_INDIVIDUAL']);
 });
 
-test('the car does not take it: three requests five seconds apart, then a pause of thirty', () => {
+test('the car does not take it: five requests two seconds apart, then a pause of ten', () => {
     const r = rig({}, { deaf: true });
     r.drive();
     r.speed(40);
     r.wait(2000);
     assert.strictEqual(r.sent.length, 1);
-    r.wait(5000); assert.strictEqual(r.sent.length, 2);
-    r.wait(5000); assert.strictEqual(r.sent.length, 3);
-    r.wait(5000);
-    assert.strictEqual(r.sent.length, 3);
+    for (let n = 2; n <= 5; n++) { r.wait(2000); assert.strictEqual(r.sent.length, n); }
+    r.wait(2000);
+    assert.strictEqual(r.sent.length, 5);
     assert.strictEqual(r.c.status().last.kind, 'failed');
-    r.wait(20000); assert.strictEqual(r.sent.length, 3);       // still in the pause
-    r.wait(15000); assert.strictEqual(r.sent.length, 4);       // asks again after it
+    r.wait(6000); assert.strictEqual(r.sent.length, 5);        // still in the pause
+    r.wait(6000); assert.strictEqual(r.sent.length, 6);        // asks again after it (and the delay)
+});
+
+test('start: the request goes one second after the car is ready; a late start mode makes the start step look again', () => {
+    const r = rig({ delay: 0, low: 'PHEV_SPORT_PLUS', high: 'PHEV_SPORT_PLUS' });
+    r.state(2); r.mode('PHEV_HYBRID_STANDARD'); r.speed(0); r.state(8); r.state(10);
+    r.wait(900); assert.deepStrictEqual(r.sent, []);
+    r.wait(200); assert.deepStrictEqual(r.sent, ['PHEV_SPORT_PLUS']);
+    // the car reports the last mode first (Electric, not the default: left alone), then its start mode Hybrid
+    const q = rig({ low: 'PHEV_SPORT_PLUS', high: 'PHEV_SPORT_INDIVIDUAL' });
+    q.state(2); q.mode('PHEV_ELECTRIC_STANDARD'); q.speed(0); q.state(8); q.state(10);
+    q.wait(1100); assert.deepStrictEqual(q.sent, []);
+    q.mode('PHEV_HYBRID_STANDARD'); q.wait(100);
+    assert.deepStrictEqual(q.sent, ['PHEV_SPORT_PLUS']);
+    assert.strictEqual(q.c.status().manual, false);
 });
 
 test('a request is dropped when the speed no longer wants it', () => {
@@ -365,7 +378,7 @@ test('speeds: 1 km/h steps up to 40 (down also 0), then 5; saved values stay val
 
 test('app.json: version, signals (one setter), settings and their defaults', () => {
     assert.strictEqual(spec.id, 'auto_drive_mode');
-    assert.strictEqual(spec.version, '0.1.9');
+    assert.strictEqual(spec.version, '0.1.10');
     assert.strictEqual(spec.repoLink, 'github.com/shakhid/idrive7-ru • version {version}');   // ru/build_auto.py ставит версию (по-русски «версия»)
     assert.strictEqual(spec.autostart, true);
     const w = [];
