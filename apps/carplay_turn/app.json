@@ -1,0 +1,127 @@
+{
+  "id": "carplay_turn",
+  "title": "CarPlay Turn Widget",
+  "description": "The next turn of your CarPlay route on a home-screen widget. - Arrow, distance, street, the turn after it and the lanes. - Apple Maps and Google Maps (and BMW navigation); Waze sends no turns. - Read only: nothing is written to the car.",
+  "version": "0.1.0",
+  "license": "MIT",
+  "vendor": "custom",
+  "repoTitle": "GitHub Repository",
+  "repoLink": "github.com/shakhid/idrive7-ru • version {version}",
+  "bundleNotices": [
+    "CarPlay Turn Widget - MIT License. Copyright (c) 2026 shakhid (https://github.com/shakhid/idrive7-ru).",
+    "",
+    "nav.js, navlog.js, hud-nav.js (reading and drawing the turns, from Redline) and the bundled runtime kit/*: MIT License, Copyright (c) 2026 cauliflowermossgrape (cauliflowermossgrape/idrive7-apps)."
+  ],
+  "loggingId": "CPTW",
+  "iconGlyph": "nav",
+  "mguHmi": [
+    "ID7"
+  ],
+  "signals": {
+    "de.bmw.infotainment.navigation.guiding.Guidance": {
+      "_optional": "whether a route runs, and BMW navigation's own turns and lanes",
+      "_instances": "Main_Instance",
+      "guidanceState": "rs",
+      "guidingProvider": "rs",
+      "conclusiveDart": "rs",
+      "currentLaneGuiding": "rs",
+      "nextIntersection": "rs"
+    },
+    "de.bmw.infotainment.navigation.guiding.GuidanceEventList": {
+      "_optional": "the phone's turns (CarPlay, Android Auto), asked once a second while a route runs and the widget or page shows",
+      "_instances": "Main_Instance",
+      "_methods": [
+        "queryContent"
+      ]
+    },
+    "de.bmw.infotainment.navigation.projectedmodeguiding.ProjectedModeGuiding": {
+      "_optional": "the phone's lanes",
+      "_instances": "Main_Instance",
+      "currentLaneGuiding": "rs"
+    },
+    "de.bmw.infotainment.a4a.carplay.CarPlayManager": {
+      "_optional": "whether CarPlay is guiding",
+      "_instances": "CarPlayManagerInst1",
+      "projectedGuidanceActive": "rs",
+      "projectedGuidanceMetadataAvailable": "rs"
+    },
+    "de.bmw.infotainment.sdi.aap.androidautoprojectedmanager.AndroidAutoProjectedManager": {
+      "_optional": "whether Android Auto is guiding",
+      "_instances": "AndroidAutoProjectedManagerInst1",
+      "projectedGuidanceActive": "rs",
+      "projectedGuidanceMetadataAvailable": "rs"
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "CarPlay Turn Widget",
+      "buttons": [
+        [
+          "BTN_SETTINGS",
+          "Settings"
+        ]
+      ]
+    }
+  ],
+  "startWidget": {
+    "comment": "Home-screen widget, as Live Data's: BMW's Drive Recorder widget layout; the picture of the next turn goes into BackgroundImage1 (384 x 256), the small widget shows text lines.",
+    "name": "CarPlay Turn Widget",
+    "layout": "LT_Table_OnlineApps_DriveRecorderWidget",
+    "image": "BackgroundImage1",
+    "scale": 2,
+    "size": [
+      384,
+      256
+    ],
+    "safe": [
+      0.09,
+      0.1
+    ],
+    "cells": {
+      "ErrorInfo": [
+        false,
+        "Bool"
+      ],
+      "background": [
+        true,
+        "Bool"
+      ],
+      "ProgressbarVisible": [
+        false,
+        "Bool"
+      ],
+      "TextRecordings": [
+        "",
+        "Text"
+      ]
+    }
+  },
+  "settings": [
+    {
+      "key": "lanes",
+      "label": "Show lanes",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "then",
+      "label": "Show the turn after",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "widgetFps",
+      "label": "Widget: redraw per second",
+      "type": "number",
+      "unit": "fps",
+      "default": 2,
+      "steps": [
+        1,
+        2,
+        4
+      ]
+    }
+  ]
+}

@@ -37,6 +37,9 @@ def main():
     localize = importlib.import_module('localize')
     localize.package_version = lambda version, language: version
     build.package_version = localize.package_version
+    # набор cauliflowermossgrape-apps не знает --app-root: приложение из apps/ репозитория, сборка в его dist/
+    if args.app_root and not hasattr(build, 'resolve_app_root') and hasattr(build, 'APPS'):
+        build.APPS = str(Path(args.app_root).resolve() / 'apps')
 
     # "repoLink" с {version}: строка репозитория в меню показывает версию приложения (по-русски «версия»)
     app_dir = Path(args.app_root or root) / 'apps' / args.app

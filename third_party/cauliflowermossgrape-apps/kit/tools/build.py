@@ -285,6 +285,14 @@ def build_ui(spec, language='en', hmi='ID7'):
                 'Text1stRow': {'value': credit_title, 'type': 'StringId'},
                 'Text2ndRow': {'value': credit_link, 'type': 'StringId'},
             }]))
+        # idrive7-ru: an app of this repository names it (app.json repoTitle / repoLink), before the kit's credit
+        if spec.get('repoLink'):
+            own_title, own_link = sid(app, 'REPO_OWN_TITLE'), sid(app, 'REPO_OWN_LINK')
+            strings[own_title], strings[own_link] = spec.get('repoTitle', 'GitHub Repository'), spec['repoLink']
+            items.append(comp('tworow', 'REPO_OWN', rows=[{
+                'Text1stRow': {'value': own_title, 'type': 'StringId'},
+                'Text2ndRow': {'value': own_link, 'type': 'StringId'},
+            }]))
         # the project's own credit, last row
         repo_title, repo_link = sid(app, 'REPO_CREDITS_TITLE'), sid(app, 'REPO_CREDITS_LINK')
         strings[repo_title] = 'iDrive 7 custom apps'

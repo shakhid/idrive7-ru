@@ -125,6 +125,17 @@ def main():
           "        shutil.copy(os.path.join(SDK, 'index.js'), os.path.join(src, 'node_modules', 'oap-sdk', 'index.js'))\n"
           "        shutil.copy(os.path.join(SDK, 'package.json'), os.path.join(src, 'node_modules', 'oap-sdk', 'package.json'))\n",
           'без копирования oap-sdk')
+    patch(bp, "        # the project's own credit, last row\n",
+          "        # idrive7-ru: an app of this repository names it (app.json repoTitle / repoLink), before the kit's credit\n"
+          "        if spec.get('repoLink'):\n"
+          "            own_title, own_link = sid(app, 'REPO_OWN_TITLE'), sid(app, 'REPO_OWN_LINK')\n"
+          "            strings[own_title], strings[own_link] = spec.get('repoTitle', 'GitHub Repository'), spec['repoLink']\n"
+          "            items.append(comp('tworow', 'REPO_OWN', rows=[{\n"
+          "                'Text1stRow': {'value': own_title, 'type': 'StringId'},\n"
+          "                'Text2ndRow': {'value': own_link, 'type': 'StringId'},\n"
+          "            }]))\n"
+          "        # the project's own credit, last row\n",
+          'строка репозитория приложения (repoTitle / repoLink)')
     patch(bp, "    parser.add_argument('apps', nargs='*')\n    args = parser.parse_args()",
           "    parser.add_argument('--no-sdk', action='store_true', help='archives without BMW oap-sdk, to publish')\n"
           "    parser.add_argument('apps', nargs='*')\n    args = parser.parse_args()", 'флаг --no-sdk')
