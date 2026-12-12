@@ -78,6 +78,16 @@ test/ shared/ scripts/ bench/   тесты и вспомогательное
 * Подписи экрана и описание Магазина — на английском в `app.json`, русские — в `ru/app_words.py` (`AUTO_DRIVE_MODE`); строки состояния собирает `view.js` по языку машины.
 * README: разделы «Auto Drive Mode» (английский) и «Авто режим» (русский), строка в таблицах и в «Авторах».
 
+## Навигатор CarPlay (carplay_turn)
+
+Моё приложение: следующий поворот маршрута CarPlay / Android Auto (или навигации BMW) в виджете главного экрана и на странице приложения.
+
+* Исходники — `apps/carplay_turn/`: `main.js` (страница, виджет, подключение), `turnview.js` (что рисуется: картинка и строки маленького виджета). `nav.js`, `navlog.js`, `hud-nav.js` — копии из Redline (`third_party/cauliflowermossgrape-apps/apps/redline`, MIT) без изменений, кроме: `hud-nav.js` берёт палитру из `palettes.js` вместо `hud-draw.js` и экспортирует ещё `drawLanes`, `fit`, `LANE_*`. При обновлении Redline — сравнить и перенести.
+* Данные: GuidanceEventList.queryContent раз в секунду, пока идёт маршрут и виден виджет или страница; остальное — пассивные подписки. Лог Redline (`redline-nav.log`) не пишется (`onGlass` всегда false). Waze поворотов не передаёт — тогда «Нет данных о повороте».
+* Набор — `third_party/cauliflowermossgrape-apps` (у него нет `--app-root`: `ru/build_auto.py` подставляет `build.APPS`; строку репозитория с версией добавляет патч `ru/apply_cmg.py` в `kit/tools/build.py`). Сборка: `python3 ru/build_auto.py third_party/cauliflowermossgrape-apps carplay_turn --app-root . --no-sdk`. Релиз: тег `carplay_turn@0.1.0`.
+* Тесты: `node test/carplay_turn_test.js` (настоящая поездка с CarPlay из фикстуры Redline `test/fixtures/redline-nav-carplay-2026-11-09.txt`, MIT; `PREVIEW=1` — картинки в `/tmp/carplay_turn_preview`).
+* Русские слова — `ru/app_words.py` (`CARPLAY_TURN`); тест проверяет, что есть все и что шрифт их рисует.
+
 ## Cockpit Plus
 
 * Исходники — `third_party/snorkmitzumi-idrive-apps/apps/cockpit_plus/`, перевод — в `ru/cockpit_translations.py` (общий с Cockpit).

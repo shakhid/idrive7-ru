@@ -59,6 +59,9 @@ jobs:
       - name: Auto Drive Mode test
         run: node test/auto_drive_mode_test.js
 
+      - name: CarPlay Turn Widget test
+        run: node test/carplay_turn_test.js
+
 
       - name: iDrive Monitor tests
         run: node third_party/justanotherpu-mgu-apps/kit/tools/test_sysmon.js
